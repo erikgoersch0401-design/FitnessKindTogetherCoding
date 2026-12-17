@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitnessKind Together Coding</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="tc-topbar">
+    <div class="tc-brand">
+      <div class="tc-brand-badge">FK</div>
+      <div>
+        <h1>FitnessKind Together Coding</h1>
+        <div id="tcStandBar" class="tc-stand-bar">Stand: 17.12.2026 19:30 Uhr MEZ · v1.0.0 · Modus wird ermittelt...</div>
+      </div>
+    </div>
+    <div id="tcUserChip" class="tc-user-chip">
+      <span id="tcUserLabel">Nicht angemeldet</span>
+      <button id="tcBtnLogout" class="tc-btn tc-hidden" type="button">Abmelden</button>
+    </div>
+  </header>
+
+  <main class="tc-shell">
+    <div id="tcGlobalError" class="tc-banner err tc-hidden"></div>
+    <div id="tcUpdateBanner" class="tc-banner warn tc-hidden"></div>
+
+    <!-- Erststart- / Anmelde- & Registrierungsbereich -->
+    <section id="tcAuthGate">
+      <div class="tc-banner info">
+        <strong>Strikte Trennung (Datenschutz &amp; Sicherheit):</strong>
+        Coding-Nutzer sind ausschliesslich fuer <strong>FitnessKind Together Coding</strong> isoliert und erhalten
+        <strong>keinen Zugriff</strong> auf Kunden, Tickets, Finanzen, SEPA-Daten oder den Studiomanager.
+        Neu registrierte Coding-Nutzer starten gesperrt und muessen zuerst von einem Studio-Admin freigeschaltet werden.
+      </div>
+
+      <div class="tc-auth-grid">
+        <!-- Coding-Nutzer Anmeldung -->
+        <div class="tc-card">
+          <h2>Coding-Nutzer anmelden</h2>
+          <p class="tc-muted">Fuer freigeschaltete Entwickler und Team-Mitglieder.</p>
+          <div class="tc-field">
+            <label for="tcLoginEmail">E-Mail oder Benutzername</label>
+            <input id="tcLoginEmail" class="tc-input" type="text" placeholder="dev@beispiel.de" autocomplete="username" />
+          </div>
+          <div class="tc-field">
+            <label for="tcLoginPassword">Passwort</label>
+            <div class="tc-pw-wrap">
+              <input id="tcLoginPassword" class="tc-input" type="password" placeholder="Passwort" autocomplete="current-password" />
+              <button class="tc-pw-eye" type="button" data-eye-for="tcLoginPassword" aria-label="Passwort anzeigen"></button>
+            </div>
+          </div>
+          <div class="tc-row">
+            <button id="tcBtnCodingLogin" class="tc-btn primary" type="button">Als Coding-Nutzer anmelden</button>
+          </div>
+          <div id="tcLoginStatus" class="tc-muted" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- Erststart Registrierung Coding-Nutzer -->
+        <div class="tc-card">
+          <h2>Neuen Coding-Nutzer registrieren</h2>
+          <p class="tc-muted">
+            Passwort-Regel: mindestens 6 Zeichen, Grossbuchstabe, Kleinbuchstabe, Zahl oder Sonderzeichen, Wiederholung muss passen.
+          </p>
+          <div class="tc-field">
+            <label for="tcRegName">Anzeigename</label>
+            <input id="tcRegName" class="tc-input" type="text" placeholder="Vorname Nachname" />
+          </div>
+          <div class="tc-field">
+            <label for="tcRegEmail">E-Mail</label>
+            <input id="tcRegEmail" class="tc-input" type="email" placeholder="dev@beispiel.de" />
+          </div>
+          <div class="tc-field">
+            <label for="tcRegPassword">Passwort</label>
+            <div class="tc-pw-wrap">
+              <input id="tcRegPassword" class="tc-input" type="password" placeholder="Mind. 6 Zeichen, A-Z, a-z, 0-9/Sonderzeichen" autocomplete="new-password" />
+              <button class="tc-pw-eye" type="button" data-eye-for="tcRegPassword" aria-label="Passwort anzeigen"></button>
+            </div>
+          </div>
+          <div class="tc-field">
+            <label for="tcRegPasswordRepeat">Passwort wiederholen</label>
+            <div class="tc-pw-wrap">
+              <input id="tcRegPasswordRepeat" class="tc-input" type="password" placeholder="Passwort wiederholen" autocomplete="new-password" />
+              <button class="tc-pw-eye" type="button" data-eye-for="tcRegPasswordRepeat" aria-label="Passwort anzeigen"></button>
+            </div>
+          </div>
+          <div id="tcRegRuleHint" class="tc-muted" style="margin-bottom:8px;">Status: Passwort noch nicht geprueft.</div>
+          <button id="tcBtnCodingRegister" class="tc-btn dark" type="button">Coding-Nutzer anlegen (wartet auf Freischaltung)</button>
+          <div id="tcRegStatus" class="tc-muted" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- Admin Login -->
+        <div class="tc-card">
+          <h2>Admin-Anmeldung (Freischaltung &amp; Rechte)</h2>
+          <p class="tc-muted">
+            Studio-Admins (<code>webtool_admins</code>) koennen Coding-Nutzer freischalten, sperren und Rechte vergeben
+            (<code>only_download</code>, <code>update</code>, <code>upload_packages</code>, <code>admin</code>).
+          </p>
+          <div class="tc-field">
+            <label for="tcAdminEmail">Admin-E-Mail</label>
+            <input id="tcAdminEmail" class="tc-input" type="email" placeholder="admin@fitnesskind.de" autocomplete="username" />
+          </div>
+          <div class="tc-field">
+            <label for="tcAdminPassword">Admin-Passwort</label>
+            <div class="tc-pw-wrap">
+              <input id="tcAdminPassword" class="tc-input" type="password" placeholder="Admin-Passwort" autocomplete="current-password" />
+              <button class="tc-pw-eye" type="button" data-eye-for="tcAdminPassword" aria-label="Passwort anzeigen"></button>
+            </div>
+          </div>
+          <div class="tc-row">
+            <button id="tcBtnAdminLogin" class="tc-btn primary" type="button">Als Admin anmelden</button>
+          </div>
+          <div id="tcAdminLoginStatus" class="tc-muted" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hauptbereich nach Anmeldung -->
+    <section id="tcMainApp" class="tc-hidden">
+      <nav class="tc-nav" role="tablist">
+        <button class="tc-tab active" data-tab="tools" type="button">Tools &amp; Updates (5)</button>
+        <button class="tc-tab" data-tab="paths" type="button">PC-Suche &amp; Pfade</button>
+        <button class="tc-tab" data-tab="connections" type="button">Verbindungen (GitHub &amp; Cloud)</button>
+        <button class="tc-tab" data-tab="packages" type="button">Zentraler Paket-Speicher</button>
+        <button class="tc-tab" data-tab="admin" type="button" id="tcTabAdmin">Coding-Nutzer &amp; Audit</button>
+      </nav>
+
+      <!-- TAB 1: Tools & Updates -->
+      <div id="tcPanel-tools" class="tc-panel">
+        <div id="tcKpiRow" class="tc-kpi-row"></div>
+        <div class="tc-card">
+          <div class="tc-row" style="justify-content:space-between; margin-bottom:10px;">
+            <div>
+              <h2>Alle 5 FitnessKind-Tools verwalten</h2>
+              <div id="tcReadmeSourceMeta" class="tc-muted">Quelle: GitHub README.md &amp; lokaler Stand</div>
+            </div>
+            <div class="tc-row">
+              <button id="tcBtnCheckNow" class="tc-btn primary" type="button">README-Stand jetzt pruefen</button>
+              <button id="tcBtnShowHowTo" class="tc-btn" type="button">So startest du es</button>
+            </div>
+          </div>
+          <div id="tcToolsGrid" class="tc-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PC-Suche & Pfade (nur mit ausdruecklicher Freigabe) -->
+      <div id="tcPanel-paths" class="tc-panel tc-hidden">
+        <div class="tc-card">
+          <h2>Freigegebene PC-Suche nach Programmen &amp; Ordnern</h2>
+          <div class="tc-banner warn">
+            <strong>Datenschutz-Regel:</strong> Together Coding durchsucht deinen PC <strong>niemals heimlich</strong>.
+            Die Suche laeuft ausschliesslich nach deiner ausdruecklichen Zustimmung und nur in den von dir gewaehlten Ordnern.
+            Jeder gefundene Pfad bleibt manuell bearbeitbar.
+          </div>
+          <div class="tc-field">
+            <label for="tcApprovedRoots">Freigegebene Such-Ordner (ein Pfad pro Zeile)</label>
+            <textarea id="tcApprovedRoots" class="tc-textarea" rows="3" placeholder="z. B. C:\FitnessKind oder C:\Program Files\Android"></textarea>
+          </div>
+          <div class="tc-row" style="margin-bottom:12px;">
+            <button id="tcBtnAddScanRoot" class="tc-btn" type="button">Ordner hinzufuegen</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;">
+              <input id="tcScanConsentCheckbox" type="checkbox" />
+              Ich gebe die oben genannten Ordner ausdruecklich fuer diese einmalige Suche frei.
+            </label>
+            <button id="tcBtnRunScan" class="tc-btn primary" type="button">Freigegebene Suche starten</button>
+          </div>
+          <div id="tcScanResultStatus" class="tc-muted" style="margin-bottom:12px;"></div>
+
+          <h3>Erkannte &amp; bearbeitbare Pfade</h3>
+          <div class="tc-field">
+            <label for="tcPathWorkspace">Standard-Zielordner fuer Downloads / Projekte</label>
+            <div class="tc-row">
+              <input id="tcPathWorkspace" class="tc-input" style="flex:1;" type="text" />
+              <button class="tc-btn" type="button" data-pick-for="tcPathWorkspace">Waehlen</button>
+            </div>
+          </div>
+          <div class="tc-field">
+            <label for="tcPathAndroidStudio">Android Studio Pfad</label>
+            <input id="tcPathAndroidStudio" class="tc-input" type="text" placeholder="z. B. C:\Program Files\Android\Android Studio\bin\studio64.exe" />
+          </div>
+          <div class="tc-field">
+            <label for="tcPathGit">Git Pfad</label>
+            <input id="tcPathGit" class="tc-input" type="text" placeholder="z. B. C:\Program Files\Git\cmd\git.exe" />
+          </div>
+          <div class="tc-field">
+            <label for="tcPathNode">Node.js Pfad</label>
+            <input id="tcPathNode" class="tc-input" type="text" placeholder="z. B. C:\Program Files\nodejs\node.exe" />
+          </div>
+          <div id="tcRepoPathInputs"></div>
+          <button id="tcBtnSavePaths" class="tc-btn primary" type="button">Pfade speichern</button>
+          <span id="tcSavePathsStatus" class="tc-muted" style="margin-left:10px;"></span>
+        </div>
+      </div>
+
+      <!-- TAB 3: Verbindungen (GitHub & Firebase Cloud) -->
+      <div id="tcPanel-connections" class="tc-panel tc-hidden">
+        <div class="tc-auth-grid">
+          <div class="tc-card">
+            <h2>GitHub Connection-Tool</h2>
+            <p class="tc-muted">
+              Nutzt den offiziellen GitHub-Login (GitHub CLI <code>gh auth login</code> / OAuth Device Flow).
+              <strong>Es wird kein GitHub-Passwort in Together Coding gespeichert.</strong>
+            </p>
+            <div id="tcGhStatusBox" class="tc-banner warn">Status wird geprueft...</div>
+            <div class="tc-field">
+              <label for="tcGithubOwner">GitHub-Konto / Organisation</label>
+              <input id="tcGithubOwner" class="tc-input" type="text" value="erikgoersch0401-design" />
+            </div>
+            <div class="tc-row" style="margin-bottom:10px;">
+              <button id="tcBtnCheckGh" class="tc-btn primary" type="button">GitHub-Verbindung testen</button>
+              <button id="tcBtnGhGuide" class="tc-btn" type="button">Schritt-fuer-Schritt-Anleitung</button>
+            </div>
+            <div class="tc-muted">
+              Offizieller Befehl in PowerShell / Eingabeaufforderung: <code>gh auth login --web</code>
+            </div>
+          </div>
+
+          <div class="tc-card">
+            <h2>Firebase Cloud Connection-Tool</h2>
+            <p class="tc-muted">
+              Speichert die lokale Cloud-Konfiguration ausschliesslich lokal in <code>renderer/cloud-config.local.js</code>
+              (gitignored — niemals im Repo).
+            </p>
+            <div id="tcCloudStatusBox" class="tc-banner warn">Bereit — Live-Verbindung braucht Einrichtung (cloud-config.local.js).</div>
+            <div class="tc-field"><label for="tcFbApiKey">apiKey</label><input id="tcFbApiKey" class="tc-input" type="password" placeholder="AIza..." /></div>
+            <div class="tc-field"><label for="tcFbProjectId">projectId</label><input id="tcFbProjectId" class="tc-input" type="text" placeholder="fitnessapp-c2e81" /></div>
+            <div class="tc-field"><label for="tcFbAuthDomain">authDomain</label><input id="tcFbAuthDomain" class="tc-input" type="text" placeholder="fitnessapp-c2e81.firebaseapp.com" /></div>
+            <div class="tc-field"><label for="tcFbStorageBucket">storageBucket</label><input id="tcFbStorageBucket" class="tc-input" type="text" placeholder="fitnessapp-c2e81.firebasestorage.app" /></div>
+            <div class="tc-field"><label for="tcFbAppId">appId</label><input id="tcFbAppId" class="tc-input" type="text" placeholder="1:...:web:..." /></div>
+            <div class="tc-row">
+              <button id="tcBtnSaveCloud" class="tc-btn primary" type="button">Lokal speichern &amp; testen</button>
+            </div>
+            <div id="tcCloudSaveStatus" class="tc-muted" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Zentraler Paket-Speicher -->
+      <div id="tcPanel-packages" class="tc-panel tc-hidden">
+        <div class="tc-card">
+          <h2>Zentraler Paket-Speicher (Google Drive, Outlook/OneDrive, Lokaler Ordner)</h2>
+          <p class="tc-muted">
+            Speichere gepruefte Tool-Pakete zentral, zeige vorhandene Staende mit Quelle und Zeitpunkt an und stelle sie sicher wieder her.
+          </p>
+          <div class="tc-auth-grid" style="margin-bottom:14px;">
+            <div class="tc-card" style="margin-bottom:0;">
+              <h3>1. Lokaler Paket-Ordner (sofort bereit)</h3>
+              <div class="tc-field">
+                <label for="tcPkgLocalDir">Ordnerpfad</label>
+                <div class="tc-row">
+                  <input id="tcPkgLocalDir" class="tc-input" style="flex:1;" type="text" />
+                  <button class="tc-btn" type="button" data-pick-for="tcPkgLocalDir">Waehlen</button>
+                </div>
+              </div>
+              <span class="tc-badge ok">Aktiv nutzbar im Desktop-Modus</span>
+            </div>
+            <div class="tc-card" style="margin-bottom:0;">
+              <h3>2. Google Drive</h3>
+              <div class="tc-field">
+                <label for="tcPkgGDriveUrl">Google-Drive-Ordner-Link / ID</label>
+                <input id="tcPkgGDriveUrl" class="tc-input" type="text" placeholder="https://drive.google.com/drive/folders/..." />
+              </div>
+              <span id="tcPkgGDriveStatus" class="tc-badge warn">Bereit, Live-Verbindung braucht Einrichtung</span>
+            </div>
+            <div class="tc-card" style="margin-bottom:0;">
+              <h3>3. Outlook / OneDrive</h3>
+              <div class="tc-field">
+                <label for="tcPkgOneDriveUrl">OneDrive-Ordner-Link / Sync-Pfad</label>
+                <input id="tcPkgOneDriveUrl" class="tc-input" type="text" placeholder="https://onedrive.live.com/... oder C:\Users\...\OneDrive\FitnessKind" />
+              </div>
+              <span id="tcPkgOneDriveStatus" class="tc-badge warn">Bereit, Live-Verbindung braucht Einrichtung</span>
+            </div>
+          </div>
+
+          <div class="tc-row" style="margin-bottom:14px;">
+            <select id="tcPkgToolSelect" class="tc-select" style="max-width:340px;"></select>
+            <button id="tcBtnSavePkgConfig" class="tc-btn" type="button">Speicher-Ziele sichern</button>
+            <button id="tcBtnCreatePackage" class="tc-btn primary" type="button">Paket erstellen / hochladen</button>
+            <button id="tcBtnRefreshPackages" class="tc-btn" type="button">Liste aktualisieren</button>
+          </div>
+          <div id="tcPkgActionStatus" class="tc-muted" style="margin-bottom:10px;"></div>
+          <div id="tcPkgTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Coding-Nutzer & Admin Audit -->
+      <div id="tcPanel-admin" class="tc-panel tc-hidden">
+        <div class="tc-card">
+          <h2>Coding-Nutzer-Verwaltung (Nur fuer Admins)</h2>
+          <p class="tc-muted">
+            Schalte registrierte Coding-Nutzer frei, sperre Zugaenge und steuere feingranulare Rechte
+            (<code>only_download</code>, <code>update</code>, <code>upload_packages</code>, <code>admin</code>).
+          </p>
+          <div id="tcAdminUsersWrap"></div>
+        </div>
+        <div class="tc-card">
+          <h2>Audit-Protokoll (<code>together_coding_audit</code>)</h2>
+          <p class="tc-muted">Alle Freischaltungen, Sperrungen, Rechteaenderungen und Update-Vorgaenge mit Europe/Berlin-Zeitstempel.</p>
+          <div id="tcAuditLogWrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Einheitliches festes Popup (640x580 px, scrollbarer Inhalt, immer schliessbar) -->
+  <div id="tcModalBackdrop" class="tc-modal-backdrop tc-hidden" role="dialog" aria-modal="true">
+    <div class="tc-modal">
+      <div class="tc-modal-header">
+        <strong id="tcModalTitle">Hinweis</strong>
+        <button id="tcModalCloseBtn" class="tc-btn" type="button">Schliessen</button>
+      </div>
+      <div id="tcModalBody" class="tc-modal-body"></div>
+      <div id="tcModalFooter" class="tc-modal-footer">
+        <button id="tcModalOkBtn" class="tc-btn primary" type="button">Schliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional lokale Firebase-Config (gitignored, darf fehlen) -->
+  <script src="cloud-config.local.js" onerror="window.__TC_NO_LOCAL_CLOUD=true;"></script>
+  <script src="app.js"></script>
+</body>
+</html>

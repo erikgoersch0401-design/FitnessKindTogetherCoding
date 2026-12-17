@@ -1,0 +1,9 @@
+node_modules/
+dist/
+backups/
+packages-local/
+.together-config.json
+renderer/cloud-config.local.js
+*.log
+.DS_Store
+Thumbs.db

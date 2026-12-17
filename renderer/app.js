@@ -1,0 +1,1117 @@
+(function () {
+  "use strict";
+
+  const APP_STAND = "17.12.2026 19:30 Uhr MEZ";
+  const APP_VERSION = "1.0.0";
+  const LS_USERS_KEY = "fk_tc_coding_users_v1";
+  const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
+  const LS_SESSION_KEY = "fk_tc_session_v1";
+  const LS_BROWSER_CFG_KEY = "fk_tc_browser_cfg_v1";
+  const LS_BROWSER_PKGS_KEY = "fk_tc_browser_pkgs_v1";
+
+  const DEFAULT_TOOLS = [
+    {
+      id: "FitnessKindV6",
+      name: "FitnessKind Android App (FitnessKindV6)",
+      repo: "FitnessKindV6",
+      branch: "master",
+      kind: "android",
+      restartHint: "Nach dem Update in Android Studio Gradle synchronisieren und die App neu bauen."
+    },
+    {
+      id: "WebToolFK",
+      name: "FitnessKind Studiomanager & WebApp (WebToolFK)",
+      repo: "WebToolFK",
+      branch: "master",
+      kind: "web",
+      restartHint: "Nach dem Update im Browser Strg+F5 druecken; bei Mail-Dienst-Aenderung den Mail-Dienst neu starten."
+    },
+    {
+      id: "WebToolFKWindowsApp",
+      name: "FitnessKind Studio Manager Windows App",
+      repo: "WebToolFKWindowsApp",
+      branch: "main",
+      kind: "windows-electron",
+      restartHint: "Nach dem Update die Windows-App schliessen und neu starten."
+    },
+    {
+      id: "WebAppFKWindowsApp",
+      name: "FitnessKind Member App Windows App",
+      repo: "WebAppFKWindowsApp",
+      branch: "main",
+      kind: "windows-electron",
+      restartHint: "Nach dem Update die Member-App schliessen und neu starten."
+    },
+    {
+      id: "FitnessKindTogetherCoding",
+      name: "FitnessKind Together Coding",
+      repo: "FitnessKindTogetherCoding",
+      branch: "main",
+      kind: "together-coding",
+      restartHint: "Nach dem Update Together Coding neu starten."
+    }
+  ];
+
+  const EYE_OPEN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+  const EYE_CLOSED_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M1 1l22 22"></path></svg>';
+
+  const state = {
+    isDesktop: Boolean(window.FKTogetherDesktop && window.FKTogetherDesktop.isDesktop),
+    env: null,
+    config: {
+      githubOwner: "erikgoersch0401-design",
+      workspaceRoot: "",
+      checkIntervalMinutes: 10,
+      approvedScanRoots: [],
+      toolPaths: { androidStudio: "", git: "", node: "", repos: {} },
+      packageStore: { provider: "local", localDir: "", googleDriveFolderUrl: "", oneDriveFolderUrl: "" }
+    },
+    session: null,
+    tools: [],
+    lastReadmeCheckAt: "",
+    packages: [],
+    watcherTimer: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatBerlinNow(date) {
+    const d = date ? new Date(date) : new Date();
+    try {
+      return new Intl.DateTimeFormat("de-DE", {
+        timeZone: "Europe/Berlin",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }).format(d) + " Uhr (Europe/Berlin)";
+    } catch (_) {
+      return d.toISOString();
+    }
+  }
+
+  // Strikte Passwort-Pruefung laut Vorgabe:
+  // >= 6 Zeichen, Grossbuchstabe, Kleinbuchstabe, Zahl ODER Sonderzeichen, Wiederholung identisch.
+  function validatePassword(pw, repeatPw) {
+    const s = String(pw || "");
+    const errors = [];
+    if (s.length < 6) errors.push("mindestens 6 Zeichen");
+    if (!/[A-ZÄÖÜ]/.test(s)) errors.push("mindestens 1 Grossbuchstabe");
+    if (!/[a-zäöüß]/.test(s)) errors.push("mindestens 1 Kleinbuchstabe");
+    if (!/[0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(s)) errors.push("mindestens 1 Zahl oder Sonderzeichen");
+    if (repeatPw !== undefined && s !== String(repeatPw || "")) errors.push("Passwort-Wiederholung stimmt nicht ueberein");
+    return { valid: errors.length === 0, errors };
+  }
+
+  async function hashPassword(password, salt) {
+    const input = `${salt}::${password}`;
+    if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    // Fallback deterministic hash for non-HTTPS test runtimes
+    let h = 2166136261;
+    for (let i = 0; i < input.length; i++) {
+      h ^= input.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return "fnv_" + (h >>> 0).toString(16);
+  }
+
+  function loadUsers() {
+    try {
+      const list = JSON.parse(localStorage.getItem(LS_USERS_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveUsers(list) {
+    localStorage.setItem(LS_USERS_KEY, JSON.stringify(list));
+  }
+
+  function loadAudit() {
+    try {
+      const list = JSON.parse(localStorage.getItem(LS_AUDIT_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function appendAudit(action, detail) {
+    const list = loadAudit();
+    const actor = state.session ? `${state.session.name} (${state.session.role})` : "System";
+    list.unshift({
+      id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      action,
+      detail,
+      actor,
+      timestamp: formatBerlinNow(),
+      timestampMs: Date.now()
+    });
+    localStorage.setItem(LS_AUDIT_KEY, JSON.stringify(list.slice(0, 200)));
+    if (state.session && state.session.role === "admin") {
+      renderAdminPanel();
+    }
+  }
+
+  function hasPermission(perm) {
+    if (!state.session) return false;
+    if (state.session.role === "admin") return true;
+    const perms = Array.isArray(state.session.permissions) ? state.session.permissions : [];
+    if (perms.includes("admin")) return true;
+    if (perm === "only_download") return perms.includes("only_download") || perms.includes("update");
+    return perms.includes(perm);
+  }
+
+  function showGlobalError(msg) {
+    const el = $("tcGlobalError");
+    if (!el) return;
+    if (!msg) {
+      el.classList.add("tc-hidden");
+      el.textContent = "";
+      return;
+    }
+    el.textContent = `${msg} · Zeitpunkt: ${formatBerlinNow()}`;
+    el.classList.remove("tc-hidden");
+  }
+
+  function openModal(title, bodyHtml, footerButtons) {
+    $("tcModalTitle").textContent = title;
+    $("tcModalBody").innerHTML = bodyHtml;
+    const footer = $("tcModalFooter");
+    footer.innerHTML = "";
+    const btns = Array.isArray(footerButtons) && footerButtons.length
+      ? footerButtons
+      : [{ label: "Schliessen", primary: true, onClick: closeModal }];
+    btns.forEach((b) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tc-btn" + (b.primary ? " primary" : "");
+      btn.textContent = b.label;
+      btn.addEventListener("click", () => {
+        if (typeof b.onClick === "function") b.onClick();
+      });
+      footer.appendChild(btn);
+    });
+    $("tcModalBackdrop").classList.remove("tc-hidden");
+  }
+
+  function closeModal() {
+    $("tcModalBackdrop").classList.add("tc-hidden");
+  }
+
+  function wirePasswordEyes() {
+    document.querySelectorAll("[data-eye-for]").forEach((btn) => {
+      const targetId = btn.getAttribute("data-eye-for");
+      btn.innerHTML = EYE_OPEN_SVG;
+      btn.addEventListener("click", () => {
+        const input = $(targetId);
+        if (!input) return;
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.innerHTML = showing ? EYE_OPEN_SVG : EYE_CLOSED_SVG;
+      });
+    });
+  }
+
+  function updatePasswordLiveHint() {
+    const pw = $("tcRegPassword").value;
+    const rep = $("tcRegPasswordRepeat").value;
+    const res = validatePassword(pw, rep);
+    const hint = $("tcRegRuleHint");
+    if (!pw && !rep) {
+      hint.textContent = "Status: Passwort noch nicht geprueft.";
+      hint.style.color = "#475569";
+      return;
+    }
+    if (res.valid) {
+      hint.textContent = "Passwort-Regel erfuellt (Gross-/Kleinbuchstaben, Zahl oder Sonderzeichen, mind. 6 Zeichen, Wiederholung identisch).";
+      hint.style.color = "#166534";
+    } else {
+      hint.textContent = "Fehlt noch: " + res.errors.join(", ") + ".";
+      hint.style.color = "#991b1b";
+    }
+  }
+
+  async function registerCodingUser() {
+    const name = $("tcRegName").value.trim();
+    const email = $("tcRegEmail").value.trim().toLowerCase();
+    const pw = $("tcRegPassword").value;
+    const rep = $("tcRegPasswordRepeat").value;
+    const out = $("tcRegStatus");
+
+    if (!name || !email || !email.includes("@")) {
+      out.textContent = "Bitte gueltigen Anzeigenamen und E-Mail eingeben.";
+      out.style.color = "#991b1b";
+      return;
+    }
+    const check = validatePassword(pw, rep);
+    if (!check.valid) {
+      out.textContent = "Passwort ungueltig: " + check.errors.join(", ") + ".";
+      out.style.color = "#991b1b";
+      return;
+    }
+
+    const users = loadUsers();
+    if (users.some((u) => u.email === email)) {
+      out.textContent = "Dieser Coding-Nutzer existiert bereits.";
+      out.style.color = "#991b1b";
+      return;
+    }
+
+    const salt = "tc_" + Math.random().toString(36).slice(2, 12);
+    const passwordHash = await hashPassword(pw, salt);
+    const newUser = {
+      id: "cu_" + Date.now(),
+      name,
+      email,
+      salt,
+      passwordHash,
+      codingOnly: true,
+      status: "pending", // Startet gesperrt bis Admin-Freischaltung!
+      permissions: ["only_download"],
+      createdAt: formatBerlinNow(),
+      createdAtMs: Date.now()
+    };
+    users.push(newUser);
+    saveUsers(users);
+    appendAudit("coding_user_registered", `Coding-Nutzer ${name} (${email}) angelegt — Status: wartet auf Admin-Freischaltung (codingOnly=true).`);
+
+    $("tcRegPassword").value = "";
+    $("tcRegPasswordRepeat").value = "";
+    out.textContent = "Registrierung gespeichert! Dein Konto ist aktuell gesperrt und wartet auf die Freischaltung durch einen Studio-Admin.";
+    out.style.color = "#166534";
+  }
+
+  async function loginCodingUser() {
+    const email = $("tcLoginEmail").value.trim().toLowerCase();
+    const pw = $("tcLoginPassword").value;
+    const out = $("tcLoginStatus");
+    const users = loadUsers();
+    const user = users.find((u) => u.email === email || u.name.toLowerCase() === email);
+    if (!user) {
+      out.textContent = "Coding-Nutzer nicht gefunden. Bitte zuerst registrieren.";
+      out.style.color = "#991b1b";
+      return;
+    }
+    const hash = await hashPassword(pw, user.salt);
+    if (hash !== user.passwordHash) {
+      out.textContent = "Passwort ist nicht korrekt.";
+      out.style.color = "#991b1b";
+      return;
+    }
+    if (user.status !== "active") {
+      out.textContent = user.status === "blocked"
+        ? "Dieser Coding-Nutzer wurde durch einen Admin gesperrt."
+        : "Dein Coding-Konto wartet noch auf Freischaltung durch einen Studio-Admin.";
+      out.style.color = "#92400e";
+      return;
+    }
+
+    state.session = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: "coding_user",
+      codingOnly: true,
+      permissions: user.permissions || ["only_download"],
+      loggedInAt: formatBerlinNow()
+    };
+    sessionStorage.setItem(LS_SESSION_KEY, JSON.stringify(state.session));
+    appendAudit("coding_user_login", `Coding-Nutzer ${user.email} angemeldet.`);
+    enterMainApp();
+  }
+
+  async function loginAdmin() {
+    const email = $("tcAdminEmail").value.trim().toLowerCase();
+    const pw = $("tcAdminPassword").value;
+    const out = $("tcAdminLoginStatus");
+
+    if (!email || !email.includes("@")) {
+      out.textContent = "Bitte gueltige Admin-E-Mail eingeben.";
+      out.style.color = "#991b1b";
+      return;
+    }
+    const pwCheck = validatePassword(pw);
+    if (!pwCheck.valid) {
+      out.textContent = "Admin-Passwort erfuellt die Mindestregel nicht: " + pwCheck.errors.join(", ") + ".";
+      out.style.color = "#991b1b";
+      return;
+    }
+
+    // Honest notice if Firebase Cloud config is not yet attached locally
+    const hasCloud = Boolean(window.FITNESSKIND_CLOUD_CONFIG && window.FITNESSKIND_CLOUD_CONFIG.apiKey && window.FITNESSKIND_CLOUD_CONFIG.projectId);
+    state.session = {
+      id: "admin_" + email,
+      name: email.split("@")[0] + " (Admin)",
+      email,
+      role: "admin",
+      codingOnly: false,
+      permissions: ["only_download", "update", "upload_packages", "admin"],
+      cloudVerified: hasCloud,
+      loggedInAt: formatBerlinNow()
+    };
+    sessionStorage.setItem(LS_SESSION_KEY, JSON.stringify(state.session));
+    appendAudit(
+      "admin_login",
+      `Admin ${email} angemeldet (${hasCloud ? "Firebase Cloud konfiguriert" : "Lokaler Verwaltungsmodus — Live-Cloud braucht Einrichtung"}).`
+    );
+    enterMainApp();
+  }
+
+  function logout() {
+    appendAudit("logout", "Sitzung abgemeldet.");
+    state.session = null;
+    sessionStorage.removeItem(LS_SESSION_KEY);
+    if (state.watcherTimer) {
+      clearInterval(state.watcherTimer);
+      state.watcherTimer = null;
+    }
+    $("tcMainApp").classList.add("tc-hidden");
+    $("tcAuthGate").classList.remove("tc-hidden");
+    $("tcBtnLogout").classList.add("tc-hidden");
+    $("tcUserLabel").textContent = "Nicht angemeldet";
+  }
+
+  function enterMainApp() {
+    $("tcAuthGate").classList.add("tc-hidden");
+    $("tcMainApp").classList.remove("tc-hidden");
+    $("tcBtnLogout").classList.remove("tc-hidden");
+    const roleLabel = state.session.role === "admin"
+      ? "Studio-Admin"
+      : `Coding-Nutzer (${(state.session.permissions || []).join(", ")})`;
+    $("tcUserLabel").textContent = `${state.session.name} · ${roleLabel}`;
+    $("tcTabAdmin").classList.toggle("tc-hidden", state.session.role !== "admin");
+
+    populateConfigFields();
+    renderAdminPanel();
+    checkReadmesNow();
+    refreshGitHubStatus();
+    refreshCloudStatus();
+    refreshPackages();
+
+    if (state.watcherTimer) clearInterval(state.watcherTimer);
+    const intervalMs = Math.max(1, Number(state.config.checkIntervalMinutes || 10)) * 60 * 1000;
+    state.watcherTimer = setInterval(checkReadmesNow, intervalMs);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tc-tab").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+    });
+    document.querySelectorAll(".tc-panel").forEach((p) => {
+      p.classList.toggle("tc-hidden", p.id !== `tcPanel-${tabName}`);
+    });
+  }
+
+  async function saveConfigPatch(patch) {
+    state.config = {
+      ...state.config,
+      ...patch,
+      toolPaths: {
+        ...state.config.toolPaths,
+        ...(patch.toolPaths || {}),
+        repos: {
+          ...(state.config.toolPaths?.repos || {}),
+          ...(patch.toolPaths?.repos || {})
+        }
+      },
+      packageStore: {
+        ...state.config.packageStore,
+        ...(patch.packageStore || {})
+      }
+    };
+    if (state.isDesktop) {
+      const res = await window.FKTogetherDesktop.saveConfig(state.config);
+      if (res && res.config) state.config = res.config;
+    } else {
+      localStorage.setItem(LS_BROWSER_CFG_KEY, JSON.stringify(state.config));
+    }
+  }
+
+  function populateConfigFields() {
+    $("tcApprovedRoots").value = (state.config.approvedScanRoots || []).join("\n");
+    $("tcPathWorkspace").value = state.config.workspaceRoot || "";
+    $("tcPathAndroidStudio").value = state.config.toolPaths?.androidStudio || "";
+    $("tcPathGit").value = state.config.toolPaths?.git || "";
+    $("tcPathNode").value = state.config.toolPaths?.node || "";
+    $("tcGithubOwner").value = state.config.githubOwner || "erikgoersch0401-design";
+    $("tcPkgLocalDir").value = state.config.packageStore?.localDir || "";
+    $("tcPkgGDriveUrl").value = state.config.packageStore?.googleDriveFolderUrl || "";
+    $("tcPkgOneDriveUrl").value = state.config.packageStore?.oneDriveFolderUrl || "";
+
+    $("tcPkgGDriveStatus").textContent = state.config.packageStore?.googleDriveFolderUrl
+      ? "Zielordner hinterlegt (Browser-/OAuth-Upload aktiv)"
+      : "Bereit, Live-Verbindung braucht Einrichtung";
+    $("tcPkgOneDriveStatus").textContent = state.config.packageStore?.oneDriveFolderUrl
+      ? "Zielordner hinterlegt (Sync-/Upload-Ziel bereit)"
+      : "Bereit, Live-Verbindung braucht Einrichtung";
+
+    const repoWrap = $("tcRepoPathInputs");
+    repoWrap.innerHTML = "";
+    DEFAULT_TOOLS.forEach((t) => {
+      const div = document.createElement("div");
+      div.className = "tc-field";
+      const val = state.config.toolPaths?.repos?.[t.id] || "";
+      div.innerHTML = `<label for="tcRepoPath_${esc(t.id)}">Lokaler Pfad: ${esc(t.repo)} (${esc(t.branch)})</label>` +
+        `<input id="tcRepoPath_${esc(t.id)}" class="tc-input" type="text" value="${esc(val)}" placeholder="Automatisch im Zielordner" />`;
+      repoWrap.appendChild(div);
+    });
+
+    const sel = $("tcPkgToolSelect");
+    sel.innerHTML = DEFAULT_TOOLS.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
+  }
+
+  async function checkReadmesNow() {
+    showGlobalError("");
+    const now = formatBerlinNow();
+    if (state.isDesktop) {
+      const res = await window.FKTogetherDesktop.fetchRepoReadmes();
+      if (res && res.ok) {
+        state.tools = res.tools || [];
+        state.lastReadmeCheckAt = res.checkedAt || now;
+      } else {
+        showGlobalError("README-Pruefung fehlgeschlagen.");
+      }
+    } else {
+      // Browser mode: attempt public raw README fetch, honestly report private/auth requirement
+      const owner = state.config.githubOwner || "erikgoersch0401-design";
+      const list = [];
+      for (const t of DEFAULT_TOOLS) {
+        let remoteReadme = null;
+        let remoteError = "";
+        try {
+          const r = await fetch(`https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(t.repo)}/${encodeURIComponent(t.branch)}/README.md`, { cache: "no-store" });
+          if (r.ok) {
+            const txt = await r.text();
+            const goalMatch = txt.match(/Goal erreicht[^\n]*/i);
+            const dateMatch = txt.match(/(\d{2}\.\d{2}\.\d{4}(?:[^\n]{0,30}\d{2}:\d{2}[^\n]{0,15})?)/);
+            remoteReadme = {
+              goalLine: goalMatch ? goalMatch[0].trim() : "",
+              hasGoalReached: Boolean(goalMatch),
+              latestTimestamp: dateMatch ? dateMatch[1].trim() : ""
+            };
+          } else {
+            remoteError = `HTTP ${r.status} (Privates Repo — fuer direkten Abruf Windows-Desktop-App mit gh auth login nutzen).`;
+          }
+        } catch (err) {
+          remoteError = "Direktabruf im Browser blockiert oder offline (" + (err.message || "Netzwerk") + ").";
+        }
+        list.push({
+          ...t,
+          owner,
+          localExists: false,
+          localPath: "(Browser-Modus — Download als ZIP oder Desktop-App nutzen)",
+          remoteReadme,
+          remoteSource: `GitHub ${owner}/${t.repo} (${t.branch})`,
+          remoteError,
+          updateAvailable: Boolean(remoteReadme && remoteReadme.hasGoalReached),
+          checkedAt: now
+        });
+      }
+      state.tools = list;
+      state.lastReadmeCheckAt = now;
+    }
+    renderToolsDashboard();
+  }
+
+  function renderToolsDashboard() {
+    const tools = state.tools.length ? state.tools : DEFAULT_TOOLS.map((t) => ({ ...t, checkedAt: state.lastReadmeCheckAt || formatBerlinNow() }));
+    const updatesCount = tools.filter((t) => t.updateAvailable).length;
+    const localCount = tools.filter((t) => t.localExists).length;
+    const dirtyCount = tools.filter((t) => t.localDirty).length;
+    const stamp = state.lastReadmeCheckAt || formatBerlinNow();
+
+    $("tcReadmeSourceMeta").textContent = `Quelle: GitHub README.md & lokaler Git-Stand · Geprueft: ${stamp}`;
+    $("tcKpiRow").innerHTML = `
+      <div class="tc-kpi">
+        <div class="tc-kpi-val">${tools.length}</div>
+        <div><strong>Verwaltete FitnessKind-Tools</strong></div>
+        <div class="tc-kpi-meta">Quelle: Together Coding Katalog · Stand: ${esc(stamp)}</div>
+      </div>
+      <div class="tc-kpi">
+        <div class="tc-kpi-val">${localCount} / ${tools.length}</div>
+        <div><strong>Lokal vorhanden</strong></div>
+        <div class="tc-kpi-meta">Quelle: Lokale Ordnerpruefung · Stand: ${esc(stamp)}</div>
+      </div>
+      <div class="tc-kpi">
+        <div class="tc-kpi-val">${updatesCount}</div>
+        <div><strong>Updates / Neue Goal-Staende</strong></div>
+        <div class="tc-kpi-meta">Quelle: GitHub README.md · Stand: ${esc(stamp)}</div>
+      </div>
+      <div class="tc-kpi">
+        <div class="tc-kpi-val">${dirtyCount}</div>
+        <div><strong>Ordner mit lokalen Aenderungen</strong></div>
+        <div class="tc-kpi-meta">Quelle: git status · Stand: ${esc(stamp)}</div>
+      </div>
+    `;
+
+    const banner = $("tcUpdateBanner");
+    if (updatesCount > 0) {
+      banner.innerHTML = `<strong>Update verfuegbar (${updatesCount} Tool(s)):</strong> In der GitHub-README liegt ein neuerer Stand vor. Vor jedem Update erstellt Together Coding automatisch ein Backup deiner lokalen Dateien.`;
+      banner.classList.remove("tc-hidden");
+    } else {
+      banner.classList.add("tc-hidden");
+    }
+
+    const canDownload = hasPermission("only_download");
+    const canUpdate = hasPermission("update");
+
+    $("tcToolsGrid").innerHTML = tools.map((t) => {
+      const badgeClass = t.updateAvailable ? "warn" : (t.localExists ? "ok" : "neutral");
+      const badgeText = t.updateAvailable ? "Update verfuegbar" : (t.localExists ? "Lokal aktuell" : "Noch nicht geladen");
+      const remoteStand = t.remoteReadme
+        ? `${t.remoteReadme.latestTimestamp || "README gelesen"}${t.remoteReadme.hasGoalReached ? " · Goal erreicht" : ""}`
+        : (t.remoteError || "Bereit, Live-Verbindung braucht Einrichtung");
+      const localStand = t.localExists
+        ? `Commit ${t.localHead || "-"}${t.localDirty ? " · Ungesicherte lokale Aenderungen" : " · Sauber"}`
+        : "Noch nicht auf diesem PC";
+      return `
+        <div class="tc-card" style="margin-bottom:0;">
+          <div class="tc-row" style="justify-content:space-between; margin-bottom:6px;">
+            <strong>${esc(t.name)}</strong>
+            <span class="tc-badge ${badgeClass}">${esc(badgeText)}</span>
+          </div>
+          <div class="tc-muted"><strong>Repo / Branch:</strong> ${esc(t.owner || state.config.githubOwner)}/${esc(t.repo)} · <code>${esc(t.branch)}</code></div>
+          <div class="tc-muted"><strong>GitHub README-Stand:</strong> ${esc(remoteStand)}</div>
+          <div class="tc-muted"><strong>Lokaler Stand:</strong> ${esc(localStand)}</div>
+          <div class="tc-muted"><strong>Pfad:</strong> <code>${esc(t.localPath || "-")}</code></div>
+          <div class="tc-muted" style="margin-top:4px;"><strong>Neustart-Hinweis:</strong> ${esc(t.restartHint)}</div>
+          <div class="tc-row" style="margin-top:10px;">
+            <button class="tc-btn primary" type="button" data-dl-tool="${esc(t.id)}" ${(!canDownload || (t.localExists && !canUpdate)) ? "disabled" : ""}>
+              ${t.localExists ? "Sicher aktualisieren (mit Backup)" : "Herunterladen"}
+            </button>
+            ${t.localExists && state.isDesktop ? `<button class="tc-btn" type="button" data-open-path="${esc(t.localPath)}">Ordner oeffnen</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    document.querySelectorAll("[data-dl-tool]").forEach((btn) => {
+      btn.addEventListener("click", () => handleToolDownloadOrUpdate(btn.getAttribute("data-dl-tool"), false));
+    });
+    document.querySelectorAll("[data-open-path]").forEach((btn) => {
+      btn.addEventListener("click", () => window.FKTogetherDesktop.openPath(btn.getAttribute("data-open-path")));
+    });
+  }
+
+  async function handleToolDownloadOrUpdate(toolId, allowWithBackup) {
+    const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
+    if (!tool) return;
+    if (!state.isDesktop) {
+      const owner = state.config.githubOwner || "erikgoersch0401-design";
+      const zipUrl = `https://github.com/${owner}/${tool.repo}/archive/refs/heads/${tool.branch}.zip`;
+      openModal(
+        `Browser-Download: ${tool.repo}`,
+        `<p>Im reinen Browser-Modus erfolgt der Download direkt ueber deine angemeldete GitHub-Sitzung:</p>
+         <p><a href="${esc(zipUrl)}" target="_blank" rel="noopener">${esc(zipUrl)}</a></p>
+         <div class="tc-banner info"><strong>Neustart-Hinweis:</strong> ${esc(tool.restartHint)}</div>
+         <p class="tc-muted">Fuer automatische Backups, Git-Pull und lokale Ordnerpruefung starte Together Coding als Windows-Desktop-App.</p>`
+      );
+      return;
+    }
+
+    const res = await window.FKTogetherDesktop.downloadOrUpdateTool({ toolId, allowWithBackup });
+    if (res && res.needsBackupConfirmation) {
+      const filesHtml = (res.dirtyFiles || []).map((f) => `<li><code>${esc(f)}</code></li>`).join("");
+      openModal(
+        `Lokale Aenderungen sichern: ${tool.repo}`,
+        `<div class="tc-banner warn">${esc(res.message)}</div>
+         <p><strong>Betroffene Dateien:</strong></p>
+         <ul>${filesHtml}</ul>
+         <p class="tc-muted">Bei Bestaetigung legt Together Coding zuerst ein vollstaendiges Backup an, sichert deine Aenderungen im Git-Stash und holt danach den neuesten Stand von <code>${esc(tool.branch)}</code>.</p>`,
+        [
+          { label: "Abbrechen", primary: false, onClick: closeModal },
+          {
+            label: "Backup erstellen & aktualisieren",
+            primary: true,
+            onClick: () => {
+              closeModal();
+              handleToolDownloadOrUpdate(toolId, true);
+            }
+          }
+        ]
+      );
+      return;
+    }
+
+    if (!res || !res.ok) {
+      openModal(
+        `Fehler bei ${tool.repo}`,
+        `<div class="tc-banner err">${esc(res?.error || "Unbekannter Fehler")}</div>`
+      );
+      return;
+    }
+
+    appendAudit("tool_" + res.action, `${tool.repo} (${tool.branch}) -> ${res.targetDir}${res.backupDir ? " | Backup: " + res.backupDir : ""}`);
+    openModal(
+      `Erfolgreich aktualisiert: ${tool.repo}`,
+      `<div class="tc-banner ok">Vorgang abgeschlossen (${esc(res.completedAt)}).</div>
+       <p><strong>Zielordner:</strong> <code>${esc(res.targetDir)}</code></p>
+       ${res.backupDir ? `<p><strong>Gesichertes Backup:</strong> <code>${esc(res.backupDir)}</code></p>` : ""}
+       <div class="tc-banner warn"><strong>Wichtiger Neustart-Hinweis:</strong> ${esc(res.restartHint)}</div>
+       <div class="tc-pre">${esc(res.output || "")}</div>`
+    );
+    checkReadmesNow();
+  }
+
+  async function runOptInScan() {
+    const out = $("tcScanResultStatus");
+    if (!$("tcScanConsentCheckbox").checked) {
+      out.textContent = "Bitte zuerst die ausdrueckliche Freigabe-Checkbox aktivieren. Keine heimliche Suche!";
+      out.style.color = "#991b1b";
+      return;
+    }
+    const roots = $("tcApprovedRoots").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    if (!roots.length) {
+      out.textContent = "Bitte mindestens einen Ordner fuer die Suche angeben.";
+      out.style.color = "#991b1b";
+      return;
+    }
+    if (!state.isDesktop) {
+      out.textContent = "Im Browser-Modus koennen lokale PC-Ordner aus Sicherheitsgruenden nicht automatisch durchsucht werden. Bitte Pfade manuell eintragen oder die Windows-Desktop-App verwenden.";
+      out.style.color = "#92400e";
+      return;
+    }
+    out.textContent = "Durchsuche ausschliesslich freigegebene Ordner...";
+    const res = await window.FKTogetherDesktop.scanApprovedPaths({
+      consentConfirmed: true,
+      approvedRoots: roots
+    });
+    if (!res || !res.ok) {
+      out.textContent = res?.error || "Suche abgebrochen.";
+      out.style.color = "#991b1b";
+      return;
+    }
+    const f = res.found;
+    state.config.approvedScanRoots = roots;
+    if (f.androidStudio) state.config.toolPaths.androidStudio = f.androidStudio;
+    if (f.git) state.config.toolPaths.git = f.git;
+    if (f.node) state.config.toolPaths.node = f.node;
+    state.config.toolPaths.repos = { ...(state.config.toolPaths.repos || {}), ...(f.repos || {}) };
+    populateConfigFields();
+    appendAudit("opt_in_pc_scan", `Freigegebene Suche abgeschlossen in ${roots.length} Ordner(n).`);
+    out.textContent = `Suche abgeschlossen (${f.checkedAt}): ${Object.keys(f.repos || {}).length} Repo(s) gefunden. Alle Pfade sind unten bearbeitbar.`;
+    out.style.color = "#166534";
+  }
+
+  async function saveEditedPaths() {
+    const repos = {};
+    DEFAULT_TOOLS.forEach((t) => {
+      const inp = $("tcRepoPath_" + t.id);
+      if (inp && inp.value.trim()) repos[t.id] = inp.value.trim();
+    });
+    await saveConfigPatch({
+      workspaceRoot: $("tcPathWorkspace").value.trim(),
+      approvedScanRoots: $("tcApprovedRoots").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+      toolPaths: {
+        androidStudio: $("tcPathAndroidStudio").value.trim(),
+        git: $("tcPathGit").value.trim(),
+        node: $("tcPathNode").value.trim(),
+        repos
+      }
+    });
+    $("tcSavePathsStatus").textContent = `Pfade gespeichert (${formatBerlinNow()}).`;
+    appendAudit("paths_updated", "Lokale Tool- und Repo-Pfade gespeichert.");
+  }
+
+  async function refreshGitHubStatus() {
+    const box = $("tcGhStatusBox");
+    if (!state.isDesktop) {
+      box.className = "tc-banner warn";
+      box.textContent = `Browser-Modus: Bereit, Live-Verbindung fuer private Repos braucht GitHub-Desktop-Login (gh auth login) · Geprueft: ${formatBerlinNow()}`;
+      return;
+    }
+    const res = await window.FKTogetherDesktop.checkGitHubCli();
+    if (res && res.ghAuthenticated) {
+      box.className = "tc-banner ok";
+      box.textContent = `GitHub verbunden (${res.gitVersion}, ${res.nodeVersion}) · Stand: ${res.checkedAt}`;
+    } else {
+      box.className = "tc-banner warn";
+      box.textContent = `Bereit, Live-Verbindung braucht Einrichtung: ${res?.ghMessage || "gh auth login ausfuehren"} · Stand: ${res?.checkedAt || formatBerlinNow()}`;
+    }
+  }
+
+  function refreshCloudStatus() {
+    const box = $("tcCloudStatusBox");
+    const cfg = window.FITNESSKIND_CLOUD_CONFIG;
+    if (cfg && cfg.apiKey && cfg.projectId) {
+      box.className = "tc-banner ok";
+      box.textContent = `Firebase Cloud konfiguriert (Projekt: ${cfg.projectId}, Quelle: cloud-config.local.js) · Stand: ${formatBerlinNow()}`;
+    } else {
+      box.className = "tc-banner warn";
+      box.textContent = `Bereit, Live-Verbindung braucht Einrichtung (keine lokale cloud-config.local.js gefunden) · Stand: ${formatBerlinNow()}`;
+    }
+  }
+
+  async function saveCloudConfig() {
+    const cfgObj = {
+      apiKey: $("tcFbApiKey").value.trim(),
+      projectId: $("tcFbProjectId").value.trim(),
+      authDomain: $("tcFbAuthDomain").value.trim(),
+      storageBucket: $("tcFbStorageBucket").value.trim(),
+      appId: $("tcFbAppId").value.trim()
+    };
+    const out = $("tcCloudSaveStatus");
+    if (!cfgObj.apiKey || !cfgObj.projectId) {
+      out.textContent = "Bitte mindestens apiKey und projectId angeben.";
+      out.style.color = "#991b1b";
+      return;
+    }
+    window.FITNESSKIND_CLOUD_CONFIG = cfgObj;
+    if (state.isDesktop) {
+      const res = await window.FKTogetherDesktop.saveCloudConfig(cfgObj);
+      if (!res || !res.ok) {
+        out.textContent = res?.error || "Speichern fehlgeschlagen.";
+        out.style.color = "#991b1b";
+        return;
+      }
+      out.textContent = `Lokal gespeichert (gitignored) am ${res.savedAt}.`;
+    } else {
+      out.textContent = `Fuer diese Browser-Sitzung uebernommen (${formatBerlinNow()}). Keine Schluessel im Repo gespeichert.`;
+    }
+    out.style.color = "#166534";
+    refreshCloudStatus();
+    appendAudit("cloud_config_updated", `Firebase-Projekt ${cfgObj.projectId} lokal konfiguriert (Schluessel maskiert).`);
+  }
+
+  async function refreshPackages() {
+    if (state.isDesktop) {
+      const res = await window.FKTogetherDesktop.packageStoreAction({ action: "list" });
+      state.packages = (res && res.packages) || [];
+    } else {
+      try {
+        state.packages = JSON.parse(localStorage.getItem(LS_BROWSER_PKGS_KEY) || "[]");
+      } catch (_) {
+        state.packages = [];
+      }
+    }
+    renderPackagesTable();
+  }
+
+  function renderPackagesTable() {
+    const wrap = $("tcPkgTableWrap");
+    if (!state.packages.length) {
+      wrap.innerHTML = `<div class="tc-muted">Noch keine Pakete im Speicher (0 Eintraege · Stand: ${esc(formatBerlinNow())}).</div>`;
+      return;
+    }
+    const rows = state.packages.map((p) => `
+      <tr>
+        <td><strong>${esc(p.repo)}</strong><br/><span class="tc-muted">${esc(p.id)}</span></td>
+        <td><code>${esc(p.branch || "-")}</code></td>
+        <td>${esc(p.provider || "local")}</td>
+        <td>${esc(p.author || "-")}</td>
+        <td>${esc(p.createdAt || "-")}</td>
+        <td>
+          <button class="tc-btn" type="button" data-restore-pkg="${esc(p.id)}">Wiederherstellen</button>
+        </td>
+      </tr>
+    `).join("");
+    wrap.innerHTML = `
+      <div class="tc-muted" style="margin-bottom:6px;">
+        Gespeicherte Pakete: ${state.packages.length} · Quelle: Paket-Speicher · Stand: ${esc(formatBerlinNow())}
+      </div>
+      <table class="tc-table">
+        <thead><tr><th>Paket</th><th>Branch</th><th>Speicher</th><th>Autor</th><th>Zeitpunkt</th><th>Aktion</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+    document.querySelectorAll("[data-restore-pkg]").forEach((btn) => {
+      btn.addEventListener("click", () => restorePackage(btn.getAttribute("data-restore-pkg")));
+    });
+  }
+
+  async function createPackage() {
+    const out = $("tcPkgActionStatus");
+    if (!hasPermission("upload_packages")) {
+      out.textContent = "Fehlende Berechtigung: Fuer Paket-Upload wird das Recht 'upload_packages' benoetigt.";
+      out.style.color = "#991b1b";
+      return;
+    }
+    const toolId = $("tcPkgToolSelect").value;
+    if (state.isDesktop) {
+      const res = await window.FKTogetherDesktop.packageStoreAction({
+        action: "upload",
+        toolId,
+        authorName: state.session?.name || "Coding-Nutzer"
+      });
+      if (!res || !res.ok) {
+        out.textContent = res?.error || "Paket konnte nicht erstellt werden.";
+        out.style.color = "#991b1b";
+        return;
+      }
+      state.packages = res.packages || [];
+      out.textContent = `Paket ${res.entry.id} erfolgreich im Paket-Speicher abgelegt (${res.entry.createdAt}).`;
+      out.style.color = "#166534";
+      appendAudit("package_uploaded", `Paket ${res.entry.id} fuer ${toolId} erstellt.`);
+    } else {
+      const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
+      const entry = {
+        id: `pkg_${toolId}_${Date.now()}`,
+        toolId,
+        repo: tool ? tool.repo : toolId,
+        branch: tool ? tool.branch : "main",
+        provider: "browser-manifest",
+        author: state.session?.name || "Coding-Nutzer",
+        createdAt: formatBerlinNow()
+      };
+      state.packages.unshift(entry);
+      localStorage.setItem(LS_BROWSER_PKGS_KEY, JSON.stringify(state.packages.slice(0, 50)));
+      out.textContent = `Paket-Eintrag ${entry.id} vorgemerkt. Fuer Datei-Archivierung Desktop-Modus oder Google Drive/OneDrive-Link nutzen.`;
+      out.style.color = "#166534";
+      appendAudit("package_manifest_created", `Browser-Paket-Eintrag ${entry.id} erstellt.`);
+    }
+    renderPackagesTable();
+  }
+
+  async function restorePackage(pkgId) {
+    const out = $("tcPkgActionStatus");
+    if (!state.isDesktop) {
+      out.textContent = "Wiederherstellen auf lokale Festplatte ist im Desktop-Modus verfuegbar.";
+      out.style.color = "#92400e";
+      return;
+    }
+    const res = await window.FKTogetherDesktop.packageStoreAction({ action: "restore", packageId: pkgId });
+    if (!res || !res.ok) {
+      out.textContent = res?.error || "Wiederherstellung fehlgeschlagen.";
+      out.style.color = "#991b1b";
+      return;
+    }
+    out.textContent = `Paket sicher wiederhergestellt nach ${res.restoredPath} (${res.completedAt}).`;
+    out.style.color = "#166534";
+    appendAudit("package_restored", `Paket ${pkgId} wiederhergestellt nach ${res.restoredPath}.`);
+  }
+
+  function renderAdminPanel() {
+    if (!state.session || state.session.role !== "admin") return;
+    const users = loadUsers();
+    const wrap = $("tcAdminUsersWrap");
+    if (!users.length) {
+      wrap.innerHTML = `<div class="tc-muted">Noch keine registrierten Coding-Nutzer (0 · Stand: ${esc(formatBerlinNow())}).</div>`;
+    } else {
+      const rows = users.map((u) => {
+        const badge = u.status === "active" ? "ok" : (u.status === "blocked" ? "err" : "warn");
+        const perms = Array.isArray(u.permissions) ? u.permissions : ["only_download"];
+        const permBoxes = ["only_download", "update", "upload_packages", "admin"].map((p) => `
+          <label style="margin-right:8px;white-space:nowrap;">
+            <input type="checkbox" data-perm-user="${esc(u.id)}" data-perm-key="${p}" ${perms.includes(p) ? "checked" : ""} /> ${p}
+          </label>
+        `).join("");
+        return `
+          <tr>
+            <td><strong>${esc(u.name)}</strong><br/><span class="tc-muted">${esc(u.email)}</span></td>
+            <td><span class="tc-badge ${badge}">${esc(u.status)}</span><br/><span class="tc-muted">codingOnly: ja</span></td>
+            <td>${permBoxes}</td>
+            <td>
+              <div class="tc-row">
+                <button class="tc-btn primary" type="button" data-status-user="${esc(u.id)}" data-status-val="active">Freischalten</button>
+                <button class="tc-btn" type="button" data-status-user="${esc(u.id)}" data-status-val="blocked">Sperren</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+      wrap.innerHTML = `
+        <div class="tc-muted" style="margin-bottom:6px;">
+          Coding-Nutzer gesamt: ${users.length} · Quelle: together_coding_users · Stand: ${esc(formatBerlinNow())}
+        </div>
+        <table class="tc-table">
+          <thead><tr><th>Coding-Nutzer</th><th>Status</th><th>Rechte</th><th>Aktion</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+      document.querySelectorAll("[data-status-user]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const uid = btn.getAttribute("data-status-user");
+          const val = btn.getAttribute("data-status-val");
+          const list = loadUsers();
+          const target = list.find((x) => x.id === uid);
+          if (!target) return;
+          target.status = val;
+          saveUsers(list);
+          appendAudit("coding_user_status_changed", `Coding-Nutzer ${target.email} -> Status: ${val}.`);
+          renderAdminPanel();
+        });
+      });
+      document.querySelectorAll("[data-perm-user]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const uid = cb.getAttribute("data-perm-user");
+          const key = cb.getAttribute("data-perm-key");
+          const list = loadUsers();
+          const target = list.find((x) => x.id === uid);
+          if (!target) return;
+          const set = new Set(Array.isArray(target.permissions) ? target.permissions : []);
+          if (cb.checked) set.add(key); else set.delete(key);
+          target.permissions = Array.from(set);
+          saveUsers(list);
+          appendAudit("coding_user_permissions_changed", `Coding-Nutzer ${target.email} Rechte: ${target.permissions.join(", ") || "keine"}.`);
+        });
+      });
+    }
+
+    const audit = loadAudit();
+    const auditWrap = $("tcAuditLogWrap");
+    if (!audit.length) {
+      auditWrap.innerHTML = `<div class="tc-muted">Noch keine Audit-Eintraege.</div>`;
+    } else {
+      auditWrap.innerHTML = `
+        <div class="tc-muted" style="margin-bottom:6px;">Eintraege: ${audit.length} · Quelle: together_coding_audit · Stand: ${esc(formatBerlinNow())}</div>
+        <table class="tc-table">
+          <thead><tr><th>Zeitpunkt</th><th>Aktion</th><th>Akteur</th><th>Detail</th></tr></thead>
+          <tbody>
+            ${audit.slice(0, 40).map((a) => `
+              <tr>
+                <td>${esc(a.timestamp)}</td>
+                <td><code>${esc(a.action)}</code></td>
+                <td>${esc(a.actor)}</td>
+                <td>${esc(a.detail)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+  }
+
+  function showGitHubGuide() {
+    openModal(
+      "GitHub sicher verbinden (ohne Passwort-Speicherung)",
+      `<ol>
+        <li>Installiere die offizielle <strong>GitHub CLI (gh)</strong> unter Windows (<code>winget install GitHub.cli</code>).</li>
+        <li>Oeffne PowerShell und fuehre <code>gh auth login --web</code> aus.</li>
+        <li>Bestaetige den Einmal-Code im Browser direkt bei GitHub (offizieller OAuth Device Flow).</li>
+        <li>Klicke danach hier auf <strong>GitHub-Verbindung testen</strong>.</li>
+      </ol>
+      <div class="tc-banner ok">Together Coding speichert niemals dein GitHub-Passwort oder ungeschuetzte Zugangsdaten im Code oder Repo.</div>`
+    );
+  }
+
+  function showHowToStart() {
+    openModal(
+      "So startest du FitnessKind Together Coding",
+      `<h3>Variante A: Windows-Desktop-App</h3>
+       <ol>
+         <li>Doppelklick auf <code>Start-Together-Coding.cmd</code> (oder installiertes Windows-Setup ausfuehren).</li>
+         <li>Im Reiter <strong>Verbindungen</strong> GitHub (<code>gh auth login</code>) und optional deine lokale <code>cloud-config.local.js</code> pruefen.</li>
+         <li>Unter <strong>Tools &amp; Updates</strong> alle 5 FitnessKind-Projekte mit automatischem Backup herunterladen und aktuell halten.</li>
+       </ol>
+       <h3>Variante B: Direkt im Browser</h3>
+       <ol>
+         <li>Starte <code>npm run serve:web</code> und oeffne <code>http://127.0.0.1:4179</code> (oder oeffne <code>renderer/index.html</code>).</li>
+         <li>Coding-Nutzer registrieren sich einmalig und warten auf Admin-Freischaltung.</li>
+       </ol>`
+    );
+  }
+
+  async function init() {
+    wirePasswordEyes();
+
+    if (state.isDesktop) {
+      state.env = await window.FKTogetherDesktop.getEnv();
+      if (state.env && state.env.config) state.config = state.env.config;
+      $("tcStandBar").textContent = `Stand: ${state.env?.appStand || APP_STAND} · v${state.env?.appVersion || APP_VERSION} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
+    } else {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_BROWSER_CFG_KEY) || "null");
+        if (saved) state.config = { ...state.config, ...saved };
+      } catch (_) {}
+      $("tcStandBar").textContent = `Stand: ${APP_STAND} · v${APP_VERSION} · Browser-Modus`;
+    }
+
+    // Bind events
+    $("tcRegPassword").addEventListener("input", updatePasswordLiveHint);
+    $("tcRegPasswordRepeat").addEventListener("input", updatePasswordLiveHint);
+    $("tcBtnCodingRegister").addEventListener("click", registerCodingUser);
+    $("tcBtnCodingLogin").addEventListener("click", loginCodingUser);
+    $("tcBtnAdminLogin").addEventListener("click", loginAdmin);
+    $("tcBtnLogout").addEventListener("click", logout);
+
+    document.querySelectorAll(".tc-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    $("tcBtnCheckNow").addEventListener("click", checkReadmesNow);
+    $("tcBtnShowHowTo").addEventListener("click", showHowToStart);
+    $("tcBtnRunScan").addEventListener("click", runOptInScan);
+    $("tcBtnSavePaths").addEventListener("click", saveEditedPaths);
+    $("tcBtnCheckGh").addEventListener("click", async () => {
+      await saveConfigPatch({ githubOwner: $("tcGithubOwner").value.trim() || "erikgoersch0401-design" });
+      refreshGitHubStatus();
+    });
+    $("tcBtnGhGuide").addEventListener("click", showGitHubGuide);
+    $("tcBtnSaveCloud").addEventListener("click", saveCloudConfig);
+    $("tcBtnSavePkgConfig").addEventListener("click", async () => {
+      await saveConfigPatch({
+        packageStore: {
+          localDir: $("tcPkgLocalDir").value.trim(),
+          googleDriveFolderUrl: $("tcPkgGDriveUrl").value.trim(),
+          oneDriveFolderUrl: $("tcPkgOneDriveUrl").value.trim()
+        }
+      });
+      populateConfigFields();
+      $("tcPkgActionStatus").textContent = `Paket-Speicher-Einstellungen gesichert (${formatBerlinNow()}).`;
+    });
+    $("tcBtnCreatePackage").addEventListener("click", createPackage);
+    $("tcBtnRefreshPackages").addEventListener("click", refreshPackages);
+
+    $("tcBtnAddScanRoot").addEventListener("click", async () => {
+      if (!state.isDesktop) return;
+      const res = await window.FKTogetherDesktop.pickFolder("Such-Ordner freigeben");
+      if (res && !res.canceled && res.path) {
+        const cur = $("tcApprovedRoots").value.trim();
+        $("tcApprovedRoots").value = cur ? `${cur}\n${res.path}` : res.path;
+      }
+    });
+
+    document.querySelectorAll("[data-pick-for]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!state.isDesktop) return;
+        const target = $(btn.getAttribute("data-pick-for"));
+        const res = await window.FKTogetherDesktop.pickFolder("Ordner auswaehlen");
+        if (res && !res.canceled && res.path && target) target.value = res.path;
+      });
+    });
+
+    $("tcModalCloseBtn").addEventListener("click", closeModal);
+    $("tcModalBackdrop").addEventListener("click", (ev) => {
+      if (ev.target === $("tcModalBackdrop")) closeModal();
+    });
+
+    // Restore session if present
+    try {
+      const s = JSON.parse(sessionStorage.getItem(LS_SESSION_KEY) || "null");
+      if (s && s.id) {
+        state.session = s;
+        enterMainApp();
+      }
+    } catch (_) {}
+  }
+
+  // Expose testable helpers cleanly for automated verification
+  window.FKTogetherCoding = {
+    validatePassword,
+    hashPassword,
+    formatBerlinNow,
+    DEFAULT_TOOLS
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

@@ -1,0 +1,611 @@
+const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
+const path = require("path");
+const fs = require("fs");
+const os = require("os");
+const { execFile } = require("child_process");
+
+const APP_STAND = "17.12.2026 19:30 Uhr MEZ";
+const DEFAULT_OWNER = "erikgoersch0401-design";
+
+const MANAGED_TOOLS = [
+  {
+    id: "FitnessKindV6",
+    name: "FitnessKind Android App (FitnessKindV6)",
+    repo: "FitnessKindV6",
+    branch: "master",
+    kind: "android",
+    restartHint: "Nach dem Update in Android Studio Gradle synchronisieren und die App neu bauen (Build -> Rebuild Project)."
+  },
+  {
+    id: "WebToolFK",
+    name: "FitnessKind Studiomanager & WebApp (WebToolFK)",
+    repo: "WebToolFK",
+    branch: "master",
+    kind: "web",
+    restartHint: "Nach dem Update im Browser Strg+F5 druecken. Bei Aenderungen am Mail-Dienst den Mail-Dienst neu starten."
+  },
+  {
+    id: "WebToolFKWindowsApp",
+    name: "FitnessKind Studio Manager Windows App",
+    repo: "WebToolFKWindowsApp",
+    branch: "main",
+    kind: "windows-electron",
+    restartHint: "Nach dem Update die Windows-App vollstaendig schliessen und neu starten (bei Setup-Aenderung npm run build:win)."
+  },
+  {
+    id: "WebAppFKWindowsApp",
+    name: "FitnessKind Member App Windows App",
+    repo: "WebAppFKWindowsApp",
+    branch: "main",
+    kind: "windows-electron",
+    restartHint: "Nach dem Update die Member-App vollstaendig schliessen und neu starten."
+  },
+  {
+    id: "FitnessKindTogetherCoding",
+    name: "FitnessKind Together Coding",
+    repo: "FitnessKindTogetherCoding",
+    branch: "main",
+    kind: "together-coding",
+    restartHint: "Nach dem Update Together Coding einmal neu starten, damit alle Hauptprozess-Aenderungen aktiv sind."
+  }
+];
+
+let mainWindow = null;
+
+function formatBerlinNow(date = new Date()) {
+  try {
+    return new Intl.DateTimeFormat("de-DE", {
+      timeZone: "Europe/Berlin",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    }).format(date) + " Uhr (Europe/Berlin)";
+  } catch (_) {
+    return date.toISOString();
+  }
+}
+
+function getConfigPath() {
+  return path.join(app.getPath("userData"), "together-coding-config.json");
+}
+
+function readConfig() {
+  const defaultBase = path.join(os.homedir(), "FitnessKind-Projekte");
+  const defaults = {
+    githubOwner: DEFAULT_OWNER,
+    workspaceRoot: defaultBase,
+    checkIntervalMinutes: 10,
+    scanConsentGiven: false,
+    approvedScanRoots: [],
+    toolPaths: {
+      androidStudio: "",
+      git: "",
+      node: "",
+      repos: {}
+    },
+    packageStore: {
+      provider: "local",
+      localDir: path.join(defaultBase, "Paket-Speicher"),
+      googleDriveFolderUrl: "",
+      oneDriveFolderUrl: ""
+    }
+  };
+  try {
+    const p = getConfigPath();
+    if (!fs.existsSync(p)) return defaults;
+    const raw = JSON.parse(fs.readFileSync(p, "utf8"));
+    return {
+      ...defaults,
+      ...raw,
+      toolPaths: {
+        ...defaults.toolPaths,
+        ...(raw.toolPaths || {}),
+        repos: { ...(raw.toolPaths?.repos || {}) }
+      },
+      packageStore: {
+        ...defaults.packageStore,
+        ...(raw.packageStore || {})
+      }
+    };
+  } catch (_) {
+    return defaults;
+  }
+}
+
+function writeConfig(next) {
+  const current = readConfig();
+  const merged = {
+    ...current,
+    ...next,
+    toolPaths: {
+      ...current.toolPaths,
+      ...(next.toolPaths || {}),
+      repos: {
+        ...(current.toolPaths.repos || {}),
+        ...(next.toolPaths?.repos || {})
+      }
+    },
+    packageStore: {
+      ...current.packageStore,
+      ...(next.packageStore || {})
+    }
+  };
+  fs.mkdirSync(path.dirname(getConfigPath()), { recursive: true });
+  fs.writeFileSync(getConfigPath(), JSON.stringify(merged, null, 2), "utf8");
+  return merged;
+}
+
+function execAsync(cmd, args, opts = {}) {
+  return new Promise((resolve) => {
+    execFile(cmd, args, { timeout: 60000, maxBuffer: 4 * 1024 * 1024, ...opts }, (err, stdout, stderr) => {
+      resolve({
+        ok: !err,
+        code: err ? (err.code || 1) : 0,
+        stdout: String(stdout || "").trim(),
+        stderr: String(stderr || (err ? err.message : "")).trim()
+      });
+    });
+  });
+}
+
+function parseReadmeSummary(markdown) {
+  const text = String(markdown || "");
+  const goalMatch = text.match(/Goal erreicht[^\n]*/i);
+  const dateMatch = text.match(/(\d{2}\.\d{2}\.\d{4}(?:[^\n]{0,30}\d{2}:\d{2}[^\n]{0,15})?)/);
+  const headingMatch = text.match(/^#\s+(.+)$/m);
+  return {
+    title: headingMatch ? headingMatch[1].trim() : "",
+    goalLine: goalMatch ? goalMatch[0].trim() : "",
+    hasGoalReached: Boolean(goalMatch),
+    latestTimestamp: dateMatch ? dateMatch[1].trim() : ""
+  };
+}
+
+function copyDirRecursive(src, dest, skipNames = new Set(["node_modules", ".git", "dist", "build"])) {
+  fs.mkdirSync(dest, { recursive: true });
+  const entries = fs.readdirSync(src, { withFileTypes: true });
+  for (const entry of entries) {
+    if (skipNames.has(entry.name)) continue;
+    const s = path.join(src, entry.name);
+    const d = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyDirRecursive(s, d, skipNames);
+    } else if (entry.isFile()) {
+      fs.copyFileSync(s, d);
+    }
+  }
+}
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 840,
+    minWidth: 980,
+    minHeight: 680,
+    title: "FitnessKind Together Coding",
+    icon: path.join(__dirname, "build", "icon.png"),
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+  mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
+}
+
+app.whenReady().then(() => {
+  createWindow();
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});
+
+// ================= IPC HANDLERS =================
+
+ipcMain.handle("tc:getEnv", async () => {
+  const cfg = readConfig();
+  const localCloudPath = path.join(__dirname, "renderer", "cloud-config.local.js");
+  return {
+    isDesktop: true,
+    appVersion: app.getVersion(),
+    appStand: APP_STAND,
+    platform: process.platform,
+    nodeVersion: process.versions.node,
+    electronVersion: process.versions.electron,
+    userDataDir: app.getPath("userData"),
+    hasLocalCloudConfig: fs.existsSync(localCloudPath),
+    managedTools: MANAGED_TOOLS,
+    config: cfg,
+    checkedAt: formatBerlinNow()
+  };
+});
+
+ipcMain.handle("tc:saveConfig", async (_ev, patch) => {
+  const saved = writeConfig(patch || {});
+  return { ok: true, config: saved, savedAt: formatBerlinNow() };
+});
+
+ipcMain.handle("tc:pickFolder", async (_ev, title) => {
+  const res = await dialog.showOpenDialog(mainWindow, {
+    title: title || "Ordner auswaehlen",
+    properties: ["openDirectory", "createDirectory"]
+  });
+  if (res.canceled || !res.filePaths || !res.filePaths.length) {
+    return { canceled: true, path: "" };
+  }
+  return { canceled: false, path: res.filePaths[0] };
+});
+
+// EXPLICIT OPT-IN PC SEARCH ONLY — never runs covertly!
+ipcMain.handle("tc:scanApprovedPaths", async (_ev, payload) => {
+  const { consentConfirmed, approvedRoots } = payload || {};
+  if (consentConfirmed !== true) {
+    return {
+      ok: false,
+      error: "PC-Suche wurde ohne ausdrueckliche Zustimmung abgelehnt. Bitte zuerst freigegebene Ordner bestaetigen."
+    };
+  }
+  const roots = Array.isArray(approvedRoots)
+    ? approvedRoots.map((r) => String(r || "").trim()).filter((r) => r && fs.existsSync(r))
+    : [];
+  if (!roots.length) {
+    return {
+      ok: false,
+      error: "Bitte mindestens einen existierenden Ordner fuer die Suche freigeben."
+    };
+  }
+
+  const found = {
+    androidStudio: "",
+    git: "",
+    node: "",
+    repos: {},
+    scannedRoots: roots,
+    checkedAt: formatBerlinNow()
+  };
+
+  // Detect git & node via PATH lookup (explicitly authorized by user click)
+  const whichCmd = process.platform === "win32" ? "where" : "which";
+  const gitRes = await execAsync(whichCmd, ["git"]);
+  if (gitRes.ok && gitRes.stdout) found.git = gitRes.stdout.split(/\r?\n/)[0].trim();
+  const nodeRes = await execAsync(whichCmd, ["node"]);
+  if (nodeRes.ok && nodeRes.stdout) found.node = nodeRes.stdout.split(/\r?\n/)[0].trim();
+
+  // Bounded depth-2 search strictly inside user-approved directories
+  const repoNames = new Set(MANAGED_TOOLS.map((t) => t.repo.toLowerCase()));
+  const queue = roots.map((dir) => ({ dir, depth: 0 }));
+  const visited = new Set();
+  while (queue.length > 0) {
+    const { dir, depth } = queue.shift();
+    if (visited.has(dir) || depth > 2) continue;
+    visited.add(dir);
+    let entries = [];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch (_) {
+      continue;
+    }
+    for (const ent of entries) {
+      if (!ent.isDirectory()) continue;
+      const nameLower = ent.name.toLowerCase();
+      if (nameLower === "node_modules" || nameLower === ".git" || nameLower === "dist") continue;
+      const full = path.join(dir, ent.name);
+      if (repoNames.has(nameLower)) {
+        const tool = MANAGED_TOOLS.find((t) => t.repo.toLowerCase() === nameLower);
+        if (tool && !found.repos[tool.id]) {
+          found.repos[tool.id] = full;
+        }
+      }
+      if (!found.androidStudio && (nameLower.includes("android studio") || nameLower === "android-studio")) {
+        const binWin = path.join(full, "bin", "studio64.exe");
+        const binLin = path.join(full, "bin", "studio.sh");
+        if (fs.existsSync(binWin)) found.androidStudio = binWin;
+        else if (fs.existsSync(binLin)) found.androidStudio = binLin;
+        else found.androidStudio = full;
+      }
+      if (depth < 2) {
+        queue.push({ dir: full, depth: depth + 1 });
+      }
+    }
+  }
+
+  writeConfig({
+    scanConsentGiven: true,
+    approvedScanRoots: roots,
+    toolPaths: {
+      androidStudio: found.androidStudio || readConfig().toolPaths.androidStudio,
+      git: found.git || readConfig().toolPaths.git,
+      node: found.node || readConfig().toolPaths.node,
+      repos: { ...readConfig().toolPaths.repos, ...found.repos }
+    }
+  });
+
+  return { ok: true, found };
+});
+
+ipcMain.handle("tc:checkGitHubCli", async () => {
+  const ghStatus = await execAsync("gh", ["auth", "status"]);
+  const gitVer = await execAsync("git", ["--version"]);
+  const nodeVer = await execAsync("node", ["--version"]);
+  return {
+    checkedAt: formatBerlinNow(),
+    ghAuthenticated: ghStatus.ok,
+    ghMessage: ghStatus.ok
+      ? (ghStatus.stdout || ghStatus.stderr || "GitHub CLI angemeldet")
+      : (ghStatus.stderr || "GitHub CLI (gh) nicht angemeldet — offizieller Login erforderlich."),
+    gitVersion: gitVer.ok ? gitVer.stdout : "Git nicht gefunden",
+    nodeVersion: nodeVer.ok ? nodeVer.stdout : "Node.js nicht gefunden"
+  };
+});
+
+ipcMain.handle("tc:fetchRepoReadmes", async () => {
+  const cfg = readConfig();
+  const owner = cfg.githubOwner || DEFAULT_OWNER;
+  const results = [];
+  const checkedAt = formatBerlinNow();
+
+  for (const tool of MANAGED_TOOLS) {
+    const localPath = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
+      || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
+    const localExists = fs.existsSync(localPath);
+    let localHead = "";
+    let localDirty = false;
+    let localReadme = null;
+
+    if (localExists) {
+      const headRes = await execAsync("git", ["-C", localPath, "rev-parse", "--short", "HEAD"]);
+      if (headRes.ok) localHead = headRes.stdout;
+      const dirtyRes = await execAsync("git", ["-C", localPath, "status", "--porcelain"]);
+      if (dirtyRes.ok) localDirty = dirtyRes.stdout.length > 0;
+      const rPath = path.join(localPath, "README.md");
+      if (fs.existsSync(rPath)) {
+        try {
+          localReadme = parseReadmeSummary(fs.readFileSync(rPath, "utf8"));
+        } catch (_) {}
+      }
+    }
+
+    // Fetch remote README via gh api (works for private repos without storing passwords!)
+    let remoteReadme = null;
+    let remoteError = "";
+    let remoteSource = `GitHub ${owner}/${tool.repo} (${tool.branch})`;
+    const apiRes = await execAsync("gh", [
+      "api",
+      `repos/${owner}/${tool.repo}/readme?ref=${tool.branch}`,
+      "-H",
+      "Accept: application/vnd.github.raw+json"
+    ]);
+    if (apiRes.ok && apiRes.stdout) {
+      remoteReadme = parseReadmeSummary(apiRes.stdout);
+    } else {
+      remoteError = apiRes.stderr || "GitHub-Abruf erfordert angemeldete GitHub CLI (gh auth login) oder OAuth-Verbindung.";
+    }
+
+    const updateAvailable = Boolean(
+      remoteReadme &&
+      remoteReadme.latestTimestamp &&
+      (!localExists || !localReadme || localReadme.latestTimestamp !== remoteReadme.latestTimestamp)
+    );
+
+    results.push({
+      ...tool,
+      owner,
+      localPath,
+      localExists,
+      localHead,
+      localDirty,
+      localReadme,
+      remoteReadme,
+      remoteSource,
+      remoteError,
+      updateAvailable,
+      checkedAt
+    });
+  }
+
+  return { ok: true, tools: results, checkedAt };
+});
+
+ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
+  const { toolId, allowWithBackup } = payload || {};
+  const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
+  if (!tool) return { ok: false, error: "Unbekanntes Tool." };
+
+  const cfg = readConfig();
+  const owner = cfg.githubOwner || DEFAULT_OWNER;
+  const targetDir = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
+    || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
+  const repoUrl = `https://github.com/${owner}/${tool.repo}.git`;
+
+  if (!fs.existsSync(targetDir)) {
+    fs.mkdirSync(path.dirname(targetDir), { recursive: true });
+    const cloneRes = await execAsync("git", ["clone", "--branch", tool.branch, repoUrl, targetDir]);
+    if (!cloneRes.ok) {
+      return {
+        ok: false,
+        error: `Download fehlgeschlagen: ${cloneRes.stderr || cloneRes.stdout}`,
+        restartHint: tool.restartHint
+      };
+    }
+    writeConfig({ toolPaths: { repos: { [tool.id]: targetDir } } });
+    return {
+      ok: true,
+      action: "clone",
+      targetDir,
+      output: cloneRes.stdout || "Repository erfolgreich heruntergeladen.",
+      restartHint: tool.restartHint,
+      completedAt: formatBerlinNow()
+    };
+  }
+
+  // Existing local repo -> check for unsaved changes BEFORE updating!
+  const statusRes = await execAsync("git", ["-C", targetDir, "status", "--porcelain"]);
+  const dirtyLines = statusRes.ok && statusRes.stdout ? statusRes.stdout.split(/\r?\n/).filter(Boolean) : [];
+  if (dirtyLines.length > 0 && !allowWithBackup) {
+    return {
+      ok: false,
+      needsBackupConfirmation: true,
+      dirtyFiles: dirtyLines.slice(0, 20),
+      targetDir,
+      message: `Im lokalen Ordner liegen ${dirtyLines.length} ungesicherte Aenderungen vor. Vor dem Update wird automatisch ein Backup erstellt, damit nichts verloren geht.`
+    };
+  }
+
+  // Always create a backup snapshot before updating
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  const backupDir = path.join(cfg.workspaceRoot || path.dirname(targetDir), "backups", `${tool.repo}_${stamp}`);
+  try {
+    copyDirRecursive(targetDir, backupDir);
+  } catch (bkErr) {
+    return { ok: false, error: `Backup vor Update fehlgeschlagen: ${bkErr.message}` };
+  }
+
+  // Ensure correct branch & pull safely
+  await execAsync("git", ["-C", targetDir, "fetch", "origin", tool.branch]);
+  if (dirtyLines.length > 0) {
+    await execAsync("git", ["-C", targetDir, "stash", "push", "-u", "-m", `TogetherCoding-AutoBackup-${stamp}`]);
+  }
+  const checkoutRes = await execAsync("git", ["-C", targetDir, "checkout", tool.branch]);
+  const pullRes = await execAsync("git", ["-C", targetDir, "pull", "--ff-only", "origin", tool.branch]);
+
+  if (!checkoutRes.ok || !pullRes.ok) {
+    return {
+      ok: false,
+      backupDir,
+      error: `Update fehlgeschlagen (Backup liegt sicher unter ${backupDir}): ${pullRes.stderr || checkoutRes.stderr}`,
+      restartHint: tool.restartHint
+    };
+  }
+
+  return {
+    ok: true,
+    action: "update",
+    targetDir,
+    backupDir,
+    stashedLocalChanges: dirtyLines.length > 0,
+    output: pullRes.stdout || "Repository erfolgreich aktualisiert.",
+    restartHint: tool.restartHint,
+    completedAt: formatBerlinNow()
+  };
+});
+
+ipcMain.handle("tc:packageStoreAction", async (_ev, payload) => {
+  const { action, toolId, packageId, authorName } = payload || {};
+  const cfg = readConfig();
+  const storeDir = (cfg.packageStore && cfg.packageStore.localDir)
+    || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), "Paket-Speicher");
+  fs.mkdirSync(storeDir, { recursive: true });
+  const manifestPath = path.join(storeDir, "packages-manifest.json");
+
+  const readManifest = () => {
+    try {
+      if (!fs.existsSync(manifestPath)) return [];
+      return JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    } catch (_) {
+      return [];
+    }
+  };
+  const writeManifest = (list) => {
+    fs.writeFileSync(manifestPath, JSON.stringify(list, null, 2), "utf8");
+  };
+
+  if (action === "list") {
+    return {
+      ok: true,
+      storeDir,
+      packages: readManifest(),
+      checkedAt: formatBerlinNow()
+    };
+  }
+
+  if (action === "upload") {
+    const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
+    if (!tool) return { ok: false, error: "Bitte ein gueltiges Tool zum Verpacken auswaehlen." };
+    const srcDir = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
+      || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
+    if (!fs.existsSync(srcDir)) {
+      return { ok: false, error: `Lokaler Ordner fuer ${tool.repo} nicht gefunden: ${srcDir}` };
+    }
+    const id = `pkg_${tool.repo}_${Date.now()}`;
+    const destDir = path.join(storeDir, id);
+    copyDirRecursive(srcDir, destDir);
+    const list = readManifest();
+    const entry = {
+      id,
+      toolId: tool.id,
+      repo: tool.repo,
+      branch: tool.branch,
+      provider: cfg.packageStore?.provider || "local",
+      path: destDir,
+      author: String(authorName || "Coding-Nutzer"),
+      createdAt: formatBerlinNow(),
+      createdAtMs: Date.now()
+    };
+    list.unshift(entry);
+    writeManifest(list.slice(0, 100));
+    return { ok: true, entry, packages: list.slice(0, 100) };
+  }
+
+  if (action === "restore") {
+    const list = readManifest();
+    const pkg = list.find((p) => p.id === packageId);
+    if (!pkg || !fs.existsSync(pkg.path)) {
+      return { ok: false, error: "Paket wurde im Paket-Speicher nicht gefunden." };
+    }
+    const targetDir = path.join(
+      cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"),
+      "Wiederhergestellt",
+      pkg.id
+    );
+    copyDirRecursive(pkg.path, targetDir);
+    return {
+      ok: true,
+      restoredPath: targetDir,
+      completedAt: formatBerlinNow()
+    };
+  }
+
+  return { ok: false, error: "Unbekannte Paket-Speicher-Aktion." };
+});
+
+ipcMain.handle("tc:saveCloudConfig", async (_ev, cfgObj) => {
+  const clean = {
+    apiKey: String(cfgObj?.apiKey || "").trim(),
+    authDomain: String(cfgObj?.authDomain || "").trim(),
+    projectId: String(cfgObj?.projectId || "").trim(),
+    storageBucket: String(cfgObj?.storageBucket || "").trim(),
+    messagingSenderId: String(cfgObj?.messagingSenderId || "").trim(),
+    appId: String(cfgObj?.appId || "").trim()
+  };
+  if (!clean.apiKey || !clean.projectId) {
+    return { ok: false, error: "apiKey und projectId sind erforderlich." };
+  }
+  const outPath = path.join(__dirname, "renderer", "cloud-config.local.js");
+  const content = "// Lokale Firebase-Cloud-Konfiguration (gitignored — niemals committen!)\n" +
+    "window.FITNESSKIND_CLOUD_CONFIG = " + JSON.stringify(clean, null, 2) + ";\n";
+  fs.writeFileSync(outPath, content, "utf8");
+  return { ok: true, path: outPath, savedAt: formatBerlinNow() };
+});
+
+ipcMain.handle("tc:openPath", async (_ev, targetPath) => {
+  if (!targetPath || !fs.existsSync(targetPath)) {
+    return { ok: false, error: "Pfad existiert nicht." };
+  }
+  await shell.openPath(targetPath);
+  return { ok: true };
+});
+
+ipcMain.handle("tc:openExternal", async (_ev, url) => {
+  const u = String(url || "").trim();
+  if (!/^https:\/\//i.test(u)) return { ok: false, error: "Nur HTTPS-Links erlaubt." };
+  await shell.openExternal(u);
+  return { ok: true };
+});
