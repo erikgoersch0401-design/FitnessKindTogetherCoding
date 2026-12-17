@@ -1,10 +1,11 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const fsp = fs.promises;
 const os = require("os");
 const { execFile } = require("child_process");
 
-const APP_STAND = "17.12.2026 19:30 Uhr MEZ";
+const APP_STAND = "17.12.2026 21:55 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 
 const MANAGED_TOOLS = [
@@ -51,28 +52,67 @@ const MANAGED_TOOLS = [
 ];
 
 let mainWindow = null;
+let cachedConfig = null;
+let cachedGhCheck = { at: 0, ok: false, message: "" };
+
+// Einmaliger Formatter (spart Windows-ICU-Overhead bei jedem Klick)
+let berlinFormatter = null;
+try {
+  berlinFormatter = new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+} catch (_) {
+  berlinFormatter = null;
+}
 
 function formatBerlinNow(date = new Date()) {
   try {
-    return new Intl.DateTimeFormat("de-DE", {
-      timeZone: "Europe/Berlin",
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit"
-    }).format(date) + " Uhr (Europe/Berlin)";
-  } catch (_) {
-    return date.toISOString();
-  }
+    if (berlinFormatter) return berlinFormatter.format(date) + " Uhr (Europe/Berlin)";
+  } catch (_) {}
+  return date.toISOString();
 }
 
 function getConfigPath() {
   return path.join(app.getPath("userData"), "together-coding-config.json");
 }
 
+function getCloudConfigPath() {
+  return path.join(app.getPath("userData"), "cloud-config.local.json");
+}
+
+function readLocalCloudConfig() {
+  const pathsToCheck = [
+    getCloudConfigPath(),
+    path.join(app.getPath("userData"), "cloud-config.local.js"),
+    path.join(__dirname, "renderer", "cloud-config.local.js")
+  ];
+  for (const p of pathsToCheck) {
+    try {
+      if (!fs.existsSync(p)) continue;
+      const raw = fs.readFileSync(p, "utf8");
+      if (p.endsWith(".json")) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.apiKey && parsed.projectId) return { exists: true, path: p, config: parsed };
+      } else {
+        const m = raw.match(/\{[\s\S]*\}/);
+        if (m) {
+          const parsed = JSON.parse(m[0]);
+          if (parsed && parsed.apiKey && parsed.projectId) return { exists: true, path: p, config: parsed };
+        }
+      }
+    } catch (_) {}
+  }
+  return { exists: false, path: "", config: null };
+}
+
 function readConfig() {
+  if (cachedConfig) return cachedConfig;
   const defaultBase = path.join(os.homedir(), "FitnessKind-Projekte");
   const defaults = {
     githubOwner: DEFAULT_OWNER,
@@ -95,9 +135,12 @@ function readConfig() {
   };
   try {
     const p = getConfigPath();
-    if (!fs.existsSync(p)) return defaults;
+    if (!fs.existsSync(p)) {
+      cachedConfig = defaults;
+      return defaults;
+    }
     const raw = JSON.parse(fs.readFileSync(p, "utf8"));
-    return {
+    cachedConfig = {
       ...defaults,
       ...raw,
       toolPaths: {
@@ -110,12 +153,14 @@ function readConfig() {
         ...(raw.packageStore || {})
       }
     };
+    return cachedConfig;
   } catch (_) {
+    cachedConfig = defaults;
     return defaults;
   }
 }
 
-function writeConfig(next) {
+async function writeConfig(next) {
   const current = readConfig();
   const merged = {
     ...current,
@@ -133,21 +178,46 @@ function writeConfig(next) {
       ...(next.packageStore || {})
     }
   };
-  fs.mkdirSync(path.dirname(getConfigPath()), { recursive: true });
-  fs.writeFileSync(getConfigPath(), JSON.stringify(merged, null, 2), "utf8");
+  cachedConfig = merged;
+  const cfgPath = getConfigPath();
+  await fsp.mkdir(path.dirname(cfgPath), { recursive: true });
+  await fsp.writeFile(cfgPath, JSON.stringify(merged, null, 2), "utf8");
   return merged;
 }
 
+// Non-blocking child process helper:
+// - windowsHide: true (verhindert aufblitzende CMD-Fenster & Fokusverlust unter Windows!)
+// - GIT_TERMINAL_PROMPT=0 / GH_PROMPT_DISABLED=1 (verhindert endlose Hänger bei Auth-Prompts!)
+// - Kurze sinnvolle Timeouts (Standard 8s statt 60s)
 function execAsync(cmd, args, opts = {}) {
+  const timeout = Number(opts.timeout || 8000);
   return new Promise((resolve) => {
-    execFile(cmd, args, { timeout: 60000, maxBuffer: 4 * 1024 * 1024, ...opts }, (err, stdout, stderr) => {
-      resolve({
-        ok: !err,
-        code: err ? (err.code || 1) : 0,
-        stdout: String(stdout || "").trim(),
-        stderr: String(stderr || (err ? err.message : "")).trim()
-      });
-    });
+    const env = {
+      ...process.env,
+      GIT_TERMINAL_PROMPT: "0",
+      GCM_INTERACTIVE: "never",
+      GH_PROMPT_DISABLED: "1",
+      ...(opts.env || {})
+    };
+    execFile(
+      cmd,
+      args,
+      {
+        timeout,
+        maxBuffer: 4 * 1024 * 1024,
+        windowsHide: true,
+        ...opts,
+        env
+      },
+      (err, stdout, stderr) => {
+        resolve({
+          ok: !err,
+          code: err ? (err.code || 1) : 0,
+          stdout: String(stdout || "").trim(),
+          stderr: String(stderr || (err ? err.message : "")).trim()
+        });
+      }
+    );
   });
 }
 
@@ -164,40 +234,103 @@ function parseReadmeSummary(markdown) {
   };
 }
 
-function copyDirRecursive(src, dest, skipNames = new Set(["node_modules", ".git", "dist", "build"])) {
-  fs.mkdirSync(dest, { recursive: true });
-  const entries = fs.readdirSync(src, { withFileTypes: true });
+// Vollstaendig asynchrones Kopieren, damit die UI bei Backups/Paketen NIEMALS einfriert!
+async function copyDirRecursiveAsync(src, dest, skipNames = new Set(["node_modules", ".git", "dist", "build"])) {
+  await fsp.mkdir(dest, { recursive: true });
+  const entries = await fsp.readdir(src, { withFileTypes: true });
+  let counter = 0;
   for (const entry of entries) {
     if (skipNames.has(entry.name)) continue;
     const s = path.join(src, entry.name);
     const d = path.join(dest, entry.name);
     if (entry.isDirectory()) {
-      copyDirRecursive(s, d, skipNames);
+      await copyDirRecursiveAsync(s, d, skipNames);
     } else if (entry.isFile()) {
-      fs.copyFileSync(s, d);
+      await fsp.copyFile(s, d);
+    }
+    counter += 1;
+    if (counter % 25 === 0) {
+      await new Promise((r) => setImmediate(r));
     }
   }
+}
+
+async function checkGhAuthCached(force = false) {
+  const now = Date.now();
+  if (!force && now - cachedGhCheck.at < 30000) {
+    return cachedGhCheck;
+  }
+  const ghStatus = await execAsync("gh", ["auth", "status"], { timeout: 5000 });
+  cachedGhCheck = {
+    at: Date.now(),
+    ok: ghStatus.ok,
+    message: ghStatus.ok
+      ? (ghStatus.stdout || ghStatus.stderr || "GitHub CLI angemeldet")
+      : (ghStatus.stderr || "GitHub CLI (gh) nicht angemeldet — offizieller Login erforderlich.")
+  };
+  return cachedGhCheck;
+}
+
+// Single-Instance-Lock: Verhindert doppelte Instanzen und holt ein offenes Fenster sofort nach vorne!
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
 }
 
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 840,
-    minWidth: 980,
-    minHeight: 680,
+    minWidth: 960,
+    minHeight: 660,
+    show: false,
+    backgroundColor: "#f8fafc",
     title: "FitnessKind Together Coding",
     icon: path.join(__dirname, "build", "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      backgroundThrottling: false
     }
   });
+
+  let shown = false;
+  const revealWindow = () => {
+    if (shown || !mainWindow || mainWindow.isDestroyed()) return;
+    shown = true;
+    mainWindow.show();
+    mainWindow.focus();
+  };
+
+  mainWindow.once("ready-to-show", revealWindow);
+  setTimeout(revealWindow, 700);
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\//i.test(String(url || ""))) {
+      shell.openExternal(url).catch(() => {});
+    }
+    return { action: "deny" };
+  });
+
+  mainWindow.on("closed", () => {
+    mainWindow = null;
+  });
+
   mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
 }
 
 app.whenReady().then(() => {
+  if (!gotLock) return;
   createWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -212,7 +345,7 @@ app.on("window-all-closed", () => {
 
 ipcMain.handle("tc:getEnv", async () => {
   const cfg = readConfig();
-  const localCloudPath = path.join(__dirname, "renderer", "cloud-config.local.js");
+  const cloud = readLocalCloudConfig();
   return {
     isDesktop: true,
     appVersion: app.getVersion(),
@@ -221,7 +354,8 @@ ipcMain.handle("tc:getEnv", async () => {
     nodeVersion: process.versions.node,
     electronVersion: process.versions.electron,
     userDataDir: app.getPath("userData"),
-    hasLocalCloudConfig: fs.existsSync(localCloudPath),
+    hasLocalCloudConfig: cloud.exists,
+    localCloudConfig: cloud.config,
     managedTools: MANAGED_TOOLS,
     config: cfg,
     checkedAt: formatBerlinNow()
@@ -229,7 +363,7 @@ ipcMain.handle("tc:getEnv", async () => {
 });
 
 ipcMain.handle("tc:saveConfig", async (_ev, patch) => {
-  const saved = writeConfig(patch || {});
+  const saved = await writeConfig(patch || {});
   return { ok: true, config: saved, savedAt: formatBerlinNow() };
 });
 
@@ -244,7 +378,7 @@ ipcMain.handle("tc:pickFolder", async (_ev, title) => {
   return { canceled: false, path: res.filePaths[0] };
 });
 
-// EXPLICIT OPT-IN PC SEARCH ONLY — never runs covertly!
+// EXPLICIT OPT-IN PC SEARCH ONLY — vollstaendig asynchron (kein UI-Freeze!)
 ipcMain.handle("tc:scanApprovedPaths", async (_ev, payload) => {
   const { consentConfirmed, approvedRoots } = payload || {};
   if (consentConfirmed !== true) {
@@ -272,31 +406,36 @@ ipcMain.handle("tc:scanApprovedPaths", async (_ev, payload) => {
     checkedAt: formatBerlinNow()
   };
 
-  // Detect git & node via PATH lookup (explicitly authorized by user click)
   const whichCmd = process.platform === "win32" ? "where" : "which";
-  const gitRes = await execAsync(whichCmd, ["git"]);
+  const [gitRes, nodeRes] = await Promise.all([
+    execAsync(whichCmd, ["git"], { timeout: 4000 }),
+    execAsync(whichCmd, ["node"], { timeout: 4000 })
+  ]);
   if (gitRes.ok && gitRes.stdout) found.git = gitRes.stdout.split(/\r?\n/)[0].trim();
-  const nodeRes = await execAsync(whichCmd, ["node"]);
   if (nodeRes.ok && nodeRes.stdout) found.node = nodeRes.stdout.split(/\r?\n/)[0].trim();
 
-  // Bounded depth-2 search strictly inside user-approved directories
+  // Bounded depth-2 async search strictly inside user-approved directories
   const repoNames = new Set(MANAGED_TOOLS.map((t) => t.repo.toLowerCase()));
   const queue = roots.map((dir) => ({ dir, depth: 0 }));
   const visited = new Set();
-  while (queue.length > 0) {
+  let scannedDirs = 0;
+
+  while (queue.length > 0 && scannedDirs < 600) {
     const { dir, depth } = queue.shift();
     if (visited.has(dir) || depth > 2) continue;
     visited.add(dir);
+    scannedDirs += 1;
+
     let entries = [];
     try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
+      entries = await fsp.readdir(dir, { withFileTypes: true });
     } catch (_) {
       continue;
     }
     for (const ent of entries) {
       if (!ent.isDirectory()) continue;
       const nameLower = ent.name.toLowerCase();
-      if (nameLower === "node_modules" || nameLower === ".git" || nameLower === "dist") continue;
+      if (nameLower === "node_modules" || nameLower === ".git" || nameLower === "dist" || nameLower.startsWith(".")) continue;
       const full = path.join(dir, ent.name);
       if (repoNames.has(nameLower)) {
         const tool = MANAGED_TOOLS.find((t) => t.repo.toLowerCase() === nameLower);
@@ -315,16 +454,20 @@ ipcMain.handle("tc:scanApprovedPaths", async (_ev, payload) => {
         queue.push({ dir: full, depth: depth + 1 });
       }
     }
+    if (scannedDirs % 20 === 0) {
+      await new Promise((r) => setImmediate(r));
+    }
   }
 
-  writeConfig({
+  const cur = readConfig();
+  await writeConfig({
     scanConsentGiven: true,
     approvedScanRoots: roots,
     toolPaths: {
-      androidStudio: found.androidStudio || readConfig().toolPaths.androidStudio,
-      git: found.git || readConfig().toolPaths.git,
-      node: found.node || readConfig().toolPaths.node,
-      repos: { ...readConfig().toolPaths.repos, ...found.repos }
+      androidStudio: found.androidStudio || cur.toolPaths.androidStudio,
+      git: found.git || cur.toolPaths.git,
+      node: found.node || cur.toolPaths.node,
+      repos: { ...cur.toolPaths.repos, ...found.repos }
     }
   });
 
@@ -332,15 +475,16 @@ ipcMain.handle("tc:scanApprovedPaths", async (_ev, payload) => {
 });
 
 ipcMain.handle("tc:checkGitHubCli", async () => {
-  const ghStatus = await execAsync("gh", ["auth", "status"]);
-  const gitVer = await execAsync("git", ["--version"]);
-  const nodeVer = await execAsync("node", ["--version"]);
+  // Parallel statt seriell (3x schneller!)
+  const [gh, gitVer, nodeVer] = await Promise.all([
+    checkGhAuthCached(true),
+    execAsync("git", ["--version"], { timeout: 4000 }),
+    execAsync("node", ["--version"], { timeout: 4000 })
+  ]);
   return {
     checkedAt: formatBerlinNow(),
-    ghAuthenticated: ghStatus.ok,
-    ghMessage: ghStatus.ok
-      ? (ghStatus.stdout || ghStatus.stderr || "GitHub CLI angemeldet")
-      : (ghStatus.stderr || "GitHub CLI (gh) nicht angemeldet — offizieller Login erforderlich."),
+    ghAuthenticated: gh.ok,
+    ghMessage: gh.message,
     gitVersion: gitVer.ok ? gitVer.stdout : "Git nicht gefunden",
     nodeVersion: nodeVer.ok ? nodeVer.stdout : "Node.js nicht gefunden"
   };
@@ -349,67 +493,87 @@ ipcMain.handle("tc:checkGitHubCli", async () => {
 ipcMain.handle("tc:fetchRepoReadmes", async () => {
   const cfg = readConfig();
   const owner = cfg.githubOwner || DEFAULT_OWNER;
-  const results = [];
   const checkedAt = formatBerlinNow();
 
-  for (const tool of MANAGED_TOOLS) {
-    const localPath = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
-      || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
-    const localExists = fs.existsSync(localPath);
-    let localHead = "";
-    let localDirty = false;
-    let localReadme = null;
+  // Einmal vorab pruefen, ob gh ueberhaupt verfuegbar/angemeldet ist (statt 5x nacheinander zu haengen!)
+  const ghState = await checkGhAuthCached(false);
 
-    if (localExists) {
-      const headRes = await execAsync("git", ["-C", localPath, "rev-parse", "--short", "HEAD"]);
-      if (headRes.ok) localHead = headRes.stdout;
-      const dirtyRes = await execAsync("git", ["-C", localPath, "status", "--porcelain"]);
-      if (dirtyRes.ok) localDirty = dirtyRes.stdout.length > 0;
-      const rPath = path.join(localPath, "README.md");
-      if (fs.existsSync(rPath)) {
-        try {
-          localReadme = parseReadmeSummary(fs.readFileSync(rPath, "utf8"));
-        } catch (_) {}
-      }
-    }
+  // Alle 5 Repos PARALLEL abfragen (statt 5x sequenziell!)
+  const results = await Promise.all(
+    MANAGED_TOOLS.map(async (tool) => {
+      const localPath = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
+        || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
+      const localExists = fs.existsSync(localPath);
+      let localHead = "";
+      let localDirty = false;
+      let localReadme = null;
 
-    // Fetch remote README via gh api (works for private repos without storing passwords!)
-    let remoteReadme = null;
-    let remoteError = "";
-    let remoteSource = `GitHub ${owner}/${tool.repo} (${tool.branch})`;
-    const apiRes = await execAsync("gh", [
-      "api",
-      `repos/${owner}/${tool.repo}/readme?ref=${tool.branch}`,
-      "-H",
-      "Accept: application/vnd.github.raw+json"
-    ]);
-    if (apiRes.ok && apiRes.stdout) {
-      remoteReadme = parseReadmeSummary(apiRes.stdout);
-    } else {
-      remoteError = apiRes.stderr || "GitHub-Abruf erfordert angemeldete GitHub CLI (gh auth login) oder OAuth-Verbindung.";
-    }
+      const localTask = localExists
+        ? (async () => {
+            const [headRes, dirtyRes] = await Promise.all([
+              execAsync("git", ["-C", localPath, "rev-parse", "--short", "HEAD"], { timeout: 4000 }),
+              execAsync("git", ["-C", localPath, "status", "--porcelain"], { timeout: 5000 })
+            ]);
+            if (headRes.ok) localHead = headRes.stdout;
+            if (dirtyRes.ok) localDirty = dirtyRes.stdout.length > 0;
+            const rPath = path.join(localPath, "README.md");
+            try {
+              const raw = await fsp.readFile(rPath, "utf8");
+              localReadme = parseReadmeSummary(raw);
+            } catch (_) {}
+          })()
+        : Promise.resolve();
 
-    const updateAvailable = Boolean(
-      remoteReadme &&
-      remoteReadme.latestTimestamp &&
-      (!localExists || !localReadme || localReadme.latestTimestamp !== remoteReadme.latestTimestamp)
-    );
+      let remoteReadme = null;
+      let remoteError = "";
+      const remoteSource = `GitHub ${owner}/${tool.repo} (${tool.branch})`;
 
-    results.push({
-      ...tool,
-      owner,
-      localPath,
-      localExists,
-      localHead,
-      localDirty,
-      localReadme,
-      remoteReadme,
-      remoteSource,
-      remoteError,
-      updateAvailable,
-      checkedAt
-    });
-  }
+      const remoteTask = ghState.ok
+        ? (async () => {
+            const apiRes = await execAsync(
+              "gh",
+              [
+                "api",
+                `repos/${owner}/${tool.repo}/readme?ref=${tool.branch}`,
+                "-H",
+                "Accept: application/vnd.github.raw+json"
+              ],
+              { timeout: 8000 }
+            );
+            if (apiRes.ok && apiRes.stdout) {
+              remoteReadme = parseReadmeSummary(apiRes.stdout);
+            } else {
+              remoteError = apiRes.stderr || "GitHub-Abruf fehlgeschlagen.";
+            }
+          })()
+        : Promise.resolve().then(() => {
+            remoteError = "Bereit — fuer GitHub-Live-Abruf einmalig 'gh auth login --web' ausfuehren.";
+          });
+
+      await Promise.all([localTask, remoteTask]);
+
+      const updateAvailable = Boolean(
+        remoteReadme &&
+        remoteReadme.latestTimestamp &&
+        (!localExists || !localReadme || localReadme.latestTimestamp !== remoteReadme.latestTimestamp)
+      );
+
+      return {
+        ...tool,
+        owner,
+        localPath,
+        localExists,
+        localHead,
+        localDirty,
+        localReadme,
+        remoteReadme,
+        remoteSource,
+        remoteError,
+        updateAvailable,
+        checkedAt
+      };
+    })
+  );
 
   return { ok: true, tools: results, checkedAt };
 });
@@ -426,8 +590,8 @@ ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
   const repoUrl = `https://github.com/${owner}/${tool.repo}.git`;
 
   if (!fs.existsSync(targetDir)) {
-    fs.mkdirSync(path.dirname(targetDir), { recursive: true });
-    const cloneRes = await execAsync("git", ["clone", "--branch", tool.branch, repoUrl, targetDir]);
+    await fsp.mkdir(path.dirname(targetDir), { recursive: true });
+    const cloneRes = await execAsync("git", ["clone", "--branch", tool.branch, repoUrl, targetDir], { timeout: 180000 });
     if (!cloneRes.ok) {
       return {
         ok: false,
@@ -435,7 +599,7 @@ ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
         restartHint: tool.restartHint
       };
     }
-    writeConfig({ toolPaths: { repos: { [tool.id]: targetDir } } });
+    await writeConfig({ toolPaths: { repos: { [tool.id]: targetDir } } });
     return {
       ok: true,
       action: "clone",
@@ -446,8 +610,7 @@ ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
     };
   }
 
-  // Existing local repo -> check for unsaved changes BEFORE updating!
-  const statusRes = await execAsync("git", ["-C", targetDir, "status", "--porcelain"]);
+  const statusRes = await execAsync("git", ["-C", targetDir, "status", "--porcelain"], { timeout: 8000 });
   const dirtyLines = statusRes.ok && statusRes.stdout ? statusRes.stdout.split(/\r?\n/).filter(Boolean) : [];
   if (dirtyLines.length > 0 && !allowWithBackup) {
     return {
@@ -459,22 +622,21 @@ ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
     };
   }
 
-  // Always create a backup snapshot before updating
+  // Asynchrones Backup vor jedem Update (UI bleibt reaktionsschnell)
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const backupDir = path.join(cfg.workspaceRoot || path.dirname(targetDir), "backups", `${tool.repo}_${stamp}`);
   try {
-    copyDirRecursive(targetDir, backupDir);
+    await copyDirRecursiveAsync(targetDir, backupDir);
   } catch (bkErr) {
     return { ok: false, error: `Backup vor Update fehlgeschlagen: ${bkErr.message}` };
   }
 
-  // Ensure correct branch & pull safely
-  await execAsync("git", ["-C", targetDir, "fetch", "origin", tool.branch]);
+  await execAsync("git", ["-C", targetDir, "fetch", "origin", tool.branch], { timeout: 60000 });
   if (dirtyLines.length > 0) {
-    await execAsync("git", ["-C", targetDir, "stash", "push", "-u", "-m", `TogetherCoding-AutoBackup-${stamp}`]);
+    await execAsync("git", ["-C", targetDir, "stash", "push", "-u", "-m", `TogetherCoding-AutoBackup-${stamp}`], { timeout: 15000 });
   }
-  const checkoutRes = await execAsync("git", ["-C", targetDir, "checkout", tool.branch]);
-  const pullRes = await execAsync("git", ["-C", targetDir, "pull", "--ff-only", "origin", tool.branch]);
+  const checkoutRes = await execAsync("git", ["-C", targetDir, "checkout", tool.branch], { timeout: 15000 });
+  const pullRes = await execAsync("git", ["-C", targetDir, "pull", "--ff-only", "origin", tool.branch], { timeout: 60000 });
 
   if (!checkoutRes.ok || !pullRes.ok) {
     return {
@@ -502,26 +664,26 @@ ipcMain.handle("tc:packageStoreAction", async (_ev, payload) => {
   const cfg = readConfig();
   const storeDir = (cfg.packageStore && cfg.packageStore.localDir)
     || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), "Paket-Speicher");
-  fs.mkdirSync(storeDir, { recursive: true });
+  await fsp.mkdir(storeDir, { recursive: true });
   const manifestPath = path.join(storeDir, "packages-manifest.json");
 
-  const readManifest = () => {
+  const readManifest = async () => {
     try {
-      if (!fs.existsSync(manifestPath)) return [];
-      return JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+      const raw = await fsp.readFile(manifestPath, "utf8");
+      return JSON.parse(raw);
     } catch (_) {
       return [];
     }
   };
-  const writeManifest = (list) => {
-    fs.writeFileSync(manifestPath, JSON.stringify(list, null, 2), "utf8");
+  const writeManifest = async (list) => {
+    await fsp.writeFile(manifestPath, JSON.stringify(list, null, 2), "utf8");
   };
 
   if (action === "list") {
     return {
       ok: true,
       storeDir,
-      packages: readManifest(),
+      packages: await readManifest(),
       checkedAt: formatBerlinNow()
     };
   }
@@ -536,8 +698,8 @@ ipcMain.handle("tc:packageStoreAction", async (_ev, payload) => {
     }
     const id = `pkg_${tool.repo}_${Date.now()}`;
     const destDir = path.join(storeDir, id);
-    copyDirRecursive(srcDir, destDir);
-    const list = readManifest();
+    await copyDirRecursiveAsync(srcDir, destDir);
+    const list = await readManifest();
     const entry = {
       id,
       toolId: tool.id,
@@ -550,12 +712,12 @@ ipcMain.handle("tc:packageStoreAction", async (_ev, payload) => {
       createdAtMs: Date.now()
     };
     list.unshift(entry);
-    writeManifest(list.slice(0, 100));
+    await writeManifest(list.slice(0, 100));
     return { ok: true, entry, packages: list.slice(0, 100) };
   }
 
   if (action === "restore") {
-    const list = readManifest();
+    const list = await readManifest();
     const pkg = list.find((p) => p.id === packageId);
     if (!pkg || !fs.existsSync(pkg.path)) {
       return { ok: false, error: "Paket wurde im Paket-Speicher nicht gefunden." };
@@ -565,7 +727,7 @@ ipcMain.handle("tc:packageStoreAction", async (_ev, payload) => {
       "Wiederhergestellt",
       pkg.id
     );
-    copyDirRecursive(pkg.path, targetDir);
+    await copyDirRecursiveAsync(pkg.path, targetDir);
     return {
       ok: true,
       restoredPath: targetDir,
@@ -588,10 +750,10 @@ ipcMain.handle("tc:saveCloudConfig", async (_ev, cfgObj) => {
   if (!clean.apiKey || !clean.projectId) {
     return { ok: false, error: "apiKey und projectId sind erforderlich." };
   }
-  const outPath = path.join(__dirname, "renderer", "cloud-config.local.js");
-  const content = "// Lokale Firebase-Cloud-Konfiguration (gitignored — niemals committen!)\n" +
-    "window.FITNESSKIND_CLOUD_CONFIG = " + JSON.stringify(clean, null, 2) + ";\n";
-  fs.writeFileSync(outPath, content, "utf8");
+  // Speichern in userData (schreibbar auch im gepackten Windows-Installer app.asar!)
+  const outPath = getCloudConfigPath();
+  await fsp.mkdir(path.dirname(outPath), { recursive: true });
+  await fsp.writeFile(outPath, JSON.stringify(clean, null, 2), "utf8");
   return { ok: true, path: outPath, savedAt: formatBerlinNow() };
 });
 
