@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "17.12.2026 21:55 Uhr MEZ";
+  const APP_STAND = "17.12.2026 22:05 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
   const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
@@ -317,6 +317,7 @@
     };
     users.push(newUser);
     saveUsers(users);
+    updatePendingBadge();
     appendAudit("coding_user_registered", `Coding-Nutzer ${name} (${email}) angelegt — Status: wartet auf Admin-Freischaltung (codingOnly=true).`);
 
     $("tcRegPassword").value = "";
@@ -427,6 +428,7 @@
 
     populateConfigFields();
     renderToolsDashboard();
+    updatePendingBadge();
     refreshCloudStatus();
 
     // Hintergrundabfragen entkoppelt nach dem ersten Paint ausfuehren
@@ -1006,15 +1008,91 @@
     }
   }
 
+  function updatePendingBadge() {
+    const badge = $("tcAdminPendingBadge");
+    if (!badge) return;
+    const pendingCount = loadUsers().filter((u) => u.status === "pending").length;
+    if (pendingCount > 0) {
+      badge.textContent = String(pendingCount);
+      badge.classList.remove("tc-hidden");
+    } else {
+      badge.textContent = "0";
+      badge.classList.add("tc-hidden");
+    }
+  }
+
+  function decideCodingUserRequest(uid, nextStatus) {
+    const list = loadUsers();
+    const target = list.find((x) => x.id === uid);
+    if (!target) return null;
+    const prevStatus = target.status;
+    target.status = nextStatus;
+    target.decidedAt = formatBerlinNow();
+    target.decidedBy = state.session ? state.session.email : "Admin";
+    saveUsers(list);
+
+    const actionWord = nextStatus === "active" ? "akzeptiert & freigeschaltet" : "abgelehnt / gesperrt";
+    appendAudit(
+      nextStatus === "active" ? "coding_user_accepted" : "coding_user_blocked",
+      `Anfrage von ${target.name} (${target.email}) wurde ${actionWord} (vorher: ${prevStatus}).`
+    );
+    const fb = $("tcAdminActionFeedback");
+    if (fb) {
+      fb.textContent = `Anfrage von ${target.name} (${target.email}) wurde ${actionWord} und aus den offenen Anfragen entfernt (${formatBerlinNow()}).`;
+      fb.className = "tc-banner " + (nextStatus === "active" ? "ok" : "warn");
+      fb.classList.remove("tc-hidden");
+    }
+    updatePendingBadge();
+    renderAdminPanel();
+    return target;
+  }
+
   function renderAdminPanel() {
+    updatePendingBadge();
     if (!state.session || state.session.role !== "admin") return;
     const users = loadUsers();
+    const pendingUsers = users.filter((u) => u.status === "pending");
+    const processedUsers = users.filter((u) => u.status !== "pending");
+    const stamp = formatBerlinNow();
+
+    // 1. Offene Freischaltungs-Anfragen (nur status === "pending")
+    const pendingWrap = $("tcAdminPendingWrap");
+    if (pendingWrap) {
+      if (!pendingUsers.length) {
+        pendingWrap.innerHTML = `<div class="tc-banner ok" style="margin-bottom:0;">Keine offenen Freischaltungs-Anfragen (0 · Quelle: together_coding_users · Stand: ${esc(stamp)}).</div>`;
+      } else {
+        const pRows = pendingUsers.map((u) => `
+          <tr>
+            <td><strong>${esc(u.name)}</strong><br/><span class="tc-muted">${esc(u.email)}</span></td>
+            <td><span class="tc-badge warn">Wartet auf Freischaltung</span><br/><span class="tc-muted">${esc(u.createdAt || "-")}</span></td>
+            <td>
+              <div class="tc-row">
+                <button class="tc-btn primary" type="button" data-status-user="${esc(u.id)}" data-status-val="active">Akzeptieren &amp; freischalten</button>
+                <button class="tc-btn" type="button" data-status-user="${esc(u.id)}" data-status-val="blocked">Ablehnen / Sperren</button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+        pendingWrap.innerHTML = `
+          <div class="tc-muted" style="margin-bottom:6px;">
+            Offene Anfragen: ${pendingUsers.length} · Quelle: together_coding_users · Stand: ${esc(stamp)}
+          </div>
+          <table class="tc-table">
+            <thead><tr><th>Antragsteller</th><th>Eingegangen</th><th>Entscheidung</th></tr></thead>
+            <tbody>${pRows}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    // 2. Bearbeitete Coding-Nutzer (Aktiv / Gesperrt)
     const wrap = $("tcAdminUsersWrap");
-    if (!users.length) {
-      wrap.innerHTML = `<div class="tc-muted">Noch keine registrierten Coding-Nutzer (0 · Stand: ${esc(formatBerlinNow())}).</div>`;
+    if (!processedUsers.length) {
+      wrap.innerHTML = `<div class="tc-muted">Noch keine bearbeiteten Coding-Nutzer (0 · Stand: ${esc(stamp)}).</div>`;
     } else {
-      const rows = users.map((u) => {
-        const badge = u.status === "active" ? "ok" : (u.status === "blocked" ? "err" : "warn");
+      const rows = processedUsers.map((u) => {
+        const badge = u.status === "active" ? "ok" : "err";
+        const statusText = u.status === "active" ? "Aktiv (freigeschaltet)" : "Gesperrt";
         const perms = Array.isArray(u.permissions) ? u.permissions : ["only_download"];
         const permBoxes = ["only_download", "update", "upload_packages", "admin"].map((p) => `
           <label style="margin-right:8px;white-space:nowrap;">
@@ -1024,12 +1102,14 @@
         return `
           <tr>
             <td><strong>${esc(u.name)}</strong><br/><span class="tc-muted">${esc(u.email)}</span></td>
-            <td><span class="tc-badge ${badge}">${esc(u.status)}</span><br/><span class="tc-muted">codingOnly: ja</span></td>
+            <td><span class="tc-badge ${badge}">${esc(statusText)}</span><br/><span class="tc-muted">${esc(u.decidedAt || "codingOnly: ja")}</span></td>
             <td>${permBoxes}</td>
             <td>
               <div class="tc-row">
-                <button class="tc-btn primary" type="button" data-status-user="${esc(u.id)}" data-status-val="active">Freischalten</button>
-                <button class="tc-btn" type="button" data-status-user="${esc(u.id)}" data-status-val="blocked">Sperren</button>
+                ${u.status !== "active"
+                  ? `<button class="tc-btn primary" type="button" data-status-user="${esc(u.id)}" data-status-val="active">Reaktivieren</button>`
+                  : `<button class="tc-btn" type="button" data-status-user="${esc(u.id)}" data-status-val="blocked">Sperren</button>`}
+                <button class="tc-btn" type="button" data-delete-user="${esc(u.id)}">Entfernen</button>
               </div>
             </td>
           </tr>
@@ -1037,10 +1117,10 @@
       }).join("");
       wrap.innerHTML = `
         <div class="tc-muted" style="margin-bottom:6px;">
-          Coding-Nutzer gesamt: ${users.length} · Quelle: together_coding_users · Stand: ${esc(formatBerlinNow())}
+          Bearbeitete Coding-Nutzer: ${processedUsers.length} · Quelle: together_coding_users · Stand: ${esc(stamp)}
         </div>
         <table class="tc-table">
-          <thead><tr><th>Coding-Nutzer</th><th>Status</th><th>Rechte</th><th>Aktion</th></tr></thead>
+          <thead><tr><th>Coding-Nutzer</th><th>Status</th><th>Rechte</th><th>Verwaltung</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       `;
@@ -1052,7 +1132,7 @@
       auditWrap.innerHTML = `<div class="tc-muted">Noch keine Audit-Eintraege.</div>`;
     } else {
       auditWrap.innerHTML = `
-        <div class="tc-muted" style="margin-bottom:6px;">Eintraege: ${audit.length} · Quelle: together_coding_audit · Stand: ${esc(formatBerlinNow())}</div>
+        <div class="tc-muted" style="margin-bottom:6px;">Eintraege: ${audit.length} · Quelle: together_coding_audit · Stand: ${esc(stamp)}</div>
         <table class="tc-table">
           <thead><tr><th>Zeitpunkt</th><th>Aktion</th><th>Akteur</th><th>Detail</th></tr></thead>
           <tbody>
@@ -1067,6 +1147,133 @@
           </tbody>
         </table>
       `;
+    }
+  }
+
+  let lastSelfUpdateInfo = null;
+  let selfUpdateBusy = false;
+
+  async function checkSelfUpdate(silent) {
+    const badge = $("tcSelfUpdateBadge");
+    if (!state.isDesktop || !window.FKTogetherDesktop || typeof window.FKTogetherDesktop.checkSelfUpdate !== "function") {
+      if (!silent) {
+        openModal(
+          "App aktualisieren (Browser-Modus)",
+          `<p>Im Browser-Modus laedst du Updates einfach ueber <code>Strg+F5</code> (oder ziehst den neuesten Stand ueber Git).</p>
+           <p class="tc-muted">In der installierten Windows-Desktop-App prueft und installiert dieser Button Updates automatisch per 1 Klick.</p>`
+        );
+      }
+      return null;
+    }
+
+    const btn = $("tcBtnSelfUpdate");
+    if (!silent) setButtonBusy(btn, true, "Pruefe Update...");
+    try {
+      const res = await window.FKTogetherDesktop.checkSelfUpdate();
+      lastSelfUpdateInfo = res;
+      if (badge) {
+        if (res && res.ok && res.hasUpdate) {
+          badge.textContent = "Update";
+          badge.classList.remove("tc-hidden");
+        } else {
+          badge.classList.add("tc-hidden");
+        }
+      }
+      if (!silent) showSelfUpdateModal(res);
+      return res;
+    } catch (err) {
+      if (!silent) {
+        openModal("Update-Pruefung fehlgeschlagen", `<div class="tc-banner err">${esc(err?.message || String(err))}</div>`);
+      }
+      return null;
+    } finally {
+      if (!silent) setButtonBusy(btn, false);
+    }
+  }
+
+  function showSelfUpdateModal(info) {
+    if (!info || !info.ok) {
+      openModal(
+        "Together Coding aktualisieren",
+        `<div class="tc-banner warn">${esc(info?.error || "Update-Pruefung derzeit nicht moeglich.")}</div>
+         <p class="tc-muted">Aktueller Stand: Commit <code>${esc(info?.currentCommit || state.env?.currentCommit || "-")}</code> · Geprueft: ${esc(info?.checkedAt || formatBerlinNow())}</p>
+         <p>Fuehre einmalig <code>gh auth login --web</code> in PowerShell aus, damit Together Coding Updates direkt ueber GitHub laden kann.</p>`
+      );
+      return;
+    }
+
+    if (!info.hasUpdate) {
+      openModal(
+        "Together Coding ist aktuell",
+        `<div class="tc-banner ok">Du nutzt bereits die aktuellste Version (Commit <code>${esc(info.remoteShortCommit)}</code>).</div>
+         <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} (Branch <code>main</code>) · Geprueft: ${esc(info.checkedAt)}</p>
+         ${info.remoteMessage ? `<p><strong>Letzte Aenderung:</strong> ${esc(info.remoteMessage)}</p>` : ""}`
+      );
+      return;
+    }
+
+    const modeDesc = info.updateMode === "live_renderer"
+      ? "Schnelles Live-Update der Oberflaeche (~2 Sekunden, keine Neuinstallation noetig!)."
+      : "Vollstaendiges App-Update (laedt den neuesten Windows-Installer automatisch und startet ihn).";
+
+    openModal(
+      "Neues Update fuer Together Coding verfuegbar",
+      `<div class="tc-banner warn"><strong>Neue Version verfuegbar:</strong> <code>${esc(info.currentCommit || "alt")}</code> -> <code>${esc(info.remoteShortCommit)}</code></div>
+       <p><strong>Aenderung:</strong> ${esc(info.remoteMessage || "Aktueller Stand auf GitHub")}</p>
+       <p><strong>Update-Modus:</strong> ${esc(modeDesc)}</p>
+       <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprueft: ${esc(info.checkedAt)}</p>
+       <div id="tcSelfUpdateProgressWrap" class="tc-hidden" style="margin-top:12px;">
+         <div style="background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;">
+           <div id="tcSelfUpdateProgressBar" style="background:#dc2626;height:100%;width:0%;transition:width .2s;"></div>
+         </div>
+         <div id="tcSelfUpdateProgressText" class="tc-muted" style="margin-top:6px;">Starte Update...</div>
+       </div>`,
+      [
+        { label: "Spaeter", primary: false, onClick: closeModal },
+        { label: "Jetzt automatisch aktualisieren", primary: true, onClick: runSelfUpdateInstall }
+      ]
+    );
+  }
+
+  async function runSelfUpdateInstall() {
+    if (selfUpdateBusy || !state.isDesktop) return;
+    selfUpdateBusy = true;
+    const wrap = $("tcSelfUpdateProgressWrap");
+    const bar = $("tcSelfUpdateProgressBar");
+    const txt = $("tcSelfUpdateProgressText");
+    if (wrap) wrap.classList.remove("tc-hidden");
+    if (bar) bar.style.width = "10%";
+    if (txt) txt.textContent = "Update wird gestartet...";
+
+    try {
+      const res = await window.FKTogetherDesktop.installSelfUpdate();
+      if (!res || !res.ok) {
+        if (txt) {
+          txt.textContent = res?.error || "Update fehlgeschlagen.";
+          txt.style.color = "#991b1b";
+        }
+        return;
+      }
+      if (res.alreadyCurrent) {
+        if (bar) bar.style.width = "100%";
+        if (txt) txt.textContent = "Bereits aktuell!";
+        return;
+      }
+      appendAudit("self_update_installed", `Together Coding aktualisiert (${res.mode}) -> ${res.newCommit || "neu"}.`);
+      if (bar) bar.style.width = "100%";
+      if (txt) {
+        txt.style.color = "#166534";
+        txt.textContent = res.mode === "live_renderer"
+          ? `Live-Update auf ${res.newCommit} geladen — Oberflaeche laedt jetzt neu...`
+          : `Installer heruntergeladen (${res.newCommit}) und wird gestartet...`;
+      }
+    } catch (err) {
+      if (txt) {
+        txt.textContent = "Fehler beim Update: " + (err?.message || String(err));
+        txt.style.color = "#991b1b";
+      }
+    } finally {
+      selfUpdateBusy = false;
     }
   }
 
@@ -1091,6 +1298,7 @@
          <li>Installiertes Programm <strong>FitnessKind Together Coding</strong> ueber Desktop/Startmenue starten (oder Doppelklick auf <code>Start-Together-Coding.cmd</code>).</li>
          <li>Im Reiter <strong>Verbindungen</strong> GitHub (<code>gh auth login --web</code>) und optional deine lokale Cloud-Konfiguration pruefen.</li>
          <li>Unter <strong>Tools &amp; Updates</strong> alle 5 FitnessKind-Projekte mit automatischem Backup herunterladen und aktuell halten.</li>
+         <li>Fuer Updates von Together Coding selbst einfach oben rechts auf <strong>App aktualisieren</strong> klicken.</li>
        </ol>
        <h3>Variante B: Direkt im Browser</h3>
        <ol>
@@ -1109,6 +1317,10 @@
     $("tcBtnCodingLogin").addEventListener("click", loginCodingUser);
     $("tcBtnAdminLogin").addEventListener("click", loginAdmin);
     $("tcBtnLogout").addEventListener("click", logout);
+
+    if ($("tcBtnSelfUpdate")) {
+      $("tcBtnSelfUpdate").addEventListener("click", () => checkSelfUpdate(false));
+    }
 
     // Enter-Taste fuer schnelle Anmeldung
     $("tcLoginPassword").addEventListener("keydown", (e) => { if (e.key === "Enter") loginCodingUser(); });
@@ -1160,7 +1372,7 @@
       });
     });
 
-    // Event-Delegation fuer dynamische Tabellen & Tool-Karten (keine Listener-Neubindungs-Verzoegerung!)
+    // Event-Delegation fuer dynamische Tabellen & Tool-Karten
     $("tcToolsGrid").addEventListener("click", (ev) => {
       const dlBtn = ev.target.closest("[data-dl-tool]");
       if (dlBtn) {
@@ -1180,19 +1392,26 @@
       }
     });
 
-    $("tcAdminUsersWrap").addEventListener("click", (ev) => {
-      const btn = ev.target.closest("[data-status-user]");
-      if (!btn) return;
-      const uid = btn.getAttribute("data-status-user");
-      const val = btn.getAttribute("data-status-val");
-      const list = loadUsers();
-      const target = list.find((x) => x.id === uid);
-      if (!target) return;
-      target.status = val;
-      saveUsers(list);
-      appendAudit("coding_user_status_changed", `Coding-Nutzer ${target.email} -> Status: ${val}.`);
-      renderAdminPanel();
-    });
+    const handleAdminClick = (ev) => {
+      const statusBtn = ev.target.closest("[data-status-user]");
+      if (statusBtn) {
+        decideCodingUserRequest(statusBtn.getAttribute("data-status-user"), statusBtn.getAttribute("data-status-val"));
+        return;
+      }
+      const delBtn = ev.target.closest("[data-delete-user]");
+      if (delBtn) {
+        const uid = delBtn.getAttribute("data-delete-user");
+        const list = loadUsers();
+        const target = list.find((x) => x.id === uid);
+        if (!target) return;
+        saveUsers(list.filter((x) => x.id !== uid));
+        appendAudit("coding_user_removed", `Coding-Nutzer ${target.email} entfernt.`);
+        renderAdminPanel();
+      }
+    };
+
+    if ($("tcAdminPendingWrap")) $("tcAdminPendingWrap").addEventListener("click", handleAdminClick);
+    $("tcAdminUsersWrap").addEventListener("click", handleAdminClick);
 
     $("tcAdminUsersWrap").addEventListener("change", (ev) => {
       const cb = ev.target.closest("[data-perm-user]");
@@ -1219,21 +1438,37 @@
   }
 
   async function init() {
-    // Alle Klick-Events SOFORT synchron binden (noch vor IPC getEnv!)
     bindAllEventsImmediately();
+    updatePendingBadge();
 
     if (state.isDesktop) {
       $("tcStandBar").textContent = `Stand: ${APP_STAND} · v${APP_VERSION} · Windows Desktop`;
+      if (typeof window.FKTogetherDesktop.onSelfUpdateProgress === "function") {
+        window.FKTogetherDesktop.onSelfUpdateProgress((p) => {
+          const wrap = $("tcSelfUpdateProgressWrap");
+          const bar = $("tcSelfUpdateProgressBar");
+          const txt = $("tcSelfUpdateProgressText");
+          if (wrap) wrap.classList.remove("tc-hidden");
+          if (bar && typeof p.percent === "number") bar.style.width = `${Math.max(0, Math.min(100, p.percent))}%`;
+          if (txt && p.message) {
+            txt.textContent = p.message;
+            if (p.error) txt.style.color = "#991b1b";
+          }
+        });
+      }
       try {
         state.env = await window.FKTogetherDesktop.getEnv();
         if (state.env && state.env.config) state.config = state.env.config;
         if (state.env && state.env.localCloudConfig && !window.FITNESSKIND_CLOUD_CONFIG) {
           window.FITNESSKIND_CLOUD_CONFIG = state.env.localCloudConfig;
         }
-        $("tcStandBar").textContent = `Stand: ${state.env?.appStand || APP_STAND} · v${state.env?.appVersion || APP_VERSION} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
+        const shaTag = state.env?.currentCommit ? ` · ${state.env.currentCommit}` : "";
+        $("tcStandBar").textContent = `Stand: ${state.env?.appStand || APP_STAND} · v${state.env?.appVersion || APP_VERSION}${shaTag} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
       } catch (err) {
         showGlobalError("Desktop-Umgebung konnte nicht vollstaendig geladen werden: " + (err?.message || err));
       }
+      // Automatische Hintergrund-Updatepruefung 2s nach Start
+      setTimeout(() => { checkSelfUpdate(true); }, 2000);
     } else {
       try {
         const saved = JSON.parse(localStorage.getItem(LS_BROWSER_CFG_KEY) || "null");
@@ -1256,6 +1491,7 @@
     validatePassword,
     hashPassword,
     formatBerlinNow,
+    decideCodingUserRequest,
     DEFAULT_TOOLS
   };
 

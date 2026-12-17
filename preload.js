@@ -12,5 +12,13 @@ contextBridge.exposeInMainWorld("FKTogetherDesktop", {
   packageStoreAction: (payload) => ipcRenderer.invoke("tc:packageStoreAction", payload),
   saveCloudConfig: (cfg) => ipcRenderer.invoke("tc:saveCloudConfig", cfg),
   openPath: (p) => ipcRenderer.invoke("tc:openPath", p),
-  openExternal: (url) => ipcRenderer.invoke("tc:openExternal", url)
+  openExternal: (url) => ipcRenderer.invoke("tc:openExternal", url),
+  checkSelfUpdate: () => ipcRenderer.invoke("tc:checkSelfUpdate"),
+  installSelfUpdate: () => ipcRenderer.invoke("tc:installSelfUpdate"),
+  onSelfUpdateProgress: (cb) => {
+    if (typeof cb !== "function") return () => {};
+    const handler = (_ev, data) => cb(data);
+    ipcRenderer.on("tc:self-update-progress", handler);
+    return () => ipcRenderer.removeListener("tc:self-update-progress", handler);
+  }
 });

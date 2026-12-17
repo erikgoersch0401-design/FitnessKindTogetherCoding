@@ -12,12 +12,17 @@
       <div class="tc-brand-badge">FK</div>
       <div>
         <h1>FitnessKind Together Coding</h1>
-        <div id="tcStandBar" class="tc-stand-bar">Stand: 17.12.2026 21:55 Uhr MEZ · v1.0.0 · Bereit</div>
+        <div id="tcStandBar" class="tc-stand-bar">Stand: 17.12.2026 22:05 Uhr MEZ · v1.0.0 · Bereit</div>
       </div>
     </div>
-    <div id="tcUserChip" class="tc-user-chip">
-      <span id="tcUserLabel">Nicht angemeldet</span>
-      <button id="tcBtnLogout" class="tc-btn tc-hidden" type="button">Abmelden</button>
+    <div class="tc-row">
+      <button id="tcBtnSelfUpdate" class="tc-btn primary" type="button" title="Prueft und installiert neue Updates fuer Together Coding">
+        App aktualisieren <span id="tcSelfUpdateBadge" class="tc-badge warn tc-hidden" style="margin-left:6px;">Neu</span>
+      </button>
+      <div id="tcUserChip" class="tc-user-chip">
+        <span id="tcUserLabel">Nicht angemeldet</span>
+        <button id="tcBtnLogout" class="tc-btn tc-hidden" type="button">Abmelden</button>
+      </div>
     </div>
   </header>
 
@@ -122,7 +127,9 @@
         <button class="tc-tab" data-tab="paths" type="button">PC-Suche &amp; Pfade</button>
         <button class="tc-tab" data-tab="connections" type="button">Verbindungen (GitHub &amp; Cloud)</button>
         <button class="tc-tab" data-tab="packages" type="button">Zentraler Paket-Speicher</button>
-        <button class="tc-tab" data-tab="admin" type="button" id="tcTabAdmin">Coding-Nutzer &amp; Audit</button>
+        <button class="tc-tab" data-tab="admin" type="button" id="tcTabAdmin">
+          Coding-Nutzer &amp; Audit <span id="tcAdminPendingBadge" class="tc-badge err tc-hidden" style="margin-left:6px;">0</span>
+        </button>
       </nav>
 
       <!-- TAB 1: Tools & Updates -->
@@ -285,11 +292,18 @@
 
       <!-- TAB 5: Coding-Nutzer & Admin Audit -->
       <div id="tcPanel-admin" class="tc-panel tc-hidden">
+        <div id="tcAdminActionFeedback" class="tc-banner ok tc-hidden"></div>
         <div class="tc-card">
-          <h2>Coding-Nutzer-Verwaltung (Nur fuer Admins)</h2>
+          <h2>Offene Freischaltungs-Anfragen</h2>
           <p class="tc-muted">
-            Schalte registrierte Coding-Nutzer frei, sperre Zugaenge und steuere feingranulare Rechte
-            (<code>only_download</code>, <code>update</code>, <code>upload_packages</code>, <code>admin</code>).
+            Sobald eine Anfrage akzeptiert oder gesperrt wird, verschwindet sie sofort aus dieser offenen Liste und wird unten bei den bearbeiteten Nutzern sowie im Audit-Protokoll gefuehrt.
+          </p>
+          <div id="tcAdminPendingWrap"></div>
+        </div>
+        <div class="tc-card">
+          <h2>Bearbeitete Coding-Nutzer (Aktiv / Gesperrt)</h2>
+          <p class="tc-muted">
+            Feingranulare Rechte verwalten (<code>only_download</code>, <code>update</code>, <code>upload_packages</code>, <code>admin</code>), sperren oder reaktivieren.
           </p>
           <div id="tcAdminUsersWrap"></div>
         </div>

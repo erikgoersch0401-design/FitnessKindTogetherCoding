@@ -3,10 +3,11 @@ const path = require("path");
 const fs = require("fs");
 const fsp = fs.promises;
 const os = require("os");
-const { execFile } = require("child_process");
+const { execFile, spawn } = require("child_process");
 
-const APP_STAND = "17.12.2026 21:55 Uhr MEZ";
+const APP_STAND = "17.12.2026 22:05 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
+const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
 const MANAGED_TOOLS = [
   {
@@ -326,7 +327,77 @@ function createWindow() {
     mainWindow = null;
   });
 
-  mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
+  mainWindow.loadFile(resolveRendererIndexPath());
+}
+
+function getLiveRendererDir() {
+  return path.join(app.getPath("userData"), "live-renderer");
+}
+
+function readBundledBuildMeta() {
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, "build-meta.json"), "utf8");
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") return parsed;
+  } catch (_) {}
+  return { version: app.getVersion(), commit: "", shortCommit: "", builtAt: "" };
+}
+
+function readLiveRendererMeta() {
+  try {
+    const metaPath = path.join(getLiveRendererDir(), "meta.json");
+    if (!fs.existsSync(metaPath)) return null;
+    const parsed = JSON.parse(fs.readFileSync(metaPath, "utf8"));
+    return parsed && parsed.commit ? parsed : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function resolveRendererIndexPath() {
+  const bundled = readBundledBuildMeta();
+  const live = readLiveRendererMeta();
+  const liveDir = getLiveRendererDir();
+  const liveIndex = path.join(liveDir, "index.html");
+  const liveApp = path.join(liveDir, "app.js");
+  const liveStyle = path.join(liveDir, "style.css");
+  if (
+    live &&
+    fs.existsSync(liveIndex) &&
+    fs.existsSync(liveApp) &&
+    fs.existsSync(liveStyle) &&
+    (!bundled.builtAt || !live.updatedAtIso || live.updatedAtIso >= bundled.builtAt)
+  ) {
+    return liveIndex;
+  }
+  return path.join(__dirname, "renderer", "index.html");
+}
+
+function readEffectiveBuildMeta() {
+  const bundled = readBundledBuildMeta();
+  const live = readLiveRendererMeta();
+  if (live && live.commit && (!bundled.builtAt || !live.updatedAtIso || live.updatedAtIso >= bundled.builtAt)) {
+    return {
+      version: bundled.version || app.getVersion(),
+      commit: live.commit,
+      shortCommit: live.commit.slice(0, 7),
+      builtAt: live.updatedAtIso || bundled.builtAt || "",
+      source: "live-renderer"
+    };
+  }
+  return {
+    version: bundled.version || app.getVersion(),
+    commit: bundled.commit || "",
+    shortCommit: bundled.shortCommit || (bundled.commit ? bundled.commit.slice(0, 7) : ""),
+    builtAt: bundled.builtAt || "",
+    source: "bundled"
+  };
+}
+
+function emitSelfUpdateProgress(payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("tc:self-update-progress", payload);
+  }
 }
 
 app.whenReady().then(() => {
@@ -346,10 +417,14 @@ app.on("window-all-closed", () => {
 ipcMain.handle("tc:getEnv", async () => {
   const cfg = readConfig();
   const cloud = readLocalCloudConfig();
+  const buildMeta = readEffectiveBuildMeta();
   return {
     isDesktop: true,
     appVersion: app.getVersion(),
     appStand: APP_STAND,
+    currentCommit: buildMeta.shortCommit || "",
+    currentFullCommit: buildMeta.commit || "",
+    buildSource: buildMeta.source || "bundled",
     platform: process.platform,
     nodeVersion: process.versions.node,
     electronVersion: process.versions.electron,
@@ -770,4 +845,207 @@ ipcMain.handle("tc:openExternal", async (_ev, url) => {
   if (!/^https:\/\//i.test(u)) return { ok: false, error: "Nur HTTPS-Links erlaubt." };
   await shell.openExternal(u);
   return { ok: true };
+});
+
+async function checkSelfUpdateCore() {
+  const cfg = readConfig();
+  const owner = cfg.githubOwner || DEFAULT_OWNER;
+  const slug = `${owner}/${SELF_REPO_NAME}`;
+  const current = readEffectiveBuildMeta();
+  const checkedAt = formatBerlinNow();
+
+  const gh = await checkGhAuthCached(false);
+  let remoteCommit = "";
+  let remoteMessage = "";
+  let remoteDate = "";
+  let changedFiles = [];
+
+  if (gh.ok) {
+    const cRes = await execAsync("gh", ["api", `repos/${slug}/commits/main`], { timeout: 8000 });
+    if (cRes.ok && cRes.stdout) {
+      try {
+        const cData = JSON.parse(cRes.stdout);
+        remoteCommit = String(cData.sha || "").trim();
+        remoteMessage = String(cData.commit?.message || "").split("\n")[0].trim();
+        remoteDate = String(cData.commit?.committer?.date || "").trim();
+      } catch (_) {}
+    }
+    if (remoteCommit && current.commit && remoteCommit !== current.commit) {
+      const cmp = await execAsync("gh", ["api", `repos/${slug}/compare/${current.commit}...${remoteCommit}`], { timeout: 8000 });
+      if (cmp.ok && cmp.stdout) {
+        try {
+          const cmpData = JSON.parse(cmp.stdout);
+          changedFiles = (cmpData.files || []).map((f) => String(f.filename || "")).filter(Boolean);
+        } catch (_) {}
+      }
+    }
+  } else {
+    // Fallback ueber git ls-remote (funktioniert wenn Git-Credentials vorhanden sind)
+    const ls = await execAsync("git", ["ls-remote", `https://github.com/${slug}.git`, "refs/heads/main"], { timeout: 8000 });
+    if (ls.ok && ls.stdout) {
+      remoteCommit = ls.stdout.split(/\s+/)[0] || "";
+    }
+  }
+
+  if (!remoteCommit) {
+    return {
+      ok: false,
+      currentCommit: current.shortCommit,
+      currentFullCommit: current.commit,
+      hasUpdate: false,
+      checkedAt,
+      error: "GitHub-Update-Pruefung benoetigt einmalig 'gh auth login --web' (oder Git-Zugang)."
+    };
+  }
+
+  const hasUpdate = Boolean(current.commit ? remoteCommit !== current.commit : false);
+  const coreChanged = changedFiles.some((f) => /^(main\.js|preload\.js|package\.json)$/i.test(f));
+  const rendererChanged = changedFiles.some((f) => /^renderer\//i.test(f));
+  const updateMode = !hasUpdate
+    ? "up_to_date"
+    : (coreChanged ? "installer" : (rendererChanged || !changedFiles.length ? "live_renderer" : "live_renderer"));
+
+  return {
+    ok: true,
+    repo: slug,
+    currentVersion: current.version,
+    currentCommit: current.shortCommit,
+    currentFullCommit: current.commit,
+    remoteCommit,
+    remoteShortCommit: remoteCommit.slice(0, 7),
+    remoteMessage,
+    remoteDate,
+    hasUpdate,
+    updateMode,
+    changedFiles,
+    canHotUpdate: gh.ok,
+    checkedAt
+  };
+}
+
+ipcMain.handle("tc:checkSelfUpdate", async () => {
+  return await checkSelfUpdateCore();
+});
+
+ipcMain.handle("tc:installSelfUpdate", async () => {
+  emitSelfUpdateProgress({ percent: 10, message: "Pruefe neuesten Stand auf GitHub..." });
+  const check = await checkSelfUpdateCore();
+  if (!check.ok) {
+    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: check.error });
+    return { ok: false, error: check.error };
+  }
+  if (!check.hasUpdate) {
+    emitSelfUpdateProgress({ percent: 100, done: true, message: "Du nutzt bereits die aktuellste Version." });
+    return { ok: true, alreadyCurrent: true, currentCommit: check.currentCommit, checkedAt: check.checkedAt };
+  }
+
+  const gh = await checkGhAuthCached(false);
+  if (!gh.ok) {
+    const err = "Fuer das automatische In-App-Update bitte einmalig 'gh auth login --web' ausfuehren.";
+    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
+    return { ok: false, error: err };
+  }
+
+  // Weg A: Sofortiges Live-UI-Update (laedt renderer/* nach userData/live-renderer/ — KEINE Neuinstallation noetig!)
+  if (check.updateMode === "live_renderer") {
+    const liveDir = getLiveRendererDir();
+    await fsp.mkdir(liveDir, { recursive: true });
+    const filesToPull = ["index.html", "app.js", "style.css"];
+    let idx = 0;
+    for (const fName of filesToPull) {
+      idx += 1;
+      emitSelfUpdateProgress({
+        percent: 20 + idx * 20,
+        message: `Lade aktuelle Oberflaeche (${fName})...`
+      });
+      const res = await execAsync(
+        "gh",
+        ["api", `repos/${check.repo}/contents/renderer/${fName}?ref=main`, "-H", "Accept: application/vnd.github.raw+json"],
+        { timeout: 15000 }
+      );
+      if (!res.ok || !res.stdout) {
+        const err = `Download von renderer/${fName} fehlgeschlagen: ${res.stderr || "Unbekannter Fehler"}`;
+        emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
+        return { ok: false, error: err };
+      }
+      await fsp.writeFile(path.join(liveDir, fName), res.stdout, "utf8");
+    }
+
+    const metaObj = {
+      commit: check.remoteCommit,
+      shortCommit: check.remoteShortCommit,
+      updatedAtIso: new Date().toISOString(),
+      updatedAt: formatBerlinNow()
+    };
+    await fsp.writeFile(path.join(liveDir, "meta.json"), JSON.stringify(metaObj, null, 2), "utf8");
+    emitSelfUpdateProgress({ percent: 95, message: "Starte aktualisierte Oberflaeche neu..." });
+
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      setTimeout(() => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.loadFile(path.join(liveDir, "index.html"));
+        }
+      }, 350);
+    }
+    emitSelfUpdateProgress({ percent: 100, done: true, message: `Live-Update auf ${check.remoteShortCommit} abgeschlossen!` });
+    return {
+      ok: true,
+      mode: "live_renderer",
+      newCommit: check.remoteShortCommit,
+      updatedAt: metaObj.updatedAt
+    };
+  }
+
+  // Weg B: Voll-Update (main.js/Electron-Kern geaendert) -> neuestes Setup .exe von GitHub Actions laden & starten
+  emitSelfUpdateProgress({ percent: 30, message: "Suche neuesten Windows-Installer in GitHub Actions..." });
+  const runsRes = await execAsync(
+    "gh",
+    ["run", "list", "--repo", check.repo, "--branch", "main", "--status", "success", "--limit", "1", "--json", "databaseId,headSha"],
+    { timeout: 10000 }
+  );
+  let runId = "";
+  if (runsRes.ok && runsRes.stdout) {
+    try {
+      const arr = JSON.parse(runsRes.stdout);
+      if (Array.isArray(arr) && arr[0] && arr[0].databaseId) runId = String(arr[0].databaseId);
+    } catch (_) {}
+  }
+  if (!runId) {
+    const err = "Kein fertiger Windows-Setup-Build in GitHub Actions gefunden. Bitte in 2 Minuten erneut klicken.";
+    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
+    return { ok: false, error: err };
+  }
+
+  const dlDir = path.join(os.tmpdir(), `fk-together-update-${Date.now()}`);
+  await fsp.mkdir(dlDir, { recursive: true });
+  emitSelfUpdateProgress({ percent: 55, message: `Lade Windows-Setup (Build #${runId}) herunter...` });
+  const dlRes = await execAsync("gh", ["run", "download", runId, "--repo", check.repo, "--dir", dlDir], { timeout: 180000 });
+  if (!dlRes.ok) {
+    const err = `Installer-Download fehlgeschlagen: ${dlRes.stderr || dlRes.stdout}`;
+    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
+    return { ok: false, error: err };
+  }
+
+  // Finde heruntergeladene .exe
+  let exePath = "";
+  const findExe = async (dir) => {
+    const items = await fsp.readdir(dir, { withFileTypes: true });
+    for (const it of items) {
+      const full = path.join(dir, it.name);
+      if (it.isDirectory()) await findExe(full);
+      else if (it.isFile() && /\.exe$/i.test(it.name)) exePath = full;
+    }
+  };
+  await findExe(dlDir);
+  if (!exePath) {
+    const err = "Keine .exe-Setup-Datei im heruntergeladenen Build gefunden.";
+    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
+    return { ok: false, error: err };
+  }
+
+  emitSelfUpdateProgress({ percent: 95, message: "Starte Installer automatisch..." });
+  const child = spawn(exePath, [], { detached: true, stdio: "ignore", windowsHide: false });
+  child.unref();
+  setTimeout(() => app.quit(), 900);
+  return { ok: true, mode: "installer", exePath, newCommit: check.remoteShortCommit };
 });
