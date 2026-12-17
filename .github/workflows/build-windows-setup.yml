@@ -6,6 +6,9 @@ on:
     tags:
       - "v*"
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -29,3 +32,17 @@ jobs:
         with:
           name: FitnessKind-Together-Coding-Windows-Setup
           path: dist/*.exe
+
+      - name: Publish Windows Setup to GitHub Release v1.0.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = Get-ChildItem -Path dist -Filter "*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Kein Windows-Setup (.exe) in dist gefunden." }
+          $exists = gh release view v1.0.0 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload v1.0.0 $exe.FullName --clobber
+          } else {
+            gh release create v1.0.0 $exe.FullName --target main --title "FitnessKind Together Coding v1.0.0" --notes "Offizielles Windows-Setup fuer FitnessKind Together Coding."
+          }
