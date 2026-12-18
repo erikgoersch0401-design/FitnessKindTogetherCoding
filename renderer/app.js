@@ -1342,9 +1342,39 @@
         `<div class="tc-banner ok">Vorgang abgeschlossen (${esc(res.completedAt)}).</div>
          <p><strong>Zielordner:</strong> <code>${esc(res.targetDir)}</code></p>
          ${res.backupDir ? `<p><strong>Gesichertes Backup:</strong> <code>${esc(res.backupDir)}</code></p>` : ""}
-         <div class="tc-banner warn"><strong>Wichtiger Neustart-Hinweis:</strong> ${esc(res.restartHint)}</div>
-         <div class="tc-pre">${esc(res.output || "")}</div>`
+         ${buildPostUpdateOptionsHtml()}
+         <div class="tc-banner warn" style="margin-top:10px;"><strong>Wichtiger Neustart-Hinweis:</strong> ${esc(res.restartHint)}</div>
+         <div class="tc-pre">${esc(res.output || "")}</div>`,
+        [
+          { label: "Schliessen", primary: false, onClick: closeModal },
+          {
+            label: "Auswahl ausfuehren (Starten / Anheften)",
+            primary: true,
+            onClick: async () => {
+              const opts = readPostUpdateOptionsFromDom();
+              const fb = $("tcPostUpdateShortcutFeedback");
+              if (state.isDesktop && window.FKTogetherDesktop && typeof window.FKTogetherDesktop.applyPostUpdateOptions === "function") {
+                const applyRes = await window.FKTogetherDesktop.applyPostUpdateOptions({
+                  toolId: tool.id,
+                  launchNow: opts.launchNow,
+                  pinDesktop: opts.pinDesktop,
+                  pinTaskbar: opts.pinTaskbar
+                });
+                if (fb) {
+                  fb.style.color = "#166534";
+                  fb.textContent = [applyRes?.shortcuts?.details, applyRes?.launch?.message].filter(Boolean).join(" · ") || "Ausgefuehrt.";
+                }
+                if (opts.launchNow) {
+                  setTimeout(() => closeModal(), 600);
+                }
+              } else {
+                closeModal();
+              }
+            }
+          }
+        ]
       );
+      bindPostUpdateCheckboxes();
     }
     return {
       status: res.action === "already_up_to_date" ? "already_up_to_date" : "ok",
@@ -1876,6 +1906,70 @@
     `;
   }
 
+  const POST_UPDATE_PREFS_KEY = "fk_tc_post_update_opts_v1";
+
+  function loadPostUpdatePrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(POST_UPDATE_PREFS_KEY) || "null") || {};
+      return {
+        launchNow: raw.launchNow !== false,
+        pinDesktop: raw.pinDesktop !== false,
+        pinTaskbar: raw.pinTaskbar !== false
+      };
+    } catch (_) {
+      return { launchNow: true, pinDesktop: true, pinTaskbar: true };
+    }
+  }
+
+  function savePostUpdatePrefs(opts) {
+    try { localStorage.setItem(POST_UPDATE_PREFS_KEY, JSON.stringify(opts)); } catch (_) {}
+  }
+
+  function readPostUpdateOptionsFromDom() {
+    const fallback = loadPostUpdatePrefs();
+    const elLaunch = $("tcOptLaunchNow");
+    const elDesktop = $("tcOptPinDesktop");
+    const elTaskbar = $("tcOptPinTaskbar");
+    const opts = {
+      launchNow: elLaunch ? Boolean(elLaunch.checked) : fallback.launchNow,
+      pinDesktop: elDesktop ? Boolean(elDesktop.checked) : fallback.pinDesktop,
+      pinTaskbar: elTaskbar ? Boolean(elTaskbar.checked) : fallback.pinTaskbar
+    };
+    savePostUpdatePrefs(opts);
+    return opts;
+  }
+
+  function buildPostUpdateOptionsHtml() {
+    const p = loadPostUpdatePrefs();
+    return `
+      <div id="tcPostUpdateOptionsBox" style="margin-top:12px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+        <div style="font-weight:700;font-size:13px;color:#0f172a;margin-bottom:8px;">Optionen fuer den Abschluss (Update laeuft / danach ausfuehren)</div>
+        <label style="display:flex;align-items:center;gap:9px;margin:6px 0;cursor:pointer;font-size:13px;color:#1e293b;">
+          <input type="checkbox" id="tcOptLaunchNow" ${p.launchNow ? "checked" : ""} style="width:16px;height:16px;accent-color:#dc2626;">
+          <span><strong>Jetzt starten</strong> — aktualisierte Anwendung direkt nach dem Update starten</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:9px;margin:6px 0;cursor:pointer;font-size:13px;color:#1e293b;">
+          <input type="checkbox" id="tcOptPinDesktop" ${p.pinDesktop ? "checked" : ""} style="width:16px;height:16px;accent-color:#dc2626;">
+          <span><strong>Auf Desktop anheften</strong> — Desktop-Verknuepfung mit FitnessKind-Icon anlegen</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:9px;margin:6px 0;cursor:pointer;font-size:13px;color:#1e293b;">
+          <input type="checkbox" id="tcOptPinTaskbar" ${p.pinTaskbar ? "checked" : ""} style="width:16px;height:16px;accent-color:#dc2626;">
+          <span><strong>An Startleiste anheften</strong> — Startmenue-Eintrag erstellen und an Startleiste / Taskleiste anheften</span>
+        </label>
+        <div id="tcPostUpdateShortcutFeedback" class="tc-muted" style="margin-top:6px;font-size:12px;"></div>
+      </div>
+    `;
+  }
+
+  function bindPostUpdateCheckboxes() {
+    ["tcOptLaunchNow", "tcOptPinDesktop", "tcOptPinTaskbar"].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.onchange = () => readPostUpdateOptionsFromDom();
+      }
+    });
+  }
+
   function showSelfUpdateModal(info) {
     if (!info || !info.ok) {
       openModal(
@@ -1899,7 +1993,9 @@
          <p><strong>GitHub-Stand (<code>main</code>):</strong> Commit <code>${esc(info.remoteShortCommit)}</code></p>
          ${info.remoteMessage ? `<p><strong>Letzte Aenderung:</strong> ${esc(info.remoteMessage)}</p>` : ""}
          <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprueft: ${esc(info.checkedAt)}</p>
+         ${buildPostUpdateOptionsHtml()}
          <div id="tcSelfUpdateProgressWrap" class="tc-hidden" style="margin-top:12px;">
+           <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;margin-bottom:6px;">Update laeuft...</div>
            <div style="background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;">
              <div id="tcSelfUpdateProgressBar" style="background:#dc2626;height:100%;width:0%;transition:width .2s;"></div>
            </div>
@@ -1907,10 +2003,28 @@
          </div>
          <div id="tcSelfUpdateGhHelpWrap"></div>`,
         [
+          {
+            label: "Verknuepfungen jetzt anwenden",
+            primary: false,
+            onClick: async () => {
+              const opts = readPostUpdateOptionsFromDom();
+              if (state.isDesktop && window.FKTogetherDesktop.applyPostUpdateOptions) {
+                const res = await window.FKTogetherDesktop.applyPostUpdateOptions({
+                  toolId: "FitnessKindTogetherCoding",
+                  launchNow: false,
+                  pinDesktop: opts.pinDesktop,
+                  pinTaskbar: opts.pinTaskbar
+                });
+                const fb = $("tcPostUpdateShortcutFeedback");
+                if (fb) fb.textContent = res?.shortcuts?.details || "Optionen angewendet.";
+              }
+            }
+          },
           { label: "Trotzdem neu installieren", primary: false, onClick: () => runSelfUpdateInstall(true) },
           { label: "Schliessen", primary: true, onClick: closeModal }
         ]
       );
+      bindPostUpdateCheckboxes();
       return;
     }
 
@@ -1933,12 +2047,15 @@
        <p><strong>Aenderung:</strong> ${esc(info.remoteMessage || "Aktueller Stand auf GitHub")}</p>
        <p><strong>Update-Modus:</strong> ${esc(modeDesc)}</p>
        <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprueft: ${esc(info.checkedAt)}</p>
+       ${buildPostUpdateOptionsHtml()}
        <div id="tcSelfUpdateProgressWrap" class="tc-hidden" style="margin-top:12px;">
+         <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;margin-bottom:6px;">Update laeuft...</div>
          <div style="background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;">
            <div id="tcSelfUpdateProgressBar" style="background:#dc2626;height:100%;width:0%;transition:width .2s;"></div>
          </div>
          <div id="tcSelfUpdateProgressText" class="tc-muted" style="margin-top:6px;">Starte Update...</div>
        </div>
+       <div id="tcSelfUpdatePostActions" class="tc-hidden" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;"></div>
        <div id="tcSelfUpdateGhHelpWrap">${ghPreHint}</div>`,
       info.canHotUpdate === false
         ? [
@@ -1950,26 +2067,42 @@
             { label: "Jetzt automatisch aktualisieren", primary: true, onClick: () => runSelfUpdateInstall(false) }
           ]
     );
+    bindPostUpdateCheckboxes();
   }
 
   async function runSelfUpdateInstall(force) {
     if (selfUpdateBusy || !state.isDesktop) return;
     selfUpdateBusy = true;
+    const postOpts = readPostUpdateOptionsFromDom();
     const wrap = $("tcSelfUpdateProgressWrap");
+    const runTitle = $("tcSelfUpdateRunningTitle");
     const bar = $("tcSelfUpdateProgressBar");
     const txt = $("tcSelfUpdateProgressText");
+    const fb = $("tcPostUpdateShortcutFeedback");
+    const postAct = $("tcSelfUpdatePostActions");
     const ghWrap = $("tcSelfUpdateGhHelpWrap");
     if (wrap) wrap.classList.remove("tc-hidden");
+    if (runTitle) runTitle.textContent = "Update laeuft (Update is running)...";
     if (bar) bar.style.width = "10%";
     if (txt) {
       txt.style.color = "#475569";
       txt.textContent = force ? "Erzwinge frischen Download des Installers..." : "Update wird gestartet...";
     }
+    if (postAct) {
+      postAct.classList.add("tc-hidden");
+      postAct.innerHTML = "";
+    }
 
     try {
-      const res = await window.FKTogetherDesktop.installSelfUpdate({ force: Boolean(force) });
+      const res = await window.FKTogetherDesktop.installSelfUpdate({
+        force: Boolean(force),
+        launchNow: postOpts.launchNow,
+        pinDesktop: postOpts.pinDesktop,
+        pinTaskbar: postOpts.pinTaskbar
+      });
       if (!res || !res.ok) {
         const errText = res?.error || "Update fehlgeschlagen.";
+        if (runTitle) runTitle.textContent = "Update unterbrochen";
         if (txt) {
           txt.textContent = errText;
           txt.style.color = "#991b1b";
@@ -1981,19 +2114,51 @@
       }
       if (ghWrap) ghWrap.innerHTML = "";
       if (res.alreadyCurrent) {
+        if (runTitle) runTitle.textContent = "Bereits aktuell";
         if (bar) bar.style.width = "100%";
         if (txt) txt.textContent = "Bereits aktuell!";
         return;
       }
       appendAudit("self_update_installed", `Together Coding aktualisiert (${res.mode}) -> ${res.newCommit || "neu"}.`);
+      if (runTitle) runTitle.textContent = "Update abgeschlossen";
       if (bar) bar.style.width = "100%";
+      if (fb && res.shortcuts && res.shortcuts.details) {
+        fb.textContent = res.shortcuts.details;
+        fb.style.color = "#166534";
+      }
       if (txt) {
         txt.style.color = "#166534";
         txt.textContent = res.mode === "live_renderer"
-          ? `Live-Update auf ${res.newCommit} geladen — Oberflaeche wird ohne Neustart aktualisiert...`
-          : `Installer heruntergeladen (${res.newCommit}) und wird gestartet...`;
+          ? (res.launchNow
+              ? `Live-Update auf ${res.newCommit} abgeschlossen — Anwendung wird jetzt gestartet...`
+              : `Live-Update auf ${res.newCommit} abgeschlossen. Setze oben die gewuenschten Haken und klicke auf 'Jetzt starten'.`)
+          : `Installer heruntergeladen (${res.newCommit}) und mit deinen gewaehlten Optionen gestartet...`;
+      }
+      if (res.mode === "live_renderer" && !res.launchNow && postAct) {
+        postAct.classList.remove("tc-hidden");
+        postAct.innerHTML = `<button type="button" class="tc-btn primary" id="tcBtnFinishApplyLaunch">Optionen anwenden &amp; Jetzt starten</button>`;
+        const btn = $("tcBtnFinishApplyLaunch");
+        if (btn) {
+          btn.onclick = async () => {
+            const finalOpts = readPostUpdateOptionsFromDom();
+            btn.disabled = true;
+            btn.textContent = "Wird ausgefuehrt...";
+            await window.FKTogetherDesktop.applyPostUpdateOptions({
+              toolId: "FitnessKindTogetherCoding",
+              launchNow: finalOpts.launchNow,
+              pinDesktop: finalOpts.pinDesktop,
+              pinTaskbar: finalOpts.pinTaskbar
+            });
+            if (!finalOpts.launchNow) {
+              btn.disabled = false;
+              btn.textContent = "Optionen gespeichert";
+              closeModal();
+            }
+          };
+        }
       }
     } catch (err) {
+      if (runTitle) runTitle.textContent = "Update fehlgeschlagen";
       if (txt) {
         txt.textContent = "Fehler beim Update: " + (err?.message || String(err));
         txt.style.color = "#991b1b";

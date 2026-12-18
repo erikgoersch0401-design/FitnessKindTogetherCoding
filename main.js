@@ -1488,8 +1488,206 @@ ipcMain.handle("tc:checkSelfUpdate", async (_ev, opts) => {
   return await checkSelfUpdateCore(opts || { forceFresh: true });
 });
 
+function resolveToolShortcutTarget(toolId, cfg) {
+  const tool = TOOL_DEFS.find((t) => t.id === toolId) || TOOL_DEFS.find((t) => t.id === "FitnessKindTogetherCoding");
+  if (!tool) return null;
+  const repoDir = getToolDir(cfg || readConfig(), tool);
+  const iconCandidates = [
+    path.join(repoDir, "build", "icon.ico"),
+    path.join(__dirname, "build", "icon.ico")
+  ];
+  const iconPath = iconCandidates.find((p) => { try { return fs.existsSync(p); } catch (_) { return false; } }) || "";
+
+  if (tool.id === "FitnessKindTogetherCoding") {
+    const exe = app.isPackaged ? process.execPath : path.join(repoDir, "Start-Together-Coding.cmd");
+    return {
+      shortcutName: "FitnessKind Together Coding",
+      targetPath: fs.existsSync(exe) ? exe : process.execPath,
+      workingDir: fs.existsSync(exe) ? path.dirname(exe) : process.cwd(),
+      iconPath,
+      description: "FitnessKind Together Coding"
+    };
+  }
+
+  if (tool.id === "WebToolFKWindowsApp" || tool.id === "WebAppFKWindowsApp") {
+    const isStudio = tool.id === "WebToolFKWindowsApp";
+    const displayName = isStudio ? "FitnessKind Studio Manager" : "FitnessKind Member App";
+    const localAppData = process.env.LOCALAPPDATA || "";
+    const installedExe = localAppData
+      ? path.join(localAppData, "Programs", displayName, `${displayName}.exe`)
+      : "";
+    const unpackedExe = path.join(repoDir, "dist", "win-unpacked", `${displayName}.exe`);
+    const cmdFile = path.join(repoDir, isStudio ? "Start-WebTool-Windows.cmd" : "Start-FitnessKind-App-Windows.cmd");
+    const chosen = [installedExe, unpackedExe, cmdFile].find((p) => p && fs.existsSync(p)) || repoDir;
+    return {
+      shortcutName: displayName,
+      targetPath: chosen,
+      workingDir: fs.existsSync(chosen) && fs.statSync(chosen).isFile() ? path.dirname(chosen) : repoDir,
+      iconPath,
+      description: displayName
+    };
+  }
+
+  return {
+    shortcutName: tool.name,
+    targetPath: fs.existsSync(repoDir) ? repoDir : process.execPath,
+    workingDir: fs.existsSync(repoDir) ? repoDir : process.cwd(),
+    iconPath,
+    description: tool.name
+  };
+}
+
+async function applyWindowsShortcutOptions(opts = {}) {
+  const toolId = String(opts.toolId || "FitnessKindTogetherCoding");
+  const pinDesktop = Boolean(opts.pinDesktop);
+  const pinTaskbar = Boolean(opts.pinTaskbar);
+  const cfg = readConfig();
+  const target = resolveToolShortcutTarget(toolId, cfg);
+
+  if (!target) {
+    return { ok: false, error: "Zielanwendung nicht gefunden." };
+  }
+  if (!pinDesktop && !pinTaskbar) {
+    return { ok: true, desktopCreated: false, startMenuCreated: false, taskbarPinned: false, details: "Keine Verknuepfungs-Aktion gewaehlt." };
+  }
+  if (process.platform !== "win32") {
+    return {
+      ok: true,
+      desktopCreated: false,
+      startMenuCreated: false,
+      taskbarPinned: false,
+      details: "Desktop- und Startleisten-Verknuepfungen werden unter Windows automatisch ausgefuehrt."
+    };
+  }
+
+  const escPs = (v) => String(v || "").replace(/'/g, "''");
+  const psScript = [
+    "$ErrorActionPreference = 'SilentlyContinue';",
+    "$shell = New-Object -ComObject WScript.Shell;",
+    `$name = '${escPs(target.shortcutName)}';`,
+    `$targetPath = '${escPs(target.targetPath)}';`,
+    `$workDir = '${escPs(target.workingDir)}';`,
+    `$iconPath = '${escPs(target.iconPath)}';`,
+    `$desc = '${escPs(target.description)}';`,
+    "$desktopOk = $false; $startMenuOk = $false; $taskbarOk = $false;",
+    pinDesktop ? [
+      "$desktopDir = [Environment]::GetFolderPath('Desktop');",
+      "$deskLnk = Join-Path $desktopDir ($name + '.lnk');",
+      "$s = $shell.CreateShortcut($deskLnk);",
+      "$s.TargetPath = $targetPath;",
+      "$s.WorkingDirectory = $workDir;",
+      "$s.Description = $desc;",
+      "if ($iconPath -and (Test-Path $iconPath)) { $s.IconLocation = $iconPath };",
+      "$s.Save();",
+      "if (Test-Path $deskLnk) { $desktopOk = $true };"
+    ].join(" ") : "",
+    pinTaskbar ? [
+      "$startPrograms = Join-Path ([Environment]::GetFolderPath('Programs')) 'FitnessKind';",
+      "if (-not (Test-Path $startPrograms)) { New-Item -ItemType Directory -Path $startPrograms -Force | Out-Null };",
+      "$startLnk = Join-Path $startPrograms ($name + '.lnk');",
+      "$sm = $shell.CreateShortcut($startLnk);",
+      "$sm.TargetPath = $targetPath;",
+      "$sm.WorkingDirectory = $workDir;",
+      "$sm.Description = $desc;",
+      "if ($iconPath -and (Test-Path $iconPath)) { $sm.IconLocation = $iconPath };",
+      "$sm.Save();",
+      "if (Test-Path $startLnk) { $startMenuOk = $true };",
+      "try {",
+      "  $shApp = New-Object -ComObject Shell.Application;",
+      "  $folder = $shApp.Namespace($startPrograms);",
+      "  $item = $folder.ParseName($name + '.lnk');",
+      "  if ($item) {",
+      "    foreach ($v in $item.Verbs()) {",
+      "      $vn = ($v.Name -replace '&','');",
+      "      if ($vn -match 'Taskleiste anheften|Pin to taskbar|Startleiste') { $v.DoIt(); $taskbarOk = $true; break }",
+      "    }",
+      "  }",
+      "} catch {}"
+    ].join(" ") : "",
+    "Write-Output (ConvertTo-Json -Compress @{ desktopCreated=$desktopOk; startMenuCreated=$startMenuOk; taskbarPinned=$taskbarOk })"
+  ].filter(Boolean).join(" ");
+
+  const res = await execAsync(
+    "powershell.exe",
+    ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript],
+    { timeout: 15000 }
+  );
+
+  let parsed = { desktopCreated: false, startMenuCreated: false, taskbarPinned: false };
+  if (res.ok && res.stdout) {
+    try {
+      const lastLine = res.stdout.trim().split(/\r?\n/).pop();
+      parsed = Object.assign(parsed, JSON.parse(lastLine));
+    } catch (_) {}
+  }
+
+  const parts = [];
+  if (pinDesktop) {
+    parts.push(parsed.desktopCreated ? "Desktop-Verknuepfung erstellt" : "Desktop-Verknuepfung geprueft");
+  }
+  if (pinTaskbar) {
+    if (parsed.taskbarPinned) {
+      parts.push("An Startleiste / Taskleiste angeheftet");
+    } else if (parsed.startMenuCreated) {
+      parts.push("Im Startmenue (FitnessKind) angeheftet (unter Windows 11 ggf. Rechtsklick -> An Taskleiste anheften)");
+    } else {
+      parts.push("Startleisten-Verknuepfung angefordert");
+    }
+  }
+  return {
+    ok: true,
+    shortcutName: target.shortcutName,
+    desktopCreated: Boolean(parsed.desktopCreated),
+    startMenuCreated: Boolean(parsed.startMenuCreated),
+    taskbarPinned: Boolean(parsed.taskbarPinned),
+    details: parts.join(" · ")
+  };
+}
+
+ipcMain.handle("tc:applyPostUpdateOptions", async (_ev, payload) => {
+  const opts = payload && typeof payload === "object" ? payload : {};
+  const toolId = String(opts.toolId || "FitnessKindTogetherCoding");
+  const launchNow = opts.launchNow !== false;
+  const pinDesktop = Boolean(opts.pinDesktop);
+  const pinTaskbar = Boolean(opts.pinTaskbar);
+
+  const shortcutRes = await applyWindowsShortcutOptions({ toolId, pinDesktop, pinTaskbar });
+  let launchRes = null;
+
+  if (launchNow) {
+    if (toolId === "FitnessKindTogetherCoding") {
+      const liveIndex = path.join(getLiveRendererDir(), "index.html");
+      if (mainWindow && !mainWindow.isDestroyed() && fs.existsSync(liveIndex)) {
+        try { await mainWindow.webContents.session.clearCache(); } catch (_) {}
+        mainWindow.loadFile(liveIndex);
+        launchRes = { ok: true, message: "Together Coding mit neuem Stand gestartet." };
+      } else {
+        launchRes = { ok: true, message: "Together Coding laeuft bereits." };
+      }
+    } else {
+      const cfg = readConfig();
+      const tool = TOOL_DEFS.find((t) => t.id === toolId);
+      if (tool) {
+        launchRes = await launchToolCore(tool, getToolDir(cfg, tool), cfg);
+      }
+    }
+  }
+
+  return {
+    ok: true,
+    toolId,
+    launchNow,
+    shortcuts: shortcutRes,
+    launch: launchRes
+  };
+});
+
 ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
   const forceReinstall = Boolean(opts && opts.force);
+  const launchNow = !(opts && opts.launchNow === false);
+  const pinDesktop = !(opts && opts.pinDesktop === false);
+  const pinTaskbar = !(opts && opts.pinTaskbar === false);
+
   emitSelfUpdateProgress({ percent: 10, message: "Pruefe neuesten Stand auf GitHub..." });
   const check = await checkSelfUpdateCore({ forceFresh: true });
   if (!check.ok) {
@@ -1518,7 +1716,7 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
     for (const fName of filesToPull) {
       idx += 1;
       emitSelfUpdateProgress({
-        percent: 20 + idx * 16,
+        percent: 20 + idx * 15,
         message: `Lade aktuelle Oberflaeche (${fName})...`
       });
       const res = await execAsync(
@@ -1543,9 +1741,16 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
     await fsp.writeFile(path.join(liveDir, "meta.json"), JSON.stringify(metaObj, null, 2), "utf8");
     cachedGhCheck = { at: 0, ok: false, message: "" };
     lastNotifiedCommits.delete("FitnessKindTogetherCoding");
-    emitSelfUpdateProgress({ percent: 95, message: "Uebernehme aktualisierte Oberflaeche live (ohne Neustart)..." });
 
-    if (mainWindow && !mainWindow.isDestroyed()) {
+    emitSelfUpdateProgress({ percent: 88, message: "Wende Desktop- & Startleisten-Optionen an..." });
+    const shortcutRes = await applyWindowsShortcutOptions({
+      toolId: "FitnessKindTogetherCoding",
+      pinDesktop,
+      pinTaskbar
+    });
+
+    if (launchNow && mainWindow && !mainWindow.isDestroyed()) {
+      emitSelfUpdateProgress({ percent: 95, message: "Starte aktualisierte Oberflaeche sofort..." });
       try {
         await mainWindow.webContents.session.clearCache();
       } catch (_) {}
@@ -1556,28 +1761,38 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
               mainWindow.webContents.send("tc:live-updated", {
                 commit: check.remoteShortCommit,
                 fullCommit: check.remoteCommit,
-                updatedAt: metaObj.updatedAt
+                updatedAt: metaObj.updatedAt,
+                shortcutDetails: shortcutRes.details || ""
               });
             }
           });
           mainWindow.loadFile(path.join(liveDir, "index.html"));
         }
-      }, 250);
+      }, 350);
     }
+
     const cfgNow = readConfig();
     if (cfgNow.windowsNotificationsEnabled !== false) {
       showWindowsNotification({
-        title: "Together Coding live aktualisiert",
-        body: `Neuer Stand ${check.remoteShortCommit} wurde ohne Neustart uebernommen.`,
+        title: "Together Coding aktualisiert",
+        body: `Neuer Stand ${check.remoteShortCommit} installiert.${shortcutRes.details ? " " + shortcutRes.details : ""}`,
         focusTab: "tools"
       });
     }
-    emitSelfUpdateProgress({ percent: 100, done: true, message: `Live-Update auf ${check.remoteShortCommit} ohne Neustart abgeschlossen!` });
+    emitSelfUpdateProgress({
+      percent: 100,
+      done: true,
+      message: launchNow
+        ? `Update auf ${check.remoteShortCommit} abgeschlossen – wird jetzt gestartet!`
+        : `Update auf ${check.remoteShortCommit} abgeschlossen (bereit zum Starten).`
+    });
     return {
       ok: true,
       mode: "live_renderer",
       newCommit: check.remoteShortCommit,
-      updatedAt: metaObj.updatedAt
+      updatedAt: metaObj.updatedAt,
+      launchNow,
+      shortcuts: shortcutRes
     };
   }
 
@@ -1634,11 +1849,24 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
     return { ok: false, error: err };
   }
 
-  emitSelfUpdateProgress({ percent: 95, message: "Starte Installer automatisch..." });
-  const child = spawn(exePath, [], { detached: true, stdio: "ignore", windowsHide: false });
+  const installerArgs = [];
+  if (!pinDesktop) installerArgs.push("/NO_DESKTOP=1");
+  if (pinTaskbar) installerArgs.push("/PIN_TASKBAR=1");
+  if (!launchNow) installerArgs.push("/NO_RUN=1");
+
+  emitSelfUpdateProgress({ percent: 95, message: "Starte Windows-Setup mit gewaehlten Optionen..." });
+  const child = spawn(exePath, installerArgs, { detached: true, stdio: "ignore", windowsHide: false });
   child.unref();
   setTimeout(() => app.quit(), 900);
-  return { ok: true, mode: "installer", exePath, newCommit: matchedRunSha || check.remoteShortCommit };
+  return {
+    ok: true,
+    mode: "installer",
+    exePath,
+    newCommit: matchedRunSha || check.remoteShortCommit,
+    launchNow,
+    pinDesktop,
+    pinTaskbar
+  };
 });
 
 // ================= 1-KLICK GITHUB-LOGIN & CODING-AGENT BACKEND =================

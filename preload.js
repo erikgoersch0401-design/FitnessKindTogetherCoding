@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld("FKTogetherDesktop", {
   openExternal: (url) => ipcRenderer.invoke("tc:openExternal", url),
   checkSelfUpdate: (opts) => ipcRenderer.invoke("tc:checkSelfUpdate", opts),
   installSelfUpdate: (opts) => ipcRenderer.invoke("tc:installSelfUpdate", opts),
+  applyPostUpdateOptions: (payload) => ipcRenderer.invoke("tc:applyPostUpdateOptions", payload),
   sendWindowsNotification: (payload) => ipcRenderer.invoke("tc:sendWindowsNotification", payload),
   launchGhAuthLogin: () => ipcRenderer.invoke("tc:launchGhAuthLogin"),
   launchGhInstall: () => ipcRenderer.invoke("tc:launchGhInstall"),

@@ -67,6 +67,7 @@
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",
+      "include": "build/installer.nsh",
       "artifactName": "FitnessKind-Together-Coding-Setup-${version}.exe"
     },
     "portable": {
