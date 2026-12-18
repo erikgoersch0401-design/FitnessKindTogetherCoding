@@ -1,0 +1,50 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Length 2246 >> stream
+BT
+/F1 13.5 Tf
+48 790 Td
+(FitnessKind Agent-Historie - Trainingsplaner 3-Schritte & Play-Ablauf) Tj
+/F1 9.5 Tf
+0 -18 Td
+(Zeitpunkt: 19.12.2026, 00:27 Uhr \(MEZ\)) Tj
+0 -14 Td () Tj
+0 -14 Td (1. Trainingsplan-Erstellung von 5 auf 3 kompakte Schritte vereinfacht \(1:1 alle 4 Apps\)) Tj
+0 -14 Td (   FitnessKindV6 \(master @ 14be43e\) | WebToolFK \(master @ 23157f9\)) Tj
+0 -14 Td (   WebToolFKWindowsApp \(main @ 94b1b19\) | WebAppFKWindowsApp \(main @ 211e3fc\)) Tj
+0 -14 Td (   - Schritt 1 / 3 \(Ort & Muskeln\): Kompakter Trainingsort \(Standard Gym\), 1-Klick-Split-Vorlagen) Tj
+0 -14 Td (     \(Ganzkoerper, Oberkoerper, Unterkoerper, Push, Pull\), Live-Suche beim Tippen & Muskel-Grid.) Tj
+0 -14 Td (   - Schritt 2 / 3 \(Uebungen\): Live-Suche beim Tippen + sichtbare Auswaehlen / Anpassen \(X\) Tabs.) Tj
+0 -14 Td (   - Schritt 3 / 3 \(Details & Speichern\): Name, Schwierigkeit, Wochentage, Zeiten/Pausen sowie) Tj
+0 -14 Td (     direkt darunter Live-Uebersicht, Biomechanik-Pruefung und Plan-erstellen-Button.) Tj
+0 -14 Td (   - Rollback-Schutz: Vollstaendiges Original-Backup bleibt in docs/memory/trainingsplan-backup-2026-12-18/.) Tj
+0 -14 Td () Tj
+0 -14 Td (2. Play-Button-Ablauf \(ActiveTrainingActivity.kt & activity_active_training.xml\)) Tj
+0 -14 Td (   - Echter Pause-/Fortsetzen-Button \(pausiert Countdown, Gesamtzeit & Wakelock sauber\).) Tj
+0 -14 Td (   - Zurueck-Button zum vorherigen Satz oder vorheriger Uebung.) Tj
+0 -14 Td (   - Ton + Vibration bei Pausen-/Timer-Ende sowie FLAG_KEEP_SCREEN_ON waehrend aktivem Training.) Tj
+0 -14 Td (   - Dauerhaft sichtbare Gewichte, Wiederholungen & Geraeteeinstellungen statt 5s-Wegrotation.) Tj
+0 -14 Td (   - Live-Anpassung von Gewicht \(-2,5/+2,5 kg\) und Wiederholungen \(-1/+1\) beim Tippen auf Uebungen.) Tj
+0 -14 Td (   - Sicherheitsabfrage vor Training beenden mit Anzeige absolvierter Saetze & aktiver Dauer.) Tj
+0 -14 Td () Tj
+0 -14 Td (3. Verifikation & Builds) Tj
+0 -14 Td (   - Android Gradle :app:compileDebugKotlin erfolgreich kompiliert.) Tj
+0 -14 Td (   - WebApp Inline-JS fehlerfrei geprueft und 1:1 in beide Windows-Desktop-Apps synchronisiert.) Tj
+0 -14 Td (   - Vorherige 3 Windows-Setup-CI-Builds \(#50408256617, #50408260591, #50408264132\) alle gruen.) Tj
+ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+2609
+%%EOF

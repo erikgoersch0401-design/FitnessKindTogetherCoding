@@ -1,6 +1,23 @@
 {
-  "updatedAt": "19.12.2026, 00:12 Uhr (MEZ)",
+  "updatedAt": "19.12.2026, 00:27 Uhr (MEZ)",
   "entries": [
+    {
+      "id": "agent-bericht-2026-12-19-0027",
+      "title": "Trainingsplan-Erstellung (3 Schritte) & ActiveTraining Play-Flow",
+      "summary": "Trainingsplan-Erstellung in Android, Member-WebApp und beiden Windows-Apps auf 3 kompakte Schritte mit 1-Klick-Split-Vorlagen, Live-Suche, Auswaehlen/Anpassen-Tabs & Live-Biomechanik-Pruefung vereinfacht; ActiveTrainingActivity um Pause/Fortsetzen, Zurueck, Ton/Vibration, Wakelock, dauerhafte Geraeteeinstellungen, Live-Gewicht/-Wdh. & Beenden-Abfrage erweitert.",
+      "file": "agent-history/pdfs/agent-bericht-2026-12-19-0027.pdf",
+      "pdfFile": "agent-bericht-2026-12-19-0027.pdf",
+      "createdAt": "19.12.2026, 00:27 Uhr (MEZ)",
+      "createdAtIso": "2026-12-18T23:27:54.447Z",
+      "driveFileId": "1FL0SlaBRF14hdFhHr52XKTj4GBBtG7H1",
+      "driveUrl": "https://drive.google.com/file/d/1FL0SlaBRF14hdFhHr52XKTj4GBBtG7H1/view",
+      "repos": [
+        "FitnessKindV6",
+        "WebToolFK",
+        "WebToolFKWindowsApp",
+        "WebAppFKWindowsApp"
+      ]
+    },
     {
       "id": "agent-bericht-2026-12-19-0012",
       "title": "Together Coding Auto-Suche, RFID-Modal-Fix, Windows-Live-Sync & Plandetails-Fix",
