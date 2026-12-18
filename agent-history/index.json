@@ -1,0 +1,64 @@
+[
+  {
+    "id": "ag_2026_12_18_2030",
+    "title": "Gesamtbericht 18.12.2026 · Together Coding Vollausbau, Coding-Agent & Agent-Historie PDF",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 20:30:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T19:30:00.000Z",
+    "summary": "Vollstaendiger Ausbau von FitnessKind Together Coding (unfehlbarer SHA-Update-Check mit CI-app.asar-Pruefung, FIFO-Warteschlange, Alle aktualisieren, dynamischer gruener Oeffnen-Button, neustartfreier Live-Abgleich, Windows-Benachrichtigungen, Echtzeit-Ladebalken pro App, 1-Klick GitHub-Login, Coding-Agent fuer alle 5 Tools sowie Agent-Historie Backup & Chat-Manager-Ansicht) inkl. PDF-Zusammenfassung und Sync ueber alle 5 Repositories.",
+    "repos": [
+      "FitnessKindTogetherCoding",
+      "FitnessKindV6",
+      "WebToolFK",
+      "WebToolFKWindowsApp",
+      "WebAppFKWindowsApp"
+    ],
+    "commits": [
+      "3f677e2",
+      "5fcde89",
+      "7356834",
+      "c0fe576",
+      "c95cfc5"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2030.pdf",
+    "pdfSizeBytes": 89967,
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 18:45 Uhr (Europe/Berlin)",
+        "text": "Bitte pro Programm auf der Startseite die Funktion zum Oeffnen geben (direkt aktualisiert), Update-Pruefung unfehlbar machen, Warteschlange + Alle aktualisieren + dynamische Beschriftung Oeffnen einbauen."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 19:35 Uhr (Europe/Berlin)",
+        "text": "Umgesetzt & verifiziert:\n- build-meta.json aus .gitignore entfernt + automatischer CI-Check 'Verify build-meta.json inside app.asar'.\n- Echter 40-Zeichen GitHub-Commit-SHA-Vergleich (no-cache), fehlende Build-ID meldet niemals mehr faelschlich 'aktuell'.\n- FIFO-Update-Warteschlange (#tcQueuePanel) + Button 'Alle aktualisieren' (Together Coding automatisch als Letztes).\n- Dynamischer gruener Button 'Oeffnen', sobald GitHub/Cloud bestaetigt, dass das Programm bereits aktuell ist."
+      },
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 19:40 Uhr (Europe/Berlin)",
+        "text": "Logik einbauen, dass Together Coding ohne Neustart klar kommt, Windows-Benachrichtigungssystem das meldet was ein neues Update hat, und Ladebalken in der jeweiligen Anwendung die aktualisiert."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 19:55 Uhr (Europe/Berlin)",
+        "text": "Umgesetzt & verifiziert:\n- Neustart-freier Live-Abgleich (syncAllStateLive, Electron Cache-Leerung, tc:live-updated, laufender readEffectiveBuildMeta()-Abgleich).\n- Natives Windows-Benachrichtigungssystem (electron.Notification + AppUserModelId) meldet duplikatfrei pro Commit-SHA alle Programme mit neuem Update (Klick fokussiert Together Coding) inkl. Schalter & Test-Button.\n- Echtzeit-Ladebalken (0%-100%) direkt in jeder Anwendungskarte ueber git clone/fetch/pull --progress."
+      },
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 20:05 Uhr (Europe/Berlin)",
+        "text": "Direkte Verlinkung + Erklaerung fuer gh auth login --web einbauen, einen sehr faehigen Coding-Agent fuer das ganze Tool + alle anderen Tools mit Aenderungserkennung, Agent-Historie Backup, ab sofort immer PDF-Zusammenfassung hochladen und eine Chat-Manager-aehnliche Verlaufsansicht fuer Nutzer."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 20:30 Uhr (Europe/Berlin)",
+        "text": "Umgesetzt & als PDF archiviert:\n- 1-Klick GitHub-Login-Assistent (gh auth login --web, winget install GitHub.cli, github.com/login/device, cli.github.com + 4-Schritt-Anleitung) direkt im Update-Dialog und im Reiter Verbindungen.\n- Allgegenwaertiger FitnessKind Coding-Agent (Kopfzeile & schwebend unten rechts): Voll-Diagnose, 5-Tool-Aenderungs-Radar mit echten GitHub-Diffs & Risiko-Erkennung, lokale Code-Suche ueber alle 5 Repos & direkte 1-Klick-Steuerung.\n- Neuer Reiter 'Agent-Historie & PDF' in 2-spaltiger Chat-Manager-Ansicht (Suche, Filter, Chat-Bubbles, PDF-Anhang, automatisches lokales Backup, PDF-Export per printToPDF, PDF-Import & GitHub-Sync).\n- Dauerhafte Pflichtregel in GEMINI.md gespeichert: Jede abgeschlossene Arbeit wird ab sofort als PDF zusammengefasst und hier hochgeladen."
+      }
+    ]
+  }
+]

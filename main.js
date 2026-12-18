@@ -12,7 +12,7 @@ if (process.platform === "win32") {
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 20:10 Uhr MEZ";
+const APP_STAND = "18.12.2026 20:30 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -2038,4 +2038,388 @@ ipcMain.handle("tc:agentSearchLocalCode", async (_ev, payload) => {
   }
 
   return { ok: true, query, count: matches.length, matches, checkedAt: formatBerlinNow() };
+});
+
+// ================= AGENT-HISTORIE BACKUP & PDF-ARCHIV =================
+
+function getAgentHistoryDir() {
+  return path.join(app.getPath("userData"), "agent-history");
+}
+
+function getAgentHistoryPdfsDir() {
+  return path.join(getAgentHistoryDir(), "pdfs");
+}
+
+function escapeHtmlBasic(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function readJsonSafe(filePath, fallback) {
+  try {
+    if (!fs.existsSync(filePath)) return fallback;
+    const raw = await fsp.readFile(filePath, "utf8");
+    const parsed = JSON.parse(raw);
+    return parsed != null ? parsed : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+async function loadMergedAgentHistory() {
+  const dir = getAgentHistoryDir();
+  await fsp.mkdir(getAgentHistoryPdfsDir(), { recursive: true });
+
+  const localSessions = await readJsonSafe(path.join(dir, "sessions.json"), []);
+  const ghSynced = await readJsonSafe(path.join(dir, "github-index.json"), []);
+  const bundled = await readJsonSafe(path.join(__dirname, "agent-history", "index.json"), []);
+
+  const byId = new Map();
+  const addItem = (item, defaultSource) => {
+    if (!item || !item.id) return;
+    const normalized = {
+      ...item,
+      source: item.source || defaultSource
+    };
+    byId.set(String(item.id), normalized);
+  };
+
+  // Reihenfolge: bundled < github-synced < local (lokale Aenderungen/PDF-Pfade ueberschreiben aeltere Staende)
+  (Array.isArray(bundled) ? bundled : []).forEach((it) => addItem(it, "github_report"));
+  (Array.isArray(ghSynced) ? ghSynced : []).forEach((it) => addItem(it, "github_report"));
+  (Array.isArray(localSessions) ? localSessions : []).forEach((it) => addItem(it, "local_agent"));
+
+  const items = Array.from(byId.values()).sort((a, b) => {
+    const ta = String(a.createdAtIso || a.updatedAtIso || "");
+    const tb = String(b.createdAtIso || b.updatedAtIso || "");
+    return tb.localeCompare(ta);
+  });
+
+  return { dir, items };
+}
+
+function buildSessionPdfHtml(session) {
+  const msgs = Array.isArray(session.messages) ? session.messages : [];
+  const repos = Array.isArray(session.repos) ? session.repos : [];
+  const commits = Array.isArray(session.commits) ? session.commits : [];
+
+  const msgHtml = msgs.map((m) => {
+    const isUser = m.role === "user";
+    return `
+      <div style="margin-bottom:10px;padding:10px 12px;border-radius:8px;border:1px solid ${isUser ? "#111827" : "#cbd5e1"};background:${isUser ? "#111827" : "#ffffff"};color:${isUser ? "#ffffff" : "#0f172a"};">
+        <div style="font-size:10.5px;color:${isUser ? "#cbd5e1" : "#64748b"};margin-bottom:4px;">
+          <strong>${escapeHtmlBasic(m.author || (isUser ? "Nutzer" : "FitnessKind Coding-Agent"))}</strong> · ${escapeHtmlBasic(m.timestamp || "")}
+        </div>
+        <div style="font-size:12px;line-height:1.5;white-space:pre-wrap;">${escapeHtmlBasic(m.text || "")}</div>
+      </div>
+    `;
+  }).join("");
+
+  return `<!DOCTYPE html>
+  <html lang="de"><head><meta charset="UTF-8" />
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; margin: 24px; font-size: 12px; }
+    .hdr { border-bottom: 3px solid #dc2626; padding-bottom: 10px; margin-bottom: 14px; }
+    .hdr h1 { margin: 0 0 4px 0; font-size: 18px; color: #111827; }
+    .meta { color: #475569; font-size: 11px; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 10.5px; margin-right: 4px; }
+    .summary { background: #f8fafc; border-left: 4px solid #dc2626; padding: 10px 12px; margin-bottom: 14px; border-radius: 6px; }
+  </style></head>
+  <body>
+    <div class="hdr">
+      <h1>FitnessKind Agent-Historie · ${escapeHtmlBasic(session.title || "Verlaufsbericht")}</h1>
+      <div class="meta">Erstellt: ${escapeHtmlBasic(session.createdAt || formatBerlinNow())} · Quelle: ${escapeHtmlBasic(session.source || "Together Coding")} · ID: ${escapeHtmlBasic(session.id || "-")}</div>
+    </div>
+    ${session.summary ? `<div class="summary"><strong>Zusammenfassung:</strong><br/>${escapeHtmlBasic(session.summary)}</div>` : ""}
+    ${(repos.length || commits.length) ? `<div style="margin-bottom:12px;">
+      ${repos.map((r) => `<span class="pill">Repo: ${escapeHtmlBasic(r)}</span>`).join("")}
+      ${commits.map((c) => `<span class="pill">Commit: ${escapeHtmlBasic(c)}</span>`).join("")}
+    </div>` : ""}
+    <h2 style="font-size:14px;margin:10px 0 8px;">Verlauf (${msgs.length} Eintraege)</h2>
+    ${msgHtml || "<p style='color:#64748b;'>Keine Chat-Nachrichten enthalten.</p>"}
+  </body></html>`;
+}
+
+async function generatePdfFromSession(session) {
+  const pdfDir = getAgentHistoryPdfsDir();
+  await fsp.mkdir(pdfDir, { recursive: true });
+  const safeId = String(session.id || `session_${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
+  const fileName = `${safeId}.pdf`;
+  const outPath = path.join(pdfDir, fileName);
+
+  const html = buildSessionPdfHtml(session);
+  const tmpHtml = path.join(os.tmpdir(), `fk-agent-pdf-${Date.now()}.html`);
+  await fsp.writeFile(tmpHtml, html, "utf8");
+
+  const win = new BrowserWindow({
+    show: false,
+    width: 900,
+    height: 1100,
+    webPreferences: { contextIsolation: true, nodeIntegration: false }
+  });
+  try {
+    await win.loadFile(tmpHtml);
+    const pdfBuf = await win.webContents.printToPDF({
+      printBackground: true,
+      pageSize: "A4",
+      margins: { top: 0.4, bottom: 0.4, left: 0.4, right: 0.4 }
+    });
+    await fsp.writeFile(outPath, pdfBuf);
+    return { ok: true, pdfPath: outPath, pdfFile: `pdfs/${fileName}`, pdfSizeBytes: pdfBuf.length };
+  } finally {
+    try { win.destroy(); } catch (_) {}
+    try { await fsp.unlink(tmpHtml); } catch (_) {}
+  }
+}
+
+ipcMain.handle("tc:historyList", async () => {
+  const { dir, items } = await loadMergedAgentHistory();
+  return {
+    ok: true,
+    backupDir: dir,
+    items,
+    count: items.length,
+    checkedAt: formatBerlinNow()
+  };
+});
+
+ipcMain.handle("tc:historySaveSession", async (_ev, payload) => {
+  const session = payload && payload.session ? payload.session : null;
+  const exportPdf = Boolean(payload && payload.exportPdf);
+  if (!session || !session.id) return { ok: false, error: "Ungueltige Verlaufsdaten." };
+
+  const dir = getAgentHistoryDir();
+  await fsp.mkdir(getAgentHistoryPdfsDir(), { recursive: true });
+  const sessionsPath = path.join(dir, "sessions.json");
+  const list = await readJsonSafe(sessionsPath, []);
+  const arr = Array.isArray(list) ? list : [];
+
+  const nowIso = new Date().toISOString();
+  const entry = {
+    id: String(session.id),
+    title: String(session.title || `Coding-Agent Verlauf (${formatBerlinNow()})`).slice(0, 140),
+    source: "local_agent",
+    createdAt: String(session.createdAt || formatBerlinNow()),
+    createdAtIso: String(session.createdAtIso || nowIso),
+    updatedAt: formatBerlinNow(),
+    updatedAtIso: nowIso,
+    summary: String(session.summary || "").slice(0, 800),
+    repos: Array.isArray(session.repos) ? session.repos.slice(0, 10) : [],
+    commits: Array.isArray(session.commits) ? session.commits.slice(0, 15) : [],
+    messages: Array.isArray(session.messages) ? session.messages.slice(-200) : [],
+    pdfFile: session.pdfFile || "",
+    pdfPath: session.pdfPath || "",
+    pdfSizeBytes: Number(session.pdfSizeBytes || 0)
+  };
+
+  if (exportPdf) {
+    try {
+      const pdfRes = await generatePdfFromSession(entry);
+      if (pdfRes && pdfRes.ok) {
+        entry.pdfFile = pdfRes.pdfFile;
+        entry.pdfPath = pdfRes.pdfPath;
+        entry.pdfSizeBytes = pdfRes.pdfSizeBytes;
+      }
+    } catch (pdfErr) {
+      return { ok: false, error: "PDF-Export fehlgeschlagen: " + (pdfErr && pdfErr.message ? pdfErr.message : String(pdfErr)) };
+    }
+  }
+
+  const idx = arr.findIndex((x) => x && x.id === entry.id);
+  if (idx >= 0) {
+    if (!entry.pdfPath && arr[idx].pdfPath) {
+      entry.pdfPath = arr[idx].pdfPath;
+      entry.pdfFile = arr[idx].pdfFile;
+      entry.pdfSizeBytes = arr[idx].pdfSizeBytes;
+    }
+    arr[idx] = entry;
+  } else {
+    arr.unshift(entry);
+  }
+  await fsp.writeFile(sessionsPath, JSON.stringify(arr.slice(0, 150), null, 2), "utf8");
+  const merged = await loadMergedAgentHistory();
+  return { ok: true, entry, items: merged.items, backupDir: merged.dir, savedAt: formatBerlinNow() };
+});
+
+ipcMain.handle("tc:historyExportPdf", async (_ev, payload) => {
+  const sessionId = String(payload?.sessionId || "").trim();
+  const { dir, items } = await loadMergedAgentHistory();
+  const target = items.find((x) => x && x.id === sessionId);
+  if (!target) return { ok: false, error: "Verlauf nicht gefunden." };
+
+  const pdfRes = await generatePdfFromSession(target);
+  if (!pdfRes.ok) return { ok: false, error: "PDF konnte nicht erzeugt werden." };
+
+  // Falls lokaler Verlauf, PDF-Pfad direkt sichern
+  if (target.source === "local_agent") {
+    const sessionsPath = path.join(dir, "sessions.json");
+    const arr = await readJsonSafe(sessionsPath, []);
+    const idx = arr.findIndex((x) => x && x.id === sessionId);
+    if (idx >= 0) {
+      arr[idx].pdfFile = pdfRes.pdfFile;
+      arr[idx].pdfPath = pdfRes.pdfPath;
+      arr[idx].pdfSizeBytes = pdfRes.pdfSizeBytes;
+      await fsp.writeFile(sessionsPath, JSON.stringify(arr, null, 2), "utf8");
+    }
+  }
+  await shell.openPath(pdfRes.pdfPath);
+  return { ok: true, ...pdfRes, exportedAt: formatBerlinNow() };
+});
+
+ipcMain.handle("tc:historyImportPdf", async () => {
+  const pick = await dialog.showOpenDialog(mainWindow, {
+    title: "PDF in Agent-Historie Backup importieren",
+    properties: ["openFile"],
+    filters: [{ name: "PDF-Dokumente", extensions: ["pdf"] }]
+  });
+  if (pick.canceled || !pick.filePaths || !pick.filePaths.length) {
+    return { ok: false, canceled: true };
+  }
+  const srcPath = pick.filePaths[0];
+  const baseName = path.basename(srcPath);
+  const safeName = `${Date.now()}_${baseName.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+  const pdfDir = getAgentHistoryPdfsDir();
+  await fsp.mkdir(pdfDir, { recursive: true });
+  const destPath = path.join(pdfDir, safeName);
+  await fsp.copyFile(srcPath, destPath);
+  const st = await fsp.stat(destPath);
+
+  const nowIso = new Date().toISOString();
+  const entry = {
+    id: `pdf_${Date.now()}`,
+    title: baseName.replace(/\.pdf$/i, ""),
+    source: "local_agent",
+    createdAt: formatBerlinNow(),
+    createdAtIso: nowIso,
+    updatedAt: formatBerlinNow(),
+    updatedAtIso: nowIso,
+    summary: `Importiertes PDF-Backup (${baseName}, ${Math.round(st.size / 1024)} KB).`,
+    repos: ["FitnessKindTogetherCoding"],
+    commits: [],
+    pdfFile: `pdfs/${safeName}`,
+    pdfPath: destPath,
+    pdfSizeBytes: st.size,
+    messages: [
+      {
+        role: "agent",
+        author: "Agent-Historie Backup",
+        timestamp: formatBerlinNow(),
+        text: `PDF-Dokument "${baseName}" wurde erfolgreich im lokalen Agent-Historie Backup gesichert.`
+      }
+    ]
+  };
+
+  const sessionsPath = path.join(getAgentHistoryDir(), "sessions.json");
+  const arr = await readJsonSafe(sessionsPath, []);
+  arr.unshift(entry);
+  await fsp.writeFile(sessionsPath, JSON.stringify(arr.slice(0, 150), null, 2), "utf8");
+  const merged = await loadMergedAgentHistory();
+  return { ok: true, entry, items: merged.items };
+});
+
+ipcMain.handle("tc:historySyncGitHub", async () => {
+  const cfg = readConfig();
+  const owner = cfg.githubOwner || DEFAULT_OWNER;
+  const slug = `${owner}/${SELF_REPO_NAME}`;
+  const gh = await checkGhAuthCached(true);
+  if (!gh.ok) {
+    const merged = await loadMergedAgentHistory();
+    return {
+      ok: false,
+      ghRequired: true,
+      items: merged.items,
+      backupDir: merged.dir,
+      error: "Fuer den Live-Abruf neuer Agent-PDFs von GitHub bitte einmalig 'gh auth login --web' ausfuehren (lokale & mitgelieferte Verlaeufe sind bereits sichtbar)."
+    };
+  }
+  const res = await execAsync(
+    "gh",
+    ["api", `repos/${slug}/contents/agent-history/index.json?ref=main`, "-H", "Accept: application/vnd.github.raw+json", "-H", "Cache-Control: no-cache"],
+    { timeout: 10000 }
+  );
+  if (!res.ok || !res.stdout) {
+    const merged = await loadMergedAgentHistory();
+    return { ok: false, items: merged.items, backupDir: merged.dir, error: res.stderr || "GitHub agent-history/index.json noch nicht vorhanden." };
+  }
+  try {
+    const parsed = JSON.parse(res.stdout);
+    if (Array.isArray(parsed)) {
+      const dir = getAgentHistoryDir();
+      await fsp.mkdir(dir, { recursive: true });
+      await fsp.writeFile(path.join(dir, "github-index.json"), JSON.stringify(parsed, null, 2), "utf8");
+    }
+  } catch (err) {
+    return { ok: false, error: "Ungueltiges JSON in agent-history/index.json: " + err.message };
+  }
+  const merged = await loadMergedAgentHistory();
+  return { ok: true, items: merged.items, backupDir: merged.dir, syncedAt: formatBerlinNow() };
+});
+
+ipcMain.handle("tc:historyOpenPdf", async (_ev, payload) => {
+  const pdfPath = String(payload?.pdfPath || "").trim();
+  const pdfFile = String(payload?.pdfFile || "").trim().replace(/^\/+/, "");
+
+  // 1. Direkt vorhandene lokale Datei oeffnen
+  if (pdfPath && fs.existsSync(pdfPath)) {
+    await shell.openPath(pdfPath);
+    return { ok: true, openedPath: pdfPath };
+  }
+
+  const localCachePath = pdfFile ? path.join(getAgentHistoryDir(), pdfFile) : "";
+  if (localCachePath && fs.existsSync(localCachePath)) {
+    await shell.openPath(localCachePath);
+    return { ok: true, openedPath: localCachePath };
+  }
+
+  // 2. Falls mitgeliefert in app.asar -> erst in userData extrahieren (Windows shell.openPath kann nicht direkt aus asar oeffnen!)
+  const bundledPath = pdfFile ? path.join(__dirname, "agent-history", pdfFile) : "";
+  if (bundledPath && fs.existsSync(bundledPath)) {
+    await fsp.mkdir(path.dirname(localCachePath), { recursive: true });
+    const buf = await fsp.readFile(bundledPath);
+    await fsp.writeFile(localCachePath, buf);
+    await shell.openPath(localCachePath);
+    return { ok: true, openedPath: localCachePath, source: "bundled" };
+  }
+
+  // 3. Live von GitHub herunterladen (base64 contents API)
+  if (pdfFile) {
+    const cfg = readConfig();
+    const owner = cfg.githubOwner || DEFAULT_OWNER;
+    const slug = `${owner}/${SELF_REPO_NAME}`;
+    const gh = await checkGhAuthCached(true);
+    if (!gh.ok) {
+      return { ok: false, ghRequired: true, error: "PDF liegt auf GitHub — bitte einmalig 'gh auth login --web' ausfuehren." };
+    }
+    const res = await execAsync(
+      "gh",
+      ["api", `repos/${slug}/contents/agent-history/${pdfFile}?ref=main`, "-H", "Cache-Control: no-cache"],
+      { timeout: 25000 }
+    );
+    if (res.ok && res.stdout) {
+      try {
+        const obj = JSON.parse(res.stdout);
+        if (obj && obj.content) {
+          const buf = Buffer.from(String(obj.content).replace(/\s+/g, ""), "base64");
+          await fsp.mkdir(path.dirname(localCachePath), { recursive: true });
+          await fsp.writeFile(localCachePath, buf);
+          await shell.openPath(localCachePath);
+          return { ok: true, openedPath: localCachePath, source: "github" };
+        }
+      } catch (_) {}
+    }
+  }
+  return { ok: false, error: "PDF-Datei wurde lokal und auf GitHub nicht gefunden." };
+});
+
+ipcMain.handle("tc:historyDeleteLocal", async (_ev, payload) => {
+  const sessionId = String(payload?.sessionId || "").trim();
+  const sessionsPath = path.join(getAgentHistoryDir(), "sessions.json");
+  const arr = await readJsonSafe(sessionsPath, []);
+  const filtered = (Array.isArray(arr) ? arr : []).filter((x) => x && x.id !== sessionId);
+  await fsp.writeFile(sessionsPath, JSON.stringify(filtered, null, 2), "utf8");
+  const merged = await loadMergedAgentHistory();
+  return { ok: true, items: merged.items };
 });

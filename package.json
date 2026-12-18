@@ -29,6 +29,7 @@
       "build-meta.json",
       "build/icon.png",
       "build/icon.ico",
+      "agent-history/**/*",
       "renderer/**/*",
       "!renderer/cloud-config.local.js"
     ],

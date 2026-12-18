@@ -97,6 +97,14 @@
         "<strong>Windows-Benachrichtigungen:</strong> Oben ein-/ausschaltbar inkl. Test-Benachrichtigung — meldet automatisch, welches Programm ein neues Update hat."
       ]
     },
+    history: {
+      title: "Reiter: Agent-Historie & PDF (Chat-Manager-Ansicht)",
+      bullets: [
+        "<strong>Chat-Manager-Ansicht:</strong> Links alle Verlaeufe & Anti-Gravity PDF-Berichte durchsuchen und filtern, rechts den vollstaendigen Chat-Verlauf samt PDF-Anhang lesen.",
+        "<strong>Automatisches Backup:</strong> Jeder Chat mit dem Coding-Agent wird automatisch lokal gesichert und kann per 1 Klick als echtes PDF exportiert werden.",
+        "<strong>GitHub-Sync:</strong> Holt neue Anti-Gravity Arbeitsberichte (PDF + Verlauf) direkt aus <code>agent-history/</code> auf GitHub."
+      ]
+    },
     paths: {
       title: "Reiter: PC-Suche & Pfade",
       bullets: [
@@ -187,13 +195,41 @@
     }
   ];
 
+  const LS_HISTORY_KEY = "fk_tc_agent_history_v1";
+
+  function htmlToPlainText(html) {
+    return String(html || "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(?:p|div|li|h1|h2|h3|ol|ul)>/gi, "\n")
+      .replace(/<li[^>]*>/gi, "- ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, "\"")
+      .replace(/&#39;/g, "'")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
   const agentState = {
     open: false,
     busy: false,
     greeted: false,
     lastTools: [],
     lastDiagnostics: null,
-    lastChangeReport: null
+    lastChangeReport: null,
+    currentSessionId: `agent_${Date.now()}`,
+    currentSessionTitle: "",
+    currentSessionCreatedAt: "",
+    currentSessionCreatedAtIso: "",
+    currentMessages: [],
+    historyItems: [],
+    historyBackupDir: "",
+    historyFilter: "all",
+    historySearch: "",
+    selectedHistoryId: "",
+    historyLoadedAt: ""
   };
 
   function getBridge() {
@@ -218,13 +254,15 @@
     });
   }
 
-  function appendMessage(role, htmlBody, actions) {
+  function appendMessage(role, htmlBody, actions, opts) {
     const box = $("tcAgentMessages");
     if (!box) return;
     const div = document.createElement("div");
     div.className = "tc-agent-msg " + (role === "user" ? "user" : "agent");
 
-    const who = role === "user" ? "Du" : "FitnessKind Coding-Agent";
+    const stamp = nowBerlin();
+    const snap = getBridge().getStateSnapshot ? getBridge().getStateSnapshot() : {};
+    const who = role === "user" ? (snap.userName || "Nutzer") : "FitnessKind Coding-Agent";
     let actionsHtml = "";
     if (Array.isArray(actions) && actions.length) {
       actionsHtml = `<div class="tc-agent-actions">${actions.map((a) => {
@@ -234,12 +272,33 @@
     }
 
     div.innerHTML = `
-      <div class="tc-agent-msg-meta">${esc(who)} · ${esc(nowBerlin())}</div>
+      <div class="tc-agent-msg-meta">${esc(who)} · ${esc(stamp)}</div>
       <div>${role === "user" ? esc(htmlBody) : htmlBody}</div>
       ${actionsHtml}
     `;
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
+
+    // Automatisch im laufenden Verlauf aufzeichnen & persistent sichern
+    if (!opts || !opts.skipRecord) {
+      if (!agentState.currentSessionCreatedAt) {
+        agentState.currentSessionCreatedAt = stamp;
+        agentState.currentSessionCreatedAtIso = new Date().toISOString();
+      }
+      const plain = role === "user" ? String(htmlBody || "") : htmlToPlainText(htmlBody);
+      if (role === "user" && !agentState.currentSessionTitle) {
+        agentState.currentSessionTitle = plain.slice(0, 72);
+      }
+      agentState.currentMessages.push({
+        role: role === "user" ? "user" : "agent",
+        author: who,
+        timestamp: stamp,
+        text: plain
+      });
+      if (agentState.currentMessages.length >= 2) {
+        saveCurrentAgentSession(false);
+      }
+    }
   }
 
   function openDrawer() {
@@ -776,11 +835,314 @@
     );
   }
 
+  // ================= CHAT-MANAGER AGENT-HISTORIE & PDF-BACKUP =================
+
+  function showHistoryStatus(msg, cls) {
+    const el = $("tcHistoryStatusBanner");
+    if (!el) return;
+    if (!msg) {
+      el.classList.add("tc-hidden");
+      return;
+    }
+    el.className = "tc-banner " + (cls || "info");
+    el.textContent = `${msg} · Stand: ${nowBerlin()}`;
+    el.classList.remove("tc-hidden");
+  }
+
+  function loadBrowserHistoryItems() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_HISTORY_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveBrowserHistoryItems(items) {
+    try {
+      localStorage.setItem(LS_HISTORY_KEY, JSON.stringify((items || []).slice(0, 100)));
+    } catch (_) {}
+  }
+
+  async function saveCurrentAgentSession(exportPdf) {
+    const msgs = agentState.currentMessages || [];
+    if (!msgs.length) {
+      if (exportPdf) showHistoryStatus("Noch keine Agent-Nachrichten fuer ein Backup vorhanden.", "warn");
+      return null;
+    }
+    const title = agentState.currentSessionTitle || `Coding-Agent Verlauf (${agentState.currentSessionCreatedAt || nowBerlin()})`;
+    const firstAgent = msgs.find((m) => m.role === "agent");
+    const summary = firstAgent ? firstAgent.text.slice(0, 260) : msgs[0].text.slice(0, 260);
+    const session = {
+      id: agentState.currentSessionId,
+      title,
+      source: "local_agent",
+      createdAt: agentState.currentSessionCreatedAt || nowBerlin(),
+      createdAtIso: agentState.currentSessionCreatedAtIso || new Date().toISOString(),
+      summary,
+      repos: ["FitnessKindTogetherCoding"],
+      commits: [],
+      messages: msgs
+    };
+
+    const desktop = getDesktop();
+    if (desktop && typeof desktop.historySaveSession === "function") {
+      const res = await desktop.historySaveSession({ session, exportPdf: Boolean(exportPdf) });
+      if (res && res.ok) {
+        agentState.historyItems = res.items || agentState.historyItems;
+        agentState.historyBackupDir = res.backupDir || agentState.historyBackupDir;
+        agentState.historyLoadedAt = res.savedAt || nowBerlin();
+        if (exportPdf && res.entry) {
+          agentState.selectedHistoryId = res.entry.id;
+          showHistoryStatus(`Agent-Verlauf als Backup & PDF gespeichert (${res.entry.pdfFile || "PDF erzeugt"}).`, "ok");
+        }
+        renderHistoryView();
+      } else if (exportPdf) {
+        showHistoryStatus(res?.error || "Backup/PDF-Export fehlgeschlagen.", "err");
+      }
+      return res;
+    }
+
+    // Browser-Fallback
+    const arr = loadBrowserHistoryItems();
+    const idx = arr.findIndex((x) => x && x.id === session.id);
+    if (idx >= 0) arr[idx] = session; else arr.unshift(session);
+    saveBrowserHistoryItems(arr);
+    agentState.historyItems = arr;
+    agentState.historyLoadedAt = nowBerlin();
+    if (exportPdf) {
+      showHistoryStatus("Verlauf lokal im Browser gesichert (fuer echte PDF-Dateien Windows-Desktop-App nutzen).", "ok");
+    }
+    renderHistoryView();
+    return { ok: true, entry: session, items: arr };
+  }
+
+  async function refreshHistory(syncGitHub) {
+    const desktop = getDesktop();
+    if (desktop && typeof desktop.historyList === "function") {
+      let res = null;
+      if (syncGitHub && typeof desktop.historySyncGitHub === "function") {
+        showHistoryStatus("Synchronisiere Agent-Historie & PDF-Berichte von GitHub...", "info");
+        res = await desktop.historySyncGitHub();
+        if (res && res.ok) {
+          showHistoryStatus(`Agent-Historie von GitHub synchronisiert (${(res.items || []).length} Verlaeufe).`, "ok");
+        } else if (res && res.error) {
+          showHistoryStatus(res.error, "warn");
+        }
+      } else {
+        res = await desktop.historyList();
+      }
+      if (res && Array.isArray(res.items)) {
+        agentState.historyItems = res.items;
+        agentState.historyBackupDir = res.backupDir || "";
+        agentState.historyLoadedAt = res.syncedAt || res.checkedAt || nowBerlin();
+      }
+    } else {
+      // Browser-Modus: lokale Verlaeufe + mitgelieferte agent-history/index.json laden
+      const localArr = loadBrowserHistoryItems();
+      let bundled = [];
+      try {
+        const r = await fetch("../agent-history/index.json", { cache: "no-store" });
+        if (r.ok) bundled = await r.json();
+      } catch (_) {}
+      const map = new Map();
+      (Array.isArray(bundled) ? bundled : []).forEach((it) => { if (it && it.id) map.set(it.id, { ...it, source: it.source || "github_report" }); });
+      localArr.forEach((it) => { if (it && it.id) map.set(it.id, { ...it, source: "local_agent" }); });
+      agentState.historyItems = Array.from(map.values()).sort((a, b) => String(b.createdAtIso || "").localeCompare(String(a.createdAtIso || "")));
+      agentState.historyLoadedAt = nowBerlin();
+    }
+
+    if (!agentState.selectedHistoryId && agentState.historyItems.length) {
+      agentState.selectedHistoryId = agentState.historyItems[0].id;
+    }
+    renderHistoryView();
+  }
+
+  function getFilteredHistoryItems() {
+    const q = String(agentState.historySearch || "").trim().toLowerCase();
+    const f = agentState.historyFilter || "all";
+    return (agentState.historyItems || []).filter((item) => {
+      if (!item) return false;
+      if (f === "github" && item.source !== "github_report") return false;
+      if (f === "local" && item.source !== "local_agent") return false;
+      if (f === "pdf" && !item.pdfFile && !item.pdfPath) return false;
+      if (!q) return true;
+      const hay = [
+        item.title,
+        item.summary,
+        item.pdfFile,
+        (item.repos || []).join(" "),
+        (item.commits || []).join(" "),
+        (item.messages || []).map((m) => m.text).join(" ")
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderHistoryView() {
+    const total = (agentState.historyItems || []).length;
+    const badge = $("tcHistoryCountBadge");
+    if (badge) {
+      badge.textContent = String(total);
+      badge.classList.toggle("tc-hidden", total === 0);
+    }
+
+    const meta = $("tcHistoryMeta");
+    if (meta) {
+      const pdfCount = (agentState.historyItems || []).filter((x) => x && (x.pdfFile || x.pdfPath)).length;
+      meta.textContent = `Verlaeufe: ${total} · PDFs: ${pdfCount} · Quelle: Lokales Backup & GitHub agent-history · Stand: ${agentState.historyLoadedAt || nowBerlin()}`;
+    }
+
+    const listEl = $("tcHistoryList");
+    if (!listEl) return;
+
+    const filtered = getFilteredHistoryItems();
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="tc-muted" style="padding:12px;">Keine passenden Verlaeufe gefunden (0 · Stand: ${esc(nowBerlin())}).</div>`;
+      renderHistoryDetail(null);
+      return;
+    }
+
+    if (!filtered.some((x) => x.id === agentState.selectedHistoryId)) {
+      agentState.selectedHistoryId = filtered[0].id;
+    }
+
+    listEl.innerHTML = filtered.map((item) => {
+      const isSelected = item.id === agentState.selectedHistoryId;
+      const isGh = item.source === "github_report";
+      const hasPdf = Boolean(item.pdfFile || item.pdfPath);
+      const msgCount = Array.isArray(item.messages) ? item.messages.length : 0;
+      const preview = item.summary || (msgCount ? item.messages[0].text : "");
+      return `
+        <button class="tc-chatmgr-item${isSelected ? " active" : ""}" type="button" data-hist-select="${esc(item.id)}">
+          <div class="tc-row" style="justify-content:space-between;margin-bottom:4px;">
+            <span class="tc-badge ${isGh ? "ok" : "neutral"}">${isGh ? "PDF-Bericht (GitHub)" : "Lokaler Agent-Chat"}</span>
+            ${hasPdf ? `<span class="tc-badge warn">PDF</span>` : ""}
+          </div>
+          <div style="font-weight:700;font-size:13px;color:#0f172a;margin-bottom:2px;">${esc(item.title || item.id)}</div>
+          <div class="tc-muted" style="font-size:11.5px;margin-bottom:4px;">${esc(item.createdAt || "-")} · ${msgCount} Nachrichten</div>
+          <div class="tc-muted" style="font-size:11.8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(preview)}</div>
+        </button>
+      `;
+    }).join("");
+
+    const selected = filtered.find((x) => x.id === agentState.selectedHistoryId) || filtered[0];
+    renderHistoryDetail(selected);
+  }
+
+  function renderHistoryDetail(item) {
+    const hdr = $("tcHistoryDetailHeader");
+    const thread = $("tcHistoryDetailThread");
+    if (!hdr || !thread) return;
+
+    if (!item) {
+      hdr.innerHTML = `<div class="tc-muted">Waehle links einen Verlauf oder PDF-Bericht aus.</div>`;
+      thread.innerHTML = "";
+      return;
+    }
+
+    const isGh = item.source === "github_report";
+    const hasPdf = Boolean(item.pdfFile || item.pdfPath);
+    const repos = Array.isArray(item.repos) ? item.repos : [];
+    const commits = Array.isArray(item.commits) ? item.commits : [];
+    const sizeKb = item.pdfSizeBytes ? `${Math.max(1, Math.round(item.pdfSizeBytes / 1024))} KB` : "";
+
+    hdr.innerHTML = `
+      <div class="tc-row" style="justify-content:space-between;margin-bottom:6px;">
+        <div>
+          <strong style="font-size:15px;">${esc(item.title || item.id)}</strong>
+          <div class="tc-muted">${esc(item.createdAt || "-")} · Quelle: ${isGh ? "GitHub agent-history (Anti-Gravity Bericht)" : "Lokales Coding-Agent Backup"}</div>
+        </div>
+        <div class="tc-row">
+          ${hasPdf ? `<button class="tc-btn primary" type="button" data-hist-open-pdf="${esc(item.id)}">PDF oeffnen${sizeKb ? " (" + esc(sizeKb) + ")" : ""}</button>` : ""}
+          <button class="tc-btn" type="button" data-hist-export-pdf="${esc(item.id)}">Als PDF exportieren</button>
+          <button class="tc-btn" type="button" data-hist-continue="${esc(item.id)}">Im Agent weiterfragen</button>
+          ${!isGh ? `<button class="tc-btn" type="button" data-hist-delete="${esc(item.id)}">Loeschen</button>` : ""}
+        </div>
+      </div>
+      ${(repos.length || commits.length) ? `<div class="tc-row">
+        ${repos.map((r) => `<span class="tc-badge neutral">${esc(r)}</span>`).join("")}
+        ${commits.map((c) => `<span class="tc-badge ok">Commit ${esc(c)}</span>`).join("")}
+      </div>` : ""}
+    `;
+
+    const parts = [];
+    if (item.summary) {
+      parts.push(`
+        <div class="tc-banner info" style="margin-bottom:4px;">
+          <strong>Zusammenfassung:</strong> ${esc(item.summary)}
+        </div>
+      `);
+    }
+    if (hasPdf) {
+      const fileName = String(item.pdfFile || item.pdfPath || "bericht.pdf").split(/[\\/]/).pop();
+      parts.push(`
+        <div class="tc-chatmgr-pdf-card">
+          <div>
+            <strong>PDF-Zusammenfassung:</strong> <code>${esc(fileName)}</code>
+            ${sizeKb ? `<span class="tc-muted"> · ${esc(sizeKb)}</span>` : ""}
+            <div class="tc-muted">Direkt im Agent-Historie Backup archiviert und jederzeit oeffenbar.</div>
+          </div>
+          <button class="tc-btn primary" type="button" data-hist-open-pdf="${esc(item.id)}">PDF anzeigen</button>
+        </div>
+      `);
+    }
+
+    const msgs = Array.isArray(item.messages) ? item.messages : [];
+    msgs.forEach((m) => {
+      const isUser = m.role === "user";
+      parts.push(`
+        <div class="tc-chatmgr-bubble ${isUser ? "user" : "agent"}">
+          <div class="tc-chatmgr-bubble-meta"><strong>${esc(m.author || (isUser ? "Nutzer" : "Agent"))}</strong> · ${esc(m.timestamp || "")}</div>
+          <div>${esc(m.text || "")}</div>
+        </div>
+      `);
+    });
+
+    thread.innerHTML = parts.join("") || `<div class="tc-muted">Keine Nachrichten in diesem Verlauf.</div>`;
+    thread.scrollTop = 0;
+  }
+
+  async function openHistoryPdf(itemId) {
+    const item = (agentState.historyItems || []).find((x) => x && x.id === itemId);
+    if (!item) return;
+    const desktop = getDesktop();
+    if (desktop && typeof desktop.historyOpenPdf === "function") {
+      showHistoryStatus("Oeffne PDF-Zusammenfassung...", "info");
+      const res = await desktop.historyOpenPdf({ itemId: item.id, pdfFile: item.pdfFile, pdfPath: item.pdfPath });
+      if (res && res.ok) {
+        showHistoryStatus(`PDF geoeffnet (${res.openedPath}).`, "ok");
+      } else {
+        showHistoryStatus(res?.error || "PDF konnte nicht geoeffnet werden.", "err");
+      }
+    } else if (item.pdfFile) {
+      window.open("../agent-history/" + item.pdfFile, "_blank", "noopener");
+    }
+  }
+
+  async function exportHistoryPdf(itemId) {
+    const desktop = getDesktop();
+    if (!desktop || typeof desktop.historyExportPdf !== "function") {
+      showHistoryStatus("PDF-Export benoetigt die Windows-Desktop-App.", "warn");
+      return;
+    }
+    showHistoryStatus("Erzeuge PDF aus diesem Verlauf...", "info");
+    const res = await desktop.historyExportPdf({ sessionId: itemId });
+    if (res && res.ok) {
+      showHistoryStatus(`PDF erfolgreich erstellt & geoeffnet (${res.pdfFile}).`, "ok");
+      await refreshHistory(false);
+    } else {
+      showHistoryStatus(res?.error || "PDF-Export fehlgeschlagen.", "err");
+    }
+  }
+
   function bindAgentUI() {
     const fab = $("tcAgentFab");
     const topBtn = $("tcBtnOpenAgentTop");
     const closeBtn = $("tcAgentCloseBtn");
     const clearBtn = $("tcAgentClearBtn");
+    const savePdfBtn = $("tcAgentSavePdfBtn");
+    const openHistBtn = $("tcAgentOpenHistoryBtn");
     const quickBar = $("tcAgentQuickBar");
     const form = $("tcAgentForm");
     const input = $("tcAgentInput");
@@ -791,8 +1153,30 @@
     if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
+        agentState.currentSessionId = `agent_${Date.now()}`;
+        agentState.currentSessionTitle = "";
+        agentState.currentSessionCreatedAt = "";
+        agentState.currentSessionCreatedAtIso = "";
+        agentState.currentMessages = [];
         if (messages) messages.innerHTML = "";
         showWelcomeMessage();
+      });
+    }
+    if (savePdfBtn) {
+      savePdfBtn.addEventListener("click", async () => {
+        const res = await saveCurrentAgentSession(true);
+        if (res && res.ok) {
+          appendMessage("agent", `<div class="tc-banner ok">Aktueller Verlauf wurde im Agent-Historie Backup gesichert${res.entry?.pdfFile ? " und als PDF exportiert (<code>" + esc(res.entry.pdfFile) + "</code>)" : ""}.</div>`, [
+            { label: "In Agent-Historie anzeigen", action: "switch_tab:history", primary: true }
+          ], { skipRecord: true });
+        }
+      });
+    }
+    if (openHistBtn) {
+      openHistBtn.addEventListener("click", () => {
+        closeDrawer();
+        if (getBridge().switchTab) getBridge().switchTab("history");
+        refreshHistory(false);
       });
     }
 
@@ -834,6 +1218,106 @@
       });
     }
 
+    // Chat-Manager Agent-Historie Tab Events
+    if ($("tcBtnBackupAgentNow")) {
+      $("tcBtnBackupAgentNow").addEventListener("click", () => saveCurrentAgentSession(true));
+    }
+    if ($("tcBtnSyncHistoryGh")) {
+      $("tcBtnSyncHistoryGh").addEventListener("click", () => refreshHistory(true));
+    }
+    if ($("tcBtnImportHistoryPdf")) {
+      $("tcBtnImportHistoryPdf").addEventListener("click", async () => {
+        const desktop = getDesktop();
+        if (!desktop || typeof desktop.historyImportPdf !== "function") {
+          showHistoryStatus("PDF-Import ist in der Windows-Desktop-App verfuegbar.", "warn");
+          return;
+        }
+        const res = await desktop.historyImportPdf();
+        if (res && res.ok) {
+          agentState.historyItems = res.items || agentState.historyItems;
+          if (res.entry) agentState.selectedHistoryId = res.entry.id;
+          showHistoryStatus(`PDF "${res.entry?.title || ""}" im Agent-Historie Backup gespeichert.`, "ok");
+          renderHistoryView();
+        }
+      });
+    }
+    if ($("tcBtnOpenHistoryDir")) {
+      $("tcBtnOpenHistoryDir").addEventListener("click", () => {
+        const desktop = getDesktop();
+        if (desktop && agentState.historyBackupDir) {
+          desktop.openPath(agentState.historyBackupDir);
+        }
+      });
+    }
+    if ($("tcHistorySearch")) {
+      $("tcHistorySearch").addEventListener("input", (ev) => {
+        agentState.historySearch = ev.target.value || "";
+        renderHistoryView();
+      });
+    }
+    if ($("tcHistoryFilterRow")) {
+      $("tcHistoryFilterRow").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-hist-filter]");
+        if (!btn) return;
+        agentState.historyFilter = btn.getAttribute("data-hist-filter") || "all";
+        $("tcHistoryFilterRow").querySelectorAll("[data-hist-filter]").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        renderHistoryView();
+      });
+    }
+    if ($("tcHistoryList")) {
+      $("tcHistoryList").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-hist-select]");
+        if (!btn) return;
+        agentState.selectedHistoryId = btn.getAttribute("data-hist-select") || "";
+        renderHistoryView();
+      });
+    }
+    const handleDetailClick = async (ev) => {
+      const openBtn = ev.target.closest("[data-hist-open-pdf]");
+      if (openBtn) {
+        openHistoryPdf(openBtn.getAttribute("data-hist-open-pdf"));
+        return;
+      }
+      const expBtn = ev.target.closest("[data-hist-export-pdf]");
+      if (expBtn) {
+        exportHistoryPdf(expBtn.getAttribute("data-hist-export-pdf"));
+        return;
+      }
+      const contBtn = ev.target.closest("[data-hist-continue]");
+      if (contBtn) {
+        const id = contBtn.getAttribute("data-hist-continue");
+        const item = (agentState.historyItems || []).find((x) => x && x.id === id);
+        openDrawer();
+        if (item) {
+          appendMessage("agent", `<strong>Kontext geladen:</strong> ${esc(item.title)}<div class="tc-muted" style="margin-top:4px;">${esc(item.summary || "")}</div><div style="margin-top:4px;">Was moechtest du dazu pruefen oder ausfuehren?</div>`, [
+            { label: "Aenderungen (5 Tools) pruefen", action: "inspect_changes", primary: true },
+            { label: "Voll-Diagnose", action: "run_diagnostics" }
+          ], { skipRecord: true });
+        }
+        return;
+      }
+      const delBtn = ev.target.closest("[data-hist-delete]");
+      if (delBtn) {
+        const id = delBtn.getAttribute("data-hist-delete");
+        const desktop = getDesktop();
+        if (desktop && typeof desktop.historyDeleteLocal === "function") {
+          const res = await desktop.historyDeleteLocal({ sessionId: id });
+          if (res && res.ok) agentState.historyItems = res.items || [];
+        } else {
+          const next = loadBrowserHistoryItems().filter((x) => x && x.id !== id);
+          saveBrowserHistoryItems(next);
+          agentState.historyItems = next;
+        }
+        agentState.selectedHistoryId = "";
+        showHistoryStatus("Lokaler Verlauf entfernt.", "info");
+        renderHistoryView();
+      }
+    };
+    if ($("tcHistoryDetailHeader")) $("tcHistoryDetailHeader").addEventListener("click", handleDetailClick);
+    if ($("tcHistoryDetailThread")) $("tcHistoryDetailThread").addEventListener("click", handleDetailClick);
+
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape" && agentState.open) closeDrawer();
     });
@@ -847,6 +1331,8 @@
     runDiagnostics: () => { openDrawer(); return runDiagnosticsInAgent(); },
     runChangeRadar: () => { openDrawer(); return runChangeRadarInAgent(); },
     showGitHubHelp: () => { openDrawer(); showGitHubLoginHelpInAgent(); },
+    refreshHistory,
+    saveCurrentAgentSession,
     onTabChanged: (tabName) => {
       const sub = $("tcAgentSubtitle");
       if (sub && TAB_HELP[tabName]) {

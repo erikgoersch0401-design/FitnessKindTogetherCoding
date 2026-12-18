@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 20:10 Uhr MEZ";
+  const APP_STAND = "18.12.2026 20:30 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
   const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
@@ -445,6 +445,9 @@
     setTimeout(() => {
       checkReadmesNow();
       refreshPackages();
+      if (window.FKCodingAgent && typeof window.FKCodingAgent.refreshHistory === "function") {
+        window.FKCodingAgent.refreshHistory(false);
+      }
     }, 30);
 
     if (state.watcherTimer) clearInterval(state.watcherTimer);
@@ -461,6 +464,9 @@
       p.classList.toggle("tc-hidden", p.id !== `tcPanel-${tabName}`);
     });
     // Lazy-refresh nur beim Wechsel auf den jeweiligen Reiter (sofortiges Tab-Umschalten!)
+    if (tabName === "history" && window.FKCodingAgent && typeof window.FKCodingAgent.refreshHistory === "function") {
+      window.FKCodingAgent.refreshHistory(false);
+    }
     if (tabName === "admin") renderAdminPanel();
     if (tabName === "connections") {
       refreshCloudStatus();

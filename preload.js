@@ -22,6 +22,13 @@ contextBridge.exposeInMainWorld("FKTogetherDesktop", {
   agentRunDiagnostics: () => ipcRenderer.invoke("tc:agentRunDiagnostics"),
   agentInspectAllTools: () => ipcRenderer.invoke("tc:agentInspectAllTools"),
   agentSearchLocalCode: (payload) => ipcRenderer.invoke("tc:agentSearchLocalCode", payload),
+  historyList: () => ipcRenderer.invoke("tc:historyList"),
+  historySaveSession: (payload) => ipcRenderer.invoke("tc:historySaveSession", payload),
+  historyExportPdf: (payload) => ipcRenderer.invoke("tc:historyExportPdf", payload),
+  historyImportPdf: () => ipcRenderer.invoke("tc:historyImportPdf"),
+  historySyncGitHub: () => ipcRenderer.invoke("tc:historySyncGitHub"),
+  historyOpenPdf: (payload) => ipcRenderer.invoke("tc:historyOpenPdf", payload),
+  historyDeleteLocal: (payload) => ipcRenderer.invoke("tc:historyDeleteLocal", payload),
   onSelfUpdateProgress: (cb) => {
     if (typeof cb !== "function") return () => {};
     const handler = (_ev, data) => cb(data);

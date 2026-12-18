@@ -12,7 +12,7 @@
       <div class="tc-brand-badge">FK</div>
       <div>
         <h1>FitnessKind Together Coding</h1>
-        <div id="tcStandBar" class="tc-stand-bar">Stand: 18.12.2026 20:10 Uhr MEZ · v1.0.0 · Bereit</div>
+        <div id="tcStandBar" class="tc-stand-bar">Stand: 18.12.2026 20:30 Uhr MEZ · v1.0.0 · Bereit</div>
       </div>
     </div>
     <div class="tc-row">
@@ -127,6 +127,9 @@
     <section id="tcMainApp" class="tc-hidden">
       <nav class="tc-nav" role="tablist">
         <button class="tc-tab active" data-tab="tools" type="button">Tools &amp; Updates (5)</button>
+        <button class="tc-tab" data-tab="history" type="button">
+          Agent-Historie &amp; PDF <span id="tcHistoryCountBadge" class="tc-badge neutral tc-hidden" style="margin-left:6px;">0</span>
+        </button>
         <button class="tc-tab" data-tab="paths" type="button">PC-Suche &amp; Pfade</button>
         <button class="tc-tab" data-tab="connections" type="button">Verbindungen (GitHub &amp; Cloud)</button>
         <button class="tc-tab" data-tab="packages" type="button">Zentraler Paket-Speicher</button>
@@ -160,6 +163,45 @@
           <div id="tcQueuePanel" class="tc-queue-panel tc-hidden"></div>
           <div id="tcToolsLaunchBanner" class="tc-banner ok tc-hidden"></div>
           <div id="tcToolsGrid" class="tc-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB: Agent-Historie Backup & Chat-Manager-Verlaufsansicht -->
+      <div id="tcPanel-history" class="tc-panel tc-hidden">
+        <div class="tc-card" style="padding:14px;">
+          <div class="tc-row" style="justify-content:space-between; margin-bottom:10px;">
+            <div>
+              <h2>Agent-Historie Backup &amp; PDF-Verlaeufe (Chat-Manager-Ansicht)</h2>
+              <div id="tcHistoryMeta" class="tc-muted">Quelle: Lokales Backup &amp; GitHub agent-history</div>
+            </div>
+            <div class="tc-row">
+              <button id="tcBtnBackupAgentNow" class="tc-btn primary" type="button">Aktuellen Agent-Chat als Backup + PDF sichern</button>
+              <button id="tcBtnSyncHistoryGh" class="tc-btn" type="button">Von GitHub synchronisieren</button>
+              <button id="tcBtnImportHistoryPdf" class="tc-btn" type="button">PDF hinzufuegen</button>
+              <button id="tcBtnOpenHistoryDir" class="tc-btn" type="button">Backup-Ordner</button>
+            </div>
+          </div>
+          <div id="tcHistoryStatusBanner" class="tc-banner info tc-hidden"></div>
+          <div class="tc-chatmgr-shell">
+            <div class="tc-chatmgr-sidebar">
+              <div class="tc-chatmgr-search-wrap">
+                <input id="tcHistorySearch" class="tc-input" type="text" placeholder="Verlaeufe, Commits, Dateien oder PDFs suchen..." />
+                <div id="tcHistoryFilterRow" class="tc-row" style="margin-top:8px;">
+                  <button class="tc-agent-chip active" type="button" data-hist-filter="all">Alle</button>
+                  <button class="tc-agent-chip" type="button" data-hist-filter="github">PDF-Berichte (GitHub)</button>
+                  <button class="tc-agent-chip" type="button" data-hist-filter="local">Lokale Chats</button>
+                  <button class="tc-agent-chip" type="button" data-hist-filter="pdf">Mit PDF</button>
+                </div>
+              </div>
+              <div id="tcHistoryList" class="tc-chatmgr-list"></div>
+            </div>
+            <div class="tc-chatmgr-main">
+              <div id="tcHistoryDetailHeader" class="tc-chatmgr-detail-hdr">
+                <div class="tc-muted">Waehle links einen Verlauf oder PDF-Bericht aus.</div>
+              </div>
+              <div id="tcHistoryDetailThread" class="tc-chatmgr-thread"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -368,7 +410,9 @@
         <div id="tcAgentSubtitle" class="tc-muted" style="color:#cbd5e1;">Kennt alle 5 FitnessKind-Tools, erkennt Aenderungen &amp; hilft live</div>
       </div>
       <div class="tc-row">
-        <button id="tcAgentClearBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Leeren</button>
+        <button id="tcAgentSavePdfBtn" class="tc-btn primary" type="button" style="padding:4px 8px;font-size:11.5px;" title="Aktuellen Agent-Verlauf als Backup & PDF sichern">Backup + PDF</button>
+        <button id="tcAgentOpenHistoryBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Verlaeufe</button>
+        <button id="tcAgentClearBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Neu</button>
         <button id="tcAgentCloseBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Schliessen</button>
       </div>
     </div>
