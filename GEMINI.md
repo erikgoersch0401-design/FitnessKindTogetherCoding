@@ -8,6 +8,7 @@
 - **Verteilung:** Direkt auf GitHub (`origin/main`) pushen und zusaetzlich in Eriks Google-Drive-Ordner (`1v0GTrlDL7IlYPs70mTGbwjk35cBqLTDz`) hochladen.
 
 ## 2. Weitere verbindliche Konventionen
+- **Grundsaetzlich IMMER sofort auf GitHub hochladen:** Jede neue Aenderung oder Datei in einem der 5 FitnessKind-Repositories wird nach Branch-Pruefung (`master` / `main`) sofort und ohne Rueckfrage auf GitHub gepusht und im `README.md` mit MEZ-Zeitstempel + „Goal erreicht“ vermerkt.
 - Keine UI-Emojis in der Oberflaeche, keine Passwoerter/Schluessel im Repo, jede Zahl mit Quelle und Zeitpunkt (Europe/Berlin).
 - `build-meta.json` darf niemals in `.gitignore` stehen; CI prueft automatisch, dass `build-meta.json` + Commit-SHA in `app.asar` verpackt sind.
 - `README.md` immer mit MEZ-Zeitstempel und „Goal erreicht“ aktualisieren.
