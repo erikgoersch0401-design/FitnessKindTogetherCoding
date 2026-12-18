@@ -1,6 +1,6 @@
 # FitnessKind Together Coding (`FitnessKindTogetherCoding`)
 
-> **Letzter GitHub-Upload:** Zuletzt am **18. Dezember 2026 um 23:49 Uhr (MEZ)** auf GitHub (`origin/main`) hochgeladen – **Goal erreicht:** Main-Process-JavaScript-Crash-Fix (`safeSpawnDetached`, `resolvePowerShellExe`, globale `uncaughtException`/`unhandledRejection`-Guards, geschützte `webContents.send`-Aufrufe · CI `#50404204496` erfolgreich) + Android-Studio-Projekterkennung & echte Umlaute.
+> **Letzter GitHub-Upload:** Zuletzt am **19. Dezember 2026 um 00:12 Uhr (MEZ)** auf GitHub (`origin/main`) hochgeladen – **Goal erreicht: Automatische 1-Klick-PC-Suche (ohne Ordnerpflicht) in Pfade, Verbindungen & Paket-Speicher, Coding-Nutzer-Anfragen dauerhaft bereinigt & Live-Renderer-Sync für beide Windows-Apps.**
 
 > **Automatisierter Monitoring- & WhatsApp-Reminder (10-Minuten-Intervall):**
 > Dieses README sowie die READMEs von [`FitnessKindV6`](https://github.com/erikgoersch0401-design/FitnessKindV6), [`WebToolFK`](https://github.com/erikgoersch0401-design/WebToolFK), [`WebToolFKWindowsApp`](https://github.com/erikgoersch0401-design/WebToolFKWindowsApp) und [`WebAppFKWindowsApp`](https://github.com/erikgoersch0401-design/WebAppFKWindowsApp) werden alle **10 Minuten** ueber GitHub ausgelesen.
@@ -30,6 +30,8 @@ Zentrale **Browser- und native Windows-Desktop-Anwendung (Electron)** zum sicher
 - **Isolierte Coding-Nutzer & Admin-Rechte:** Strenge Passwort-Regel (`>= 6 Zeichen`, Gross-/Kleinbuchstabe, Zahl oder Sonderzeichen, Wiederholung, normales Augen-Symbol), getrennte Ansicht fuer **Offene Freischaltungs-Anfragen** (verschwinden nach Akzeptieren/Sperren sofort inkl. Live-Zaehler) vs. **Bearbeitete Coding-Nutzer**, unveraenderliches Audit-Protokoll (`together_coding_audit`) und **null Zugriff** auf Kunden-, Ticket-, Finanz- oder Studiomanager-Daten.
 
 ## Update-Log
+
+- **19.12.2026, 00:12 Uhr (MEZ) · Goal erreicht:** 1-Klick-PC-Auto-Suche nach Freigabe (ohne manuelle Ordnerauswahl) für Tab 2 (`PC-Suche & Pfade`), Tab 3 (`Verbindungen` / lokale Firebase-Config & GitHub-Konto) und Tab 4 (`Zentraler Paket-Speicher` / Lokal, OneDrive & Google Drive); Coding-Nutzer-Normalisierung & E-Mail-Deduplizierung, damit akzeptierte/gesperrte Nutzer niemals als offene Anfrage verbleiben; automatischer `live-renderer`-Sync direkt nach `%APPDATA%\FitnessKind Studio Manager\live-renderer` & `%APPDATA%\FitnessKind Member App\live-renderer` bei jedem Update.
 - [x] **18.12.2026, 23:49 Uhr MEZ – Fix: „A JavaScript error occurred in the main process“ beim Update behoben (Goal erreicht):**
   - `main.js` (Commit `3b00063`, CI `#50404204496` erfolgreich in 1m 11s): Globale `uncaughtException`/`unhandledRejection`-Schutz-Handler mit Logdatei (`%APPDATA%\FitnessKind Together Coding\main-error.log`), `resolvePowerShellExe()` (`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`), `safeSpawnDetached()` mit `.on('error')`-Listener auf allen 10 Prozess-Starts (verhindert ungefangene `ENOENT`/`EACCES`-Abstürze beim Updater/Launcher) sowie `try/catch` + `isDestroyed()`-Schutz auf `emitToolUpdateProgress`/`emitSelfUpdateProgress`.
 - [x] **18.12.2026, 23:36 Uhr MEZ – Projektspezifische Android-Studio-Erkennung, echte Umlaute & „Zuletzt aktualisiert“ (Goal erreicht):**

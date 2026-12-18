@@ -206,28 +206,31 @@
         </div>
       </div>
 
-      <!-- TAB 2: PC-Suche & Pfade (nur mit ausdruecklicher Freigabe) -->
+      <!-- TAB 2: PC-Suche & Pfade (mit 1-Klick-Freigabe ohne manuelle Ordnerpflicht) -->
       <div id="tcPanel-paths" class="tc-panel tc-hidden">
         <div class="tc-card">
-          <h2>Freigegebene PC-Suche nach Programmen &amp; Ordnern</h2>
-          <div class="tc-banner warn">
-            <strong>Datenschutz-Regel:</strong> Together Coding durchsucht deinen PC <strong>niemals heimlich</strong>.
-            Die Suche läuft ausschließlich nach deiner ausdrücklichen Zustimmung und nur in den von dir gewählten Ordnern.
-            Jeder gefundene Pfad bleibt manuell bearbeitbar.
+          <h2>Automatische PC-Suche nach Programmen, Projekten &amp; Ordnern</h2>
+          <div class="tc-banner info">
+            <strong>Datenschutz &amp; Komfort:</strong> Together Coding durchsucht deinen PC <strong>niemals heimlich</strong>.
+            Nach deiner ausdrücklichen 1-Klick-Freigabe sucht es automatisch auf dem gesamten Computer (Benutzerordner, Laufwerke, Programme, AppData, OneDrive &amp; Google Drive) nach passenden FitnessKind-Projekten, Tools, Cloud-Konfigurationen und Paket-Ordnern — <strong>ohne dass du vorher einen Ordner manuell hinzufügen musst</strong>.
+            Jeder gefundene Pfad bleibt anschließend manuell bearbeitbar.
           </div>
-          <div class="tc-field">
-            <label for="tcApprovedRoots">Freigegebene Such-Ordner (ein Pfad pro Zeile)</label>
-            <textarea id="tcApprovedRoots" class="tc-textarea" rows="3" placeholder="z. B. C:\FitnessKind oder C:\Program Files\Android"></textarea>
-          </div>
-          <div class="tc-row" style="margin-bottom:12px;">
-            <button id="tcBtnAddScanRoot" class="tc-btn" type="button">Ordner hinzufügen</button>
+          <div class="tc-row" style="margin-bottom:10px;align-items:center;">
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;">
               <input id="tcScanConsentCheckbox" type="checkbox" />
-              Ich gebe die oben genannten Ordner ausdrücklich für diese einmalige Suche frei.
+              Ich gebe die automatische PC-Suche nach passenden FitnessKind-Daten (Pfade, Verbindungen &amp; Paket-Speicher) ausdrücklich frei.
             </label>
-            <button id="tcBtnRunScan" class="tc-btn primary" type="button">Freigegebene Suche starten</button>
+            <button id="tcBtnRunScan" class="tc-btn primary" type="button">Automatische PC-Suche starten &amp; füllen</button>
           </div>
           <div id="tcScanResultStatus" class="tc-muted" style="margin-bottom:12px;"></div>
+          <details style="margin-bottom:14px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:#334155;">Optional: Zusätzliche Such-Ordner angeben (leer lassen für automatische PC-Suche)</summary>
+            <div class="tc-field" style="margin-top:10px;">
+              <label for="tcApprovedRoots">Zusätzliche Ordner (optional, ein Pfad pro Zeile)</label>
+              <textarea id="tcApprovedRoots" class="tc-textarea" rows="3" placeholder="Optional — leer lassen für automatische Suche auf dem gesamten PC (z. B. D:\MeineProjekte)"></textarea>
+            </div>
+            <button id="tcBtnAddScanRoot" class="tc-btn" type="button">Zusätzlichen Ordner hinzufügen</button>
+          </details>
 
           <h3>Erkannte &amp; bearbeitbare Pfade</h3>
           <div class="tc-field">
@@ -294,10 +297,20 @@
           <div class="tc-card">
             <h2>Firebase Cloud Connection-Tool</h2>
             <p class="tc-muted">
-              Speichert die lokale Cloud-Konfiguration ausschließlich lokal in <code>renderer/cloud-config.local.js</code>
-              (gitignored — niemals im Repo).
+              Speichert die lokale Cloud-Konfiguration ausschließlich lokal außerhalb des Repos (<code>%APPDATA%</code> / <code>cloud-config.local.json</code> — niemals im Git-Repo).
             </p>
             <div id="tcCloudStatusBox" class="tc-banner warn">Bereit — Live-Verbindung braucht Einrichtung (cloud-config.local.js).</div>
+            <div style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;margin-bottom:12px;">
+              <div style="font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:6px;">Automatische PC-Suche für Verbindungsdaten (ohne Ordnerauswahl)</div>
+              <label style="display:flex;align-items:flex-start;gap:6px;font-size:12.5px;cursor:pointer;margin-bottom:8px;color:#334155;">
+                <input id="tcCloudScanConsent" type="checkbox" style="margin-top:2px;" />
+                <span>Ich gebe die automatische PC-Suche nach lokalen Firebase-Konfigurationen (<code>cloud-config.local.js</code> / <code>.json</code>) und GitHub-Konto ausdrücklich frei.</span>
+              </label>
+              <div class="tc-row">
+                <button id="tcBtnAutoScanCloud" class="tc-btn" type="button">Cloud-Daten automatisch auf PC suchen &amp; füllen</button>
+              </div>
+              <div id="tcCloudScanStatus" class="tc-muted" style="margin-top:6px;"></div>
+            </div>
             <div class="tc-field"><label for="tcFbApiKey">apiKey</label><input id="tcFbApiKey" class="tc-input" type="password" placeholder="AIza..." /></div>
             <div class="tc-field"><label for="tcFbProjectId">projectId</label><input id="tcFbProjectId" class="tc-input" type="text" placeholder="fitnessapp-c2e81" /></div>
             <div class="tc-field"><label for="tcFbAuthDomain">authDomain</label><input id="tcFbAuthDomain" class="tc-input" type="text" placeholder="fitnessapp-c2e81.firebaseapp.com" /></div>
@@ -327,8 +340,19 @@
         <div class="tc-card">
           <h2>Zentraler Paket-Speicher (Google Drive, Outlook/OneDrive, Lokaler Ordner)</h2>
           <p class="tc-muted">
-            Speichere geprüfte Tool-Pakete zentral, zeige vorhandene Staende mit Quelle und Zeitpunkt an und stelle sie sicher wieder her.
+            Speichere geprüfte Tool-Pakete zentral, zeige vorhandene Stände mit Quelle und Zeitpunkt an und stelle sie sicher wieder her.
           </p>
+          <div style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;margin-bottom:14px;">
+            <div style="font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:6px;">Automatische PC-Suche für Paket-Speicher (ohne Ordnerauswahl)</div>
+            <label style="display:flex;align-items:flex-start;gap:6px;font-size:12.5px;cursor:pointer;margin-bottom:8px;color:#334155;">
+              <input id="tcPkgScanConsent" type="checkbox" style="margin-top:2px;" />
+              <span>Ich gebe die automatische PC-Suche nach lokalen Paket-Ordnern, OneDrive- und Google-Drive-Sync-Pfaden ausdrücklich frei.</span>
+            </label>
+            <div class="tc-row">
+              <button id="tcBtnAutoScanPackages" class="tc-btn primary" type="button">Speicher-Ordner &amp; Pakete automatisch auf PC suchen</button>
+            </div>
+            <div id="tcPkgScanStatus" class="tc-muted" style="margin-top:6px;"></div>
+          </div>
           <div class="tc-auth-grid" style="margin-bottom:14px;">
             <div class="tc-card" style="margin-bottom:0;">
               <h3>1. Lokaler Paket-Ordner (sofort bereit)</h3>
@@ -344,8 +368,8 @@
             <div class="tc-card" style="margin-bottom:0;">
               <h3>2. Google Drive</h3>
               <div class="tc-field">
-                <label for="tcPkgGDriveUrl">Google-Drive-Ordner-Link / ID</label>
-                <input id="tcPkgGDriveUrl" class="tc-input" type="text" placeholder="https://drive.google.com/drive/folders/..." />
+                <label for="tcPkgGDriveUrl">Google-Drive-Ordner-Link / Sync-Pfad</label>
+                <input id="tcPkgGDriveUrl" class="tc-input" type="text" placeholder="https://drive.google.com/drive/folders/... oder G:\Meine Ablage\FitnessKind" />
               </div>
               <span id="tcPkgGDriveStatus" class="tc-badge warn">Bereit, Live-Verbindung braucht Einrichtung</span>
             </div>
@@ -376,7 +400,7 @@
         <div class="tc-card">
           <h2>Offene Freischaltungs-Anfragen</h2>
           <p class="tc-muted">
-            Sobald eine Anfrage akzeptiert oder gesperrt wird, verschwindet sie sofort aus dieser offenen Liste und wird unten bei den bearbeiteten Nutzern sowie im Audit-Protokoll geführt.
+            Sobald eine Anfrage akzeptiert oder gesperrt wird, verschwindet sie sofort dauerhaft aus dieser offenen Liste und wird unten bei den bearbeiteten Nutzern sowie im Audit-Protokoll geführt.
           </p>
           <div id="tcAdminPendingWrap"></div>
         </div>
@@ -389,7 +413,7 @@
         </div>
         <div class="tc-card">
           <h2>Audit-Protokoll (<code>together_coding_audit</code>)</h2>
-          <p class="tc-muted">Alle Freischaltungen, Sperrungen, Rechteaenderungen und Update-Vorgaenge mit Europe/Berlin-Zeitstempel.</p>
+          <p class="tc-muted">Alle Freischaltungen, Sperrungen, Rechteänderungen und Update-Vorgänge mit Europe/Berlin-Zeitstempel.</p>
           <div id="tcAuditLogWrap"></div>
         </div>
       </div>

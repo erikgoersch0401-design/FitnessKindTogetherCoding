@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 23:36 Uhr MEZ";
+  const APP_STAND = "19.12.2026 00:02 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const SELF_APP_ID = "FitnessKindTogetherCoding";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
@@ -147,7 +147,7 @@
     const s = String(pw || "");
     const errors = [];
     if (s.length < 6) errors.push("mindestens 6 Zeichen");
-    if (!/[A-ZÄÖÜ]/.test(s)) errors.push("mindestens 1 Grossbuchstabe");
+    if (!/[A-ZÄÖÜ]/.test(s)) errors.push("mindestens 1 Großbuchstabe");
     if (!/[a-zäöüß]/.test(s)) errors.push("mindestens 1 Kleinbuchstabe");
     if (!/[0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(s)) errors.push("mindestens 1 Zahl oder Sonderzeichen");
     if (repeatPw !== undefined && s !== String(repeatPw || "")) errors.push("Passwort-Wiederholung stimmt nicht überein");
@@ -168,17 +168,74 @@
     return "fnv_" + (h >>> 0).toString(16);
   }
 
+  function normalizeCodingUserStatus(u) {
+    if (!u || typeof u !== "object") return "pending";
+    const raw = String(u.status || "").trim().toLowerCase();
+    if (raw === "active" || raw === "accepted" || raw === "approved" || u.active === true || u.approved === true) {
+      return "active";
+    }
+    if (raw === "blocked" || raw === "rejected" || raw === "denied" || u.isBlocked === true) {
+      return "blocked";
+    }
+    if (u.decidedAt && raw !== "pending") return "active";
+    return "pending";
+  }
+
+  function normalizeAndDeduplicateUsers(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const priority = { active: 3, blocked: 2, pending: 1 };
+    const byKey = new Map();
+    for (const item of rawList) {
+      if (!item || typeof item !== "object") continue;
+      const normEmail = String(item.email || "").trim().toLowerCase();
+      const key = normEmail || String(item.id || "").trim();
+      if (!key) continue;
+      const status = normalizeCodingUserStatus(item);
+      const normalized = {
+        ...item,
+        email: normEmail || String(item.email || "").trim(),
+        status,
+        active: status === "active",
+        isBlocked: status === "blocked"
+      };
+      const existing = byKey.get(key);
+      if (!existing) {
+        byKey.set(key, normalized);
+      } else {
+        const curP = priority[existing.status] || 0;
+        const nextP = priority[normalized.status] || 0;
+        // Ein bereits akzeptierter oder gesperrter Datensatz gewinnt IMMER gegen eine offene Anfrage mit gleicher E-Mail!
+        if (nextP > curP || (nextP === curP && Number(normalized.createdAtMs || 0) >= Number(existing.createdAtMs || 0))) {
+          byKey.set(key, {
+            ...existing,
+            ...normalized,
+            permissions: Array.isArray(normalized.permissions) && normalized.permissions.length
+              ? normalized.permissions
+              : existing.permissions
+          });
+        }
+      }
+    }
+    return Array.from(byKey.values());
+  }
+
   function loadUsers() {
     try {
       const list = JSON.parse(localStorage.getItem(LS_USERS_KEY) || "[]");
-      return Array.isArray(list) ? list : [];
+      const cleaned = normalizeAndDeduplicateUsers(list);
+      if (Array.isArray(list) && cleaned.length !== list.length) {
+        try { localStorage.setItem(LS_USERS_KEY, JSON.stringify(cleaned)); } catch (_) {}
+      }
+      return cleaned;
     } catch (_) {
       return [];
     }
   }
 
   function saveUsers(list) {
-    localStorage.setItem(LS_USERS_KEY, JSON.stringify(list));
+    const cleaned = normalizeAndDeduplicateUsers(list);
+    localStorage.setItem(LS_USERS_KEY, JSON.stringify(cleaned));
+    return cleaned;
   }
 
   function loadAudit() {
@@ -530,12 +587,31 @@
     $("tcPkgGDriveUrl").value = state.config.packageStore?.googleDriveFolderUrl || "";
     $("tcPkgOneDriveUrl").value = state.config.packageStore?.oneDriveFolderUrl || "";
 
-    $("tcPkgGDriveStatus").textContent = state.config.packageStore?.googleDriveFolderUrl
-      ? "Zielordner hinterlegt (Browser-/OAuth-Upload aktiv)"
-      : "Bereit, Live-Verbindung braucht Einrichtung";
-    $("tcPkgOneDriveStatus").textContent = state.config.packageStore?.oneDriveFolderUrl
-      ? "Zielordner hinterlegt (Sync-/Upload-Ziel bereit)"
-      : "Bereit, Live-Verbindung braucht Einrichtung";
+    const hasGDrive = Boolean(state.config.packageStore?.googleDriveFolderUrl);
+    const hasOneDrive = Boolean(state.config.packageStore?.oneDriveFolderUrl);
+    const gStatus = $("tcPkgGDriveStatus");
+    if (gStatus) {
+      gStatus.className = "tc-badge " + (hasGDrive ? "ok" : "warn");
+      gStatus.textContent = hasGDrive
+        ? "Zielordner hinterlegt (Sync-/Upload-Ziel bereit)"
+        : "Bereit, Live-Verbindung braucht Einrichtung";
+    }
+    const oStatus = $("tcPkgOneDriveStatus");
+    if (oStatus) {
+      oStatus.className = "tc-badge " + (hasOneDrive ? "ok" : "warn");
+      oStatus.textContent = hasOneDrive
+        ? "Zielordner hinterlegt (Sync-/Upload-Ziel bereit)"
+        : "Bereit, Live-Verbindung braucht Einrichtung";
+    }
+
+    const cloudCfg = window.FITNESSKIND_CLOUD_CONFIG || state.env?.localCloudConfig || null;
+    if (cloudCfg && typeof cloudCfg === "object") {
+      if ($("tcFbApiKey") && !$("tcFbApiKey").value && cloudCfg.apiKey) $("tcFbApiKey").value = cloudCfg.apiKey;
+      if ($("tcFbProjectId") && !$("tcFbProjectId").value && cloudCfg.projectId) $("tcFbProjectId").value = cloudCfg.projectId;
+      if ($("tcFbAuthDomain") && !$("tcFbAuthDomain").value && cloudCfg.authDomain) $("tcFbAuthDomain").value = cloudCfg.authDomain;
+      if ($("tcFbStorageBucket") && !$("tcFbStorageBucket").value && cloudCfg.storageBucket) $("tcFbStorageBucket").value = cloudCfg.storageBucket;
+      if ($("tcFbAppId") && !$("tcFbAppId").value && cloudCfg.appId) $("tcFbAppId").value = cloudCfg.appId;
+    }
 
     const repoWrap = $("tcRepoPathInputs");
     repoWrap.innerHTML = "";
@@ -1427,6 +1503,39 @@
     };
   }
 
+  function applyDiscoveredPcData(found, opts = {}) {
+    if (!found || typeof found !== "object") return;
+    if (found.workspaceRoot) state.config.workspaceRoot = found.workspaceRoot;
+    if (found.githubOwner) state.config.githubOwner = found.githubOwner;
+    if (!state.config.toolPaths) state.config.toolPaths = { androidStudio: "", git: "", node: "", repos: {} };
+    if (found.androidStudio) state.config.toolPaths.androidStudio = found.androidStudio;
+    if (found.git) state.config.toolPaths.git = found.git;
+    if (found.node) state.config.toolPaths.node = found.node;
+    if (found.repos && Object.keys(found.repos).length) {
+      state.config.toolPaths.repos = { ...(state.config.toolPaths.repos || {}), ...found.repos };
+    }
+    if (found.packageStore) {
+      if (!state.config.packageStore) state.config.packageStore = { provider: "local", localDir: "", googleDriveFolderUrl: "", oneDriveFolderUrl: "" };
+      if (found.packageStore.localDir) state.config.packageStore.localDir = found.packageStore.localDir;
+      if (found.packageStore.googleDriveFolderUrl && (!state.config.packageStore.googleDriveFolderUrl || opts.overwriteCloudUrls)) {
+        state.config.packageStore.googleDriveFolderUrl = found.packageStore.googleDriveFolderUrl;
+      }
+      if (found.packageStore.oneDriveFolderUrl && (!state.config.packageStore.oneDriveFolderUrl || opts.overwriteCloudUrls)) {
+        state.config.packageStore.oneDriveFolderUrl = found.packageStore.oneDriveFolderUrl;
+      }
+    }
+    if (found.cloudConfig && found.cloudConfig.apiKey && found.cloudConfig.projectId) {
+      window.FITNESSKIND_CLOUD_CONFIG = found.cloudConfig;
+      if ($("tcFbApiKey")) $("tcFbApiKey").value = found.cloudConfig.apiKey || "";
+      if ($("tcFbProjectId")) $("tcFbProjectId").value = found.cloudConfig.projectId || "";
+      if ($("tcFbAuthDomain")) $("tcFbAuthDomain").value = found.cloudConfig.authDomain || "";
+      if ($("tcFbStorageBucket")) $("tcFbStorageBucket").value = found.cloudConfig.storageBucket || "";
+      if ($("tcFbAppId")) $("tcFbAppId").value = found.cloudConfig.appId || "";
+      refreshCloudStatus();
+    }
+    populateConfigFields();
+  }
+
   async function runOptInScan() {
     if (state.scanningPaths) return;
     const out = $("tcScanResultStatus");
@@ -1436,25 +1545,24 @@
       return;
     }
     const roots = $("tcApprovedRoots").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-    if (!roots.length) {
-      out.textContent = "Bitte mindestens einen Ordner für die Suche angeben.";
-      out.style.color = "#991b1b";
-      return;
-    }
     if (!state.isDesktop) {
-      out.textContent = "Im Browser-Modus können lokale PC-Ordner aus Sicherheitsgruenden nicht automatisch durchsucht werden. Bitte Pfade manuell eintragen oder die Windows-Desktop-App verwenden.";
+      out.textContent = "Im Browser-Modus können lokale PC-Ordner aus Sicherheitsgründen nicht automatisch durchsucht werden. Bitte Pfade manuell eintragen oder die Windows-Desktop-App verwenden.";
       out.style.color = "#92400e";
       return;
     }
     state.scanningPaths = true;
     const btn = $("tcBtnRunScan");
-    setButtonBusy(btn, true, "Suche läuft...");
-    out.textContent = "Durchsuche ausschließlich freigegebene Ordner...";
+    setButtonBusy(btn, true, "Durchsuche PC...");
+    out.textContent = roots.length
+      ? `Durchsuche deine ${roots.length} Zusatz-Ordner sowie Standard-PC-Orte nach FitnessKind-Daten...`
+      : "Durchsuche automatisch Benutzerordner, Laufwerke, Programme, AppData, OneDrive & Google Drive nach passenden FitnessKind-Daten...";
     out.style.color = "#475569";
     try {
       const res = await window.FKTogetherDesktop.scanApprovedPaths({
         consentConfirmed: true,
-        approvedRoots: roots
+        approvedRoots: roots,
+        scope: "all",
+        autoFullPc: true
       });
       if (!res || !res.ok) {
         out.textContent = res?.error || "Suche abgebrochen.";
@@ -1462,15 +1570,147 @@
         return;
       }
       const f = res.found;
-      state.config.approvedScanRoots = roots;
-      if (f.androidStudio) state.config.toolPaths.androidStudio = f.androidStudio;
-      if (f.git) state.config.toolPaths.git = f.git;
-      if (f.node) state.config.toolPaths.node = f.node;
-      state.config.toolPaths.repos = { ...(state.config.toolPaths.repos || {}), ...(f.repos || {}) };
-      populateConfigFields();
-      appendAudit("opt_in_pc_scan", `Freigegebene Suche abgeschlossen in ${roots.length} Ordner(n).`);
-      out.textContent = `Suche abgeschlossen (${f.checkedAt}): ${Object.keys(f.repos || {}).length} Repo(s) gefunden. Alle Pfade sind unten bearbeitbar.`;
+      if (roots.length) state.config.approvedScanRoots = roots;
+      applyDiscoveredPcData(f);
+      const summaryParts = [
+        `${Object.keys(f.repos || {}).length} Repo(s)`,
+        f.androidStudio ? "Android Studio" : null,
+        f.git ? "Git" : null,
+        f.node ? "Node.js" : null,
+        f.cloudConfig ? `Firebase (${f.cloudConfig.projectId})` : null,
+        f.packageStore?.oneDriveFolderUrl ? "OneDrive" : null,
+        f.packageStore?.googleDriveFolderUrl ? "Google Drive" : null
+      ].filter(Boolean);
+      appendAudit("opt_in_pc_scan", `Automatische PC-Suche abgeschlossen (${f.scannedDirsCount || 0} Verzeichnisse): ${summaryParts.join(", ") || "keine Treffer"}.`);
+      out.textContent = `Suche abgeschlossen (${f.checkedAt} · ${f.scannedDirsCount || 0} Verzeichnisse geprüft): Gefunden & ausgefüllt: ${summaryParts.join(", ") || "Standard-Pfade"}. Alle Felder bleiben bearbeitbar.`;
       out.style.color = "#166534";
+      refreshPackages();
+    } finally {
+      state.scanningPaths = false;
+      setButtonBusy(btn, false);
+    }
+  }
+
+  async function runAutoScanConnections() {
+    if (state.scanningPaths) return;
+    const out = $("tcCloudScanStatus");
+    if (!$("tcCloudScanConsent")?.checked) {
+      if (out) {
+        out.textContent = "Bitte zuerst die Freigabe-Checkbox oben aktivieren.";
+        out.style.color = "#991b1b";
+      }
+      return;
+    }
+    if (!state.isDesktop) {
+      if (out) {
+        out.textContent = "Automatische PC-Suche ist im Windows-Desktop-Modus verfügbar.";
+        out.style.color = "#92400e";
+      }
+      return;
+    }
+    state.scanningPaths = true;
+    const btn = $("tcBtnAutoScanCloud");
+    setButtonBusy(btn, true, "Suche auf PC...");
+    if (out) {
+      out.textContent = "Suche nach lokalen Firebase-Konfigurationen (cloud-config.local.js/.json) & GitHub-Konto...";
+      out.style.color = "#475569";
+    }
+    try {
+      const res = await window.FKTogetherDesktop.scanApprovedPaths({
+        consentConfirmed: true,
+        approvedRoots: [],
+        scope: "connections",
+        autoFullPc: true
+      });
+      if (!res || !res.ok) {
+        if (out) {
+          out.textContent = res?.error || "Suche abgebrochen.";
+          out.style.color = "#991b1b";
+        }
+        return;
+      }
+      const f = res.found;
+      applyDiscoveredPcData(f);
+      if (f.cloudConfig && f.cloudConfig.apiKey && f.cloudConfig.projectId) {
+        await window.FKTogetherDesktop.saveCloudConfig(f.cloudConfig);
+        refreshCloudStatus();
+        appendAudit("cloud_auto_scan_found", `Firebase-Konfiguration (${f.cloudConfig.projectId}) automatisch gefunden & übernommen (Quelle: ${f.cloudConfigSource || "PC"}).`);
+        if (out) {
+          out.textContent = `Gefunden & ausgefüllt (${f.checkedAt}): Projekt ${f.cloudConfig.projectId} aus ${f.cloudConfigSource}${f.githubOwner ? ` · GitHub-Konto: ${f.githubOwner}` : ""}.`;
+          out.style.color = "#166534";
+        }
+      } else {
+        if (out) {
+          out.textContent = `Keine lokale cloud-config.local.js/.json auf dem PC gefunden (${f.checkedAt} · ${f.scannedDirsCount || 0} Ordner geprüft).${f.githubOwner ? ` GitHub-Konto erkannt: ${f.githubOwner}.` : ""} Nutze die Anleitung unten für den Direktlink.`;
+          out.style.color = "#92400e";
+        }
+      }
+    } finally {
+      state.scanningPaths = false;
+      setButtonBusy(btn, false);
+    }
+  }
+
+  async function runAutoScanPackages() {
+    if (state.scanningPaths) return;
+    const out = $("tcPkgScanStatus");
+    if (!$("tcPkgScanConsent")?.checked) {
+      if (out) {
+        out.textContent = "Bitte zuerst die Freigabe-Checkbox oben aktivieren.";
+        out.style.color = "#991b1b";
+      }
+      return;
+    }
+    if (!state.isDesktop) {
+      if (out) {
+        out.textContent = "Automatische PC-Suche ist im Windows-Desktop-Modus verfügbar.";
+        out.style.color = "#92400e";
+      }
+      return;
+    }
+    state.scanningPaths = true;
+    const btn = $("tcBtnAutoScanPackages");
+    setButtonBusy(btn, true, "Suche Speicher-Ordner...");
+    if (out) {
+      out.textContent = "Durchsuche PC nach Paket-Ordnern, OneDrive- und Google-Drive-Sync-Verzeichnissen...";
+      out.style.color = "#475569";
+    }
+    try {
+      const res = await window.FKTogetherDesktop.scanApprovedPaths({
+        consentConfirmed: true,
+        approvedRoots: [],
+        scope: "packages",
+        autoFullPc: true
+      });
+      if (!res || !res.ok) {
+        if (out) {
+          out.textContent = res?.error || "Suche abgebrochen.";
+          out.style.color = "#991b1b";
+        }
+        return;
+      }
+      const f = res.found;
+      applyDiscoveredPcData(f, { overwriteCloudUrls: true });
+      await saveConfigPatch({
+        packageStore: {
+          localDir: $("tcPkgLocalDir").value.trim(),
+          googleDriveFolderUrl: $("tcPkgGDriveUrl").value.trim(),
+          oneDriveFolderUrl: $("tcPkgOneDriveUrl").value.trim()
+        }
+      });
+      populateConfigFields();
+      await refreshPackages();
+      const hits = [
+        f.packageStore?.localDir ? `Lokal: ${f.packageStore.localDir}` : null,
+        f.packageStore?.oneDriveFolderUrl ? `OneDrive: ${f.packageStore.oneDriveFolderUrl}` : null,
+        f.packageStore?.googleDriveFolderUrl ? `Google Drive: ${f.packageStore.googleDriveFolderUrl}` : null
+      ].filter(Boolean);
+      const pkgCount = Number(f.packageStore?.discoveredPackagesCount || 0);
+      appendAudit("package_store_auto_scan", `Paket-Speicher automatisch erkannt (${hits.length} Ziel(e), ${pkgCount} Paket-Datei(en) auf PC).`);
+      if (out) {
+        out.textContent = `Abgeschlossen (${f.checkedAt} · ${f.scannedDirsCount || 0} Ordner geprüft): ${hits.join(" · ") || "Standard-Ordner gesetzt"}${pkgCount > 0 ? ` · ${pkgCount} Setup-/Paket-Datei(en) erkannt` : ""}.`;
+        out.style.color = "#166534";
+      }
     } finally {
       state.scanningPaths = false;
       setButtonBusy(btn, false);
@@ -1508,7 +1748,7 @@
     const box = $("tcGhStatusBox");
     if (!state.isDesktop) {
       box.className = "tc-banner warn";
-      box.textContent = `Browser-Modus: Bereit, Live-Verbindung für private Repos braucht GitHub-Desktop-Login (gh auth login) · Geprueft: ${formatBerlinNow()}`;
+      box.textContent = `Browser-Modus: Bereit, Live-Verbindung für private Repos braucht GitHub-Desktop-Login (gh auth login) · Geprüft: ${formatBerlinNow()}`;
       return;
     }
     state.checkingGh = true;
@@ -1520,10 +1760,10 @@
       const res = await window.FKTogetherDesktop.checkGitHubCli();
       if (res && res.ghAuthenticated) {
         box.className = "tc-banner ok";
-        box.textContent = `GitHub verbunden (${res.gitVersion}, ${res.nodeVersion}) · Stand: ${res.checkedAt}`;
+        box.textContent = `GitHub verbunden (${res.gitVersion}, ${res.nodeVersion}) · Zuletzt geprüft: ${res.checkedAt}`;
       } else {
         box.className = "tc-banner warn";
-        box.textContent = `Bereit, Live-Verbindung braucht Einrichtung: ${res?.ghMessage || "gh auth login ausführen"} · Stand: ${res?.checkedAt || formatBerlinNow()}`;
+        box.textContent = `Bereit, Live-Verbindung braucht Einrichtung: ${res?.ghMessage || "gh auth login ausführen"} · Zuletzt geprüft: ${res?.checkedAt || formatBerlinNow()}`;
       }
     } finally {
       state.checkingGh = false;
@@ -1536,10 +1776,10 @@
     const cfg = window.FITNESSKIND_CLOUD_CONFIG;
     if (cfg && cfg.apiKey && cfg.projectId) {
       box.className = "tc-banner ok";
-      box.textContent = `Firebase Cloud konfiguriert (Projekt: ${cfg.projectId}, lokal gespeichert) · Stand: ${formatBerlinNow()}`;
+      box.textContent = `Firebase Cloud konfiguriert (Projekt: ${cfg.projectId}, lokal gespeichert) · Zuletzt geprüft: ${formatBerlinNow()}`;
     } else {
       box.className = "tc-banner warn";
-      box.textContent = `Bereit, Live-Verbindung braucht Einrichtung (keine lokale Cloud-Konfiguration gefunden) · Stand: ${formatBerlinNow()}`;
+      box.textContent = `Bereit, Live-Verbindung braucht Einrichtung (keine lokale Cloud-Konfiguration gefunden) · Zuletzt geprüft: ${formatBerlinNow()}`;
     }
   }
 
@@ -1568,7 +1808,7 @@
           out.style.color = "#991b1b";
           return;
         }
-        out.textContent = `Lokal gespeichert (ausserhalb Repo in AppData) am ${res.savedAt}.`;
+        out.textContent = `Lokal gespeichert (außerhalb Repo in AppData) am ${res.savedAt}.`;
       } else {
         out.textContent = `Für diese Browser-Sitzung übernommen (${formatBerlinNow()}). Keine Schlüssel im Repo gespeichert.`;
       }
@@ -1699,10 +1939,15 @@
     }
   }
 
+  function isPendingCodingUser(u) {
+    if (!u || typeof u !== "object") return false;
+    return normalizeCodingUserStatus(u) === "pending" && !u.decidedAt && u.active !== true && u.isBlocked !== true;
+  }
+
   function updatePendingBadge() {
     const badge = $("tcAdminPendingBadge");
     if (!badge) return;
-    const pendingCount = loadUsers().filter((u) => u.status === "pending").length;
+    const pendingCount = loadUsers().filter(isPendingCodingUser).length;
     if (pendingCount > 0) {
       badge.textContent = String(pendingCount);
       badge.classList.remove("tc-hidden");
@@ -1713,24 +1958,44 @@
   }
 
   function decideCodingUserRequest(uid, nextStatus) {
+    const cleanNext = String(nextStatus || "").trim().toLowerCase() === "active" ? "active" : "blocked";
     const list = loadUsers();
     const target = list.find((x) => x.id === uid);
     if (!target) return null;
-    const prevStatus = target.status;
-    target.status = nextStatus;
-    target.decidedAt = formatBerlinNow();
-    target.decidedBy = state.session ? state.session.email : "Admin";
-    saveUsers(list);
+    const targetEmail = String(target.email || "").trim().toLowerCase();
+    const prevStatus = normalizeCodingUserStatus(target);
+    const nowStamp = formatBerlinNow();
+    const actor = state.session ? (state.session.email || state.session.name || "Admin") : "Admin";
 
-    const actionWord = nextStatus === "active" ? "akzeptiert & freigeschaltet" : "abgelehnt / gesperrt";
+    // Ziel-Datensatz aktualisieren UND alle evtl. doppelten Einträge mit gleicher E-Mail bereinigen
+    const updatedList = [];
+    for (const item of list) {
+      const itemEmail = String(item.email || "").trim().toLowerCase();
+      if (item.id === uid) {
+        item.status = cleanNext;
+        item.active = cleanNext === "active";
+        item.isBlocked = cleanNext === "blocked";
+        item.decidedAt = nowStamp;
+        item.decidedBy = actor;
+        updatedList.push(item);
+      } else if (targetEmail && itemEmail === targetEmail) {
+        // Doppelter Eintrag mit derselben E-Mail (z. B. alte offene Anfrage) wird restlos entfernt
+        continue;
+      } else {
+        updatedList.push(item);
+      }
+    }
+    saveUsers(updatedList);
+
+    const actionWord = cleanNext === "active" ? "akzeptiert & freigeschaltet" : "abgelehnt / gesperrt";
     appendAudit(
-      nextStatus === "active" ? "coding_user_accepted" : "coding_user_blocked",
+      cleanNext === "active" ? "coding_user_accepted" : "coding_user_blocked",
       `Anfrage von ${target.name} (${target.email}) wurde ${actionWord} (vorher: ${prevStatus}).`
     );
     const fb = $("tcAdminActionFeedback");
     if (fb) {
-      fb.textContent = `Anfrage von ${target.name} (${target.email}) wurde ${actionWord} und aus den offenen Anfragen entfernt (${formatBerlinNow()}).`;
-      fb.className = "tc-banner " + (nextStatus === "active" ? "ok" : "warn");
+      fb.textContent = `Anfrage von ${target.name} (${target.email}) wurde ${actionWord} und dauerhaft aus den offenen Anfragen entfernt (${nowStamp}).`;
+      fb.className = "tc-banner " + (cleanNext === "active" ? "ok" : "warn");
       fb.classList.remove("tc-hidden");
     }
     updatePendingBadge();
@@ -1742,15 +2007,15 @@
     updatePendingBadge();
     if (!state.session || state.session.role !== "admin") return;
     const users = loadUsers();
-    const pendingUsers = users.filter((u) => u.status === "pending");
-    const processedUsers = users.filter((u) => u.status !== "pending");
+    const pendingUsers = users.filter(isPendingCodingUser);
+    const processedUsers = users.filter((u) => !isPendingCodingUser(u));
     const stamp = formatBerlinNow();
 
-    // 1. Offene Freischaltungs-Anfragen (nur status === "pending")
+    // 1. Offene Freischaltungs-Anfragen (streng nur offene, noch nicht entschiedene Anfragen)
     const pendingWrap = $("tcAdminPendingWrap");
     if (pendingWrap) {
       if (!pendingUsers.length) {
-        pendingWrap.innerHTML = `<div class="tc-banner ok" style="margin-bottom:0;">Keine offenen Freischaltungs-Anfragen (0 · Quelle: together_coding_users · Stand: ${esc(stamp)}).</div>`;
+        pendingWrap.innerHTML = `<div class="tc-banner ok" style="margin-bottom:0;">Keine offenen Freischaltungs-Anfragen (0 · Quelle: together_coding_users · Zuletzt aktualisiert: ${esc(stamp)}).</div>`;
       } else {
         const pRows = pendingUsers.map((u) => `
           <tr>
@@ -1766,7 +2031,7 @@
         `).join("");
         pendingWrap.innerHTML = `
           <div class="tc-muted" style="margin-bottom:6px;">
-            Offene Anfragen: ${pendingUsers.length} · Quelle: together_coding_users · Stand: ${esc(stamp)}
+            Offene Anfragen: ${pendingUsers.length} · Quelle: together_coding_users · Zuletzt aktualisiert: ${esc(stamp)}
           </div>
           <table class="tc-table">
             <thead><tr><th>Antragsteller</th><th>Eingegangen</th><th>Entscheidung</th></tr></thead>
@@ -2353,7 +2618,7 @@
           if (res && res.ok) {
             showToolsLaunchStatus("Windows-Test-Benachrichtigung gesendet.", false);
           } else {
-            showToolsLaunchStatus(`Benachrichtigung nicht möglich: ${res?.error || "Windows-Fokusassistent pruefen."}`, true);
+            showToolsLaunchStatus(`Benachrichtigung nicht möglich: ${res?.error || "Windows-Fokusassistent prüfen."}`, true);
           }
         } else if (typeof window.Notification !== "undefined") {
           try {
@@ -2373,6 +2638,8 @@
     $("tcBtnCheckNow").addEventListener("click", () => syncAllStateLive("manual"));
     $("tcBtnShowHowTo").addEventListener("click", showHowToStart);
     $("tcBtnRunScan").addEventListener("click", runOptInScan);
+    if ($("tcBtnAutoScanCloud")) $("tcBtnAutoScanCloud").addEventListener("click", runAutoScanConnections);
+    if ($("tcBtnAutoScanPackages")) $("tcBtnAutoScanPackages").addEventListener("click", runAutoScanPackages);
     $("tcBtnSavePaths").addEventListener("click", saveEditedPaths);
     $("tcBtnCheckGh").addEventListener("click", async () => {
       await saveConfigPatch({ githubOwner: $("tcGithubOwner").value.trim() || "erikgoersch0401-design" });

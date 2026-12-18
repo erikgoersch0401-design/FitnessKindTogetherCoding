@@ -56,7 +56,7 @@ if (process.platform === "win32") {
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 23:44 Uhr MEZ";
+const APP_STAND = "19.12.2026 00:02 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -654,52 +654,344 @@ ipcMain.handle("tc:pickFolder", async (_ev, title) => {
   return { canceled: false, path: res.filePaths[0] };
 });
 
-// EXPLICIT OPT-IN PC SEARCH ONLY — vollstaendig asynchron (kein UI-Freeze!)
+function parseCloudConfigContent(raw, filePath) {
+  const txt = String(raw || "");
+  if (!txt.trim()) return null;
+  let parsed = null;
+  try {
+    if (String(filePath || "").toLowerCase().endsWith(".json")) {
+      parsed = JSON.parse(txt);
+    } else {
+      const m = txt.match(/\{[\s\S]*\}/);
+      if (m) {
+        try {
+          parsed = JSON.parse(m[0]);
+        } catch (_) {
+          // Fallback für JS-Objektliterale ohne doppelte Anführungszeichen bei Schlüsseln
+          const extract = (key) => {
+            const re = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`);
+            const hit = m[0].match(re);
+            return hit ? hit[1].trim() : "";
+          };
+          parsed = {
+            apiKey: extract("apiKey"),
+            projectId: extract("projectId"),
+            authDomain: extract("authDomain"),
+            storageBucket: extract("storageBucket"),
+            messagingSenderId: extract("messagingSenderId"),
+            appId: extract("appId")
+          };
+        }
+      }
+    }
+  } catch (_) {
+    parsed = null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const apiKey = String(parsed.apiKey || "").trim();
+  const projectId = String(parsed.projectId || "").trim();
+  if (!apiKey || !projectId) return null;
+  if (/^(your_|placeholder|xxx|demo)/i.test(apiKey) || apiKey.length < 16) return null;
+  return {
+    apiKey,
+    projectId,
+    authDomain: String(parsed.authDomain || "").trim(),
+    storageBucket: String(parsed.storageBucket || "").trim(),
+    messagingSenderId: String(parsed.messagingSenderId || "").trim(),
+    appId: String(parsed.appId || "").trim()
+  };
+}
+
+function collectDefaultPcScanRoots(cfg) {
+  const seen = new Set();
+  const list = [];
+  const addDir = (p, maxDepth = 3) => {
+    const clean = String(p || "").trim();
+    if (!clean) return;
+    const norm = path.normalize(clean);
+    const key = process.platform === "win32" ? norm.toLowerCase() : norm;
+    if (seen.has(key)) return;
+    try {
+      if (fs.existsSync(norm) && fs.statSync(norm).isDirectory()) {
+        seen.add(key);
+        list.push({ dir: norm, maxDepth });
+      }
+    } catch (_) {}
+  };
+
+  const home = os.homedir();
+  if (cfg?.workspaceRoot) addDir(cfg.workspaceRoot, 3);
+  if (cfg?.packageStore?.localDir) addDir(cfg.packageStore.localDir, 2);
+  if (Array.isArray(cfg?.approvedScanRoots)) {
+    cfg.approvedScanRoots.forEach((r) => addDir(r, 3));
+  }
+  if (cfg?.toolPaths?.repos) {
+    Object.values(cfg.toolPaths.repos).forEach((rp) => {
+      if (rp) addDir(path.dirname(rp), 2);
+    });
+  }
+
+  // Standard-Benutzerordner & Projektverzeichnisse
+  [
+    path.join(home, "FitnessKind-Projekte"),
+    path.join(home, "FitnessKind"),
+    path.join(home, "erikgoersch0401-design"),
+    path.join(home, "Desktop"),
+    path.join(home, "Documents"),
+    path.join(home, "Dokumente"),
+    path.join(home, "Downloads"),
+    path.join(home, "Projects"),
+    path.join(home, "Projekte"),
+    path.join(home, "StudioProjects"),
+    path.join(home, "AndroidStudioProjects"),
+    path.join(home, "source", "repos"),
+    path.join(home, "dev"),
+    path.join(home, "GitHub"),
+    home
+  ].forEach((d, idx) => addDir(d, idx < 10 ? 3 : 2));
+
+  // OneDrive & Google Drive lokale Sync-Ordner
+  [
+    process.env.OneDrive,
+    process.env.OneDriveConsumer,
+    process.env.OneDriveCommercial,
+    path.join(home, "OneDrive"),
+    path.join(home, "Google Drive"),
+    path.join(home, "Meine Ablage"),
+    "G:\\Meine Ablage",
+    "G:\\My Drive"
+  ].forEach((d) => addDir(d, 2));
+
+  // AppData & Windows-Programme für Cloud-Configs & Tools
+  const appData = process.env.APPDATA || "";
+  const localAppData = process.env.LOCALAPPDATA || "";
+  const progFiles = process.env.ProgramFiles || "";
+  const progFiles86 = process.env["ProgramFiles(x86)"] || "";
+  [
+    app.getPath("userData"),
+    appData && path.join(appData, "FitnessKind Studio Manager"),
+    appData && path.join(appData, "FitnessKind Member App"),
+    appData && path.join(appData, "FitnessKind Together Coding"),
+    appData && path.join(appData, "FitnessKind WebTool"),
+    appData && path.join(appData, "FitnessKind App"),
+    localAppData && path.join(localAppData, "Programs"),
+    localAppData && path.join(localAppData, "Android"),
+    progFiles && path.join(progFiles, "Android"),
+    progFiles && path.join(progFiles, "Git"),
+    progFiles && path.join(progFiles, "nodejs"),
+    progFiles86 && path.join(progFiles86, "Android")
+  ].forEach((d) => addDir(d, 2));
+
+  // Top-Level-Projektordner auf gängigen Windows-Laufwerken (flach & sicher ohne Systemordner)
+  if (process.platform === "win32") {
+    ["C:\\", "D:\\", "E:\\", "F:\\", "G:\\"].forEach((drv) => addDir(drv, 2));
+  }
+  return list;
+}
+
+const SKIP_SCAN_DIRS = new Set([
+  "node_modules", ".git", "windows", "system32", "syswow64", "winsxs", "programdata",
+  "perflogs", "$recycle.bin", "system volume information", "recovery", "msocache",
+  "temp", "tmp", "cache", "caches", "code cache", "gpucache", "crashpad", "blob_storage",
+  "appdata", ".gradle", ".m2", ".npm", ".cache", "build", "target", "out", "__pycache__",
+  "venv", ".venv", "backups"
+]);
+
+function isRepoCheckoutQuality(dirPath, tool) {
+  let score = 1;
+  try {
+    if (fs.existsSync(path.join(dirPath, ".git"))) score += 5;
+    if (fs.existsSync(path.join(dirPath, "README.md"))) score += 2;
+    if (tool.id === "fitnesskind-android" && (fs.existsSync(path.join(dirPath, "settings.gradle")) || fs.existsSync(path.join(dirPath, "settings.gradle.kts")))) score += 4;
+    if (tool.id !== "fitnesskind-android" && (fs.existsSync(path.join(dirPath, "package.json")) || fs.existsSync(path.join(dirPath, "app", "index.html")))) score += 4;
+    if (/backup|wiederhergestellt|paket-speicher/i.test(dirPath)) score -= 6;
+  } catch (_) {}
+  return score;
+}
+
+// EXPLICIT OPT-IN PC SEARCH ONLY — vollständig asynchron & präzise auch OHNE manuell hinzugefügte Ordner!
 ipcMain.handle("tc:scanApprovedPaths", async (_ev, payload) => {
-  const { consentConfirmed, approvedRoots } = payload || {};
+  const { consentConfirmed, approvedRoots, scope = "all", autoFullPc = true } = payload || {};
   if (consentConfirmed !== true) {
     return {
       ok: false,
-      error: "PC-Suche wurde ohne ausdrückliche Zustimmung abgelehnt. Bitte zuerst freigegebene Ordner bestätigen."
-    };
-  }
-  const roots = Array.isArray(approvedRoots)
-    ? approvedRoots.map((r) => String(r || "").trim()).filter((r) => r && fs.existsSync(r))
-    : [];
-  if (!roots.length) {
-    return {
-      ok: false,
-      error: "Bitte mindestens einen existierenden Ordner für die Suche freigeben."
+      error: "PC-Suche wurde ohne ausdrückliche Freigabe abgelehnt. Bitte zuerst die Freigabe-Checkbox bestätigen."
     };
   }
 
+  const cur = readConfig();
+  const manualRoots = Array.isArray(approvedRoots)
+    ? approvedRoots.map((r) => String(r || "").trim()).filter((r) => r && fs.existsSync(r))
+    : [];
+
+  const scanEntries = [];
+  const seenEntries = new Set();
+  const pushEntry = (dir, maxDepth) => {
+    const norm = path.normalize(dir);
+    const key = process.platform === "win32" ? norm.toLowerCase() : norm;
+    if (seenEntries.has(key)) return;
+    seenEntries.add(key);
+    scanEntries.push({ dir: norm, maxDepth });
+  };
+
+  // Manuelle Ordner zuerst (höchste Priorität), danach automatisch alle Standard-PC-Orte
+  manualRoots.forEach((r) => pushEntry(r, 3));
+  if (autoFullPc || !manualRoots.length) {
+    collectDefaultPcScanRoots(cur).forEach((entry) => pushEntry(entry.dir, entry.maxDepth));
+  }
+
+  if (!scanEntries.length) {
+    return {
+      ok: false,
+      error: "Es wurden keine zugänglichen Verzeichnisse für die Suche gefunden."
+    };
+  }
+
+  const wantPaths = scope === "all" || scope === "paths";
+  const wantConnections = scope === "all" || scope === "connections";
+  const wantPackages = scope === "all" || scope === "packages";
+
   const found = {
+    scope,
+    autoFullPc: Boolean(autoFullPc || !manualRoots.length),
     androidStudio: "",
     git: "",
     node: "",
+    gh: "",
+    githubOwner: "",
+    workspaceRoot: "",
     repos: {},
-    scannedRoots: roots,
+    cloudConfig: null,
+    cloudConfigSource: "",
+    cloudConfigSources: [],
+    packageStore: {
+      localDir: "",
+      googleDriveFolderUrl: "",
+      oneDriveFolderUrl: "",
+      discoveredPackagesCount: 0
+    },
+    scannedRootsCount: scanEntries.length,
+    scannedDirsCount: 0,
+    scannedRoots: scanEntries.slice(0, 25).map((e) => e.dir),
     checkedAt: formatBerlinNow()
   };
 
-  const whichCmd = process.platform === "win32" ? "where" : "which";
-  const [gitRes, nodeRes] = await Promise.all([
-    execAsync(whichCmd, ["git"], { timeout: 4000 }),
-    execAsync(whichCmd, ["node"], { timeout: 4000 })
-  ]);
-  if (gitRes.ok && gitRes.stdout) found.git = gitRes.stdout.split(/\r?\n/)[0].trim();
-  if (nodeRes.ok && nodeRes.stdout) found.node = nodeRes.stdout.split(/\r?\n/)[0].trim();
+  // 1. CLI-Tools & Android Studio schnell erkennen
+  if (wantPaths || wantConnections) {
+    const whichCmd = process.platform === "win32" ? "where" : "which";
+    const [gitRes, nodeRes, ghRes] = await Promise.all([
+      execAsync(whichCmd, ["git"], { timeout: 4000 }),
+      execAsync(whichCmd, ["node"], { timeout: 4000 }),
+      execAsync(whichCmd, ["gh"], { timeout: 4000 })
+    ]);
+    if (gitRes.ok && gitRes.stdout) found.git = gitRes.stdout.split(/\r?\n/)[0].trim();
+    if (nodeRes.ok && nodeRes.stdout) found.node = nodeRes.stdout.split(/\r?\n/)[0].trim();
+    if (ghRes.ok && ghRes.stdout) found.gh = ghRes.stdout.split(/\r?\n/)[0].trim();
 
-  // Bounded depth-2 async search strictly inside user-approved directories
-  const repoNames = new Set(MANAGED_TOOLS.map((t) => t.repo.toLowerCase()));
-  const queue = roots.map((dir) => ({ dir, depth: 0 }));
+    if (!found.git && process.platform === "win32" && fs.existsSync("C:\\Program Files\\Git\\cmd\\git.exe")) {
+      found.git = "C:\\Program Files\\Git\\cmd\\git.exe";
+    }
+    if (!found.node && process.platform === "win32" && fs.existsSync("C:\\Program Files\\nodejs\\node.exe")) {
+      found.node = "C:\\Program Files\\nodejs\\node.exe";
+    }
+    const resolvedStudio = resolveAndroidStudioExe(cur);
+    if (resolvedStudio) found.androidStudio = resolvedStudio;
+
+    if (wantConnections && found.gh) {
+      const ghUser = await execAsync("gh", ["api", "user", "--jq", ".login"], { timeout: 4000 });
+      if (ghUser.ok && ghUser.stdout && /^[a-zA-Z0-9-]+$/.test(ghUser.stdout.trim())) {
+        found.githubOwner = ghUser.stdout.trim();
+      }
+    }
+  }
+
+  // 2. Direkte Cloud-Config-Prüfung in AppData / Projekt-Standardpfaden
+  const cloudCandidates = [];
+  const considerCloudFile = (filePath) => {
+    try {
+      if (!filePath || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return;
+      const raw = fs.readFileSync(filePath, "utf8");
+      const parsed = parseCloudConfigContent(raw, filePath);
+      if (!parsed) return;
+      const stat = fs.statSync(filePath);
+      const score = (parsed.projectId === "fitnessapp-c2e81" ? 100 : 10)
+        + (parsed.appId ? 5 : 0)
+        + (parsed.storageBucket ? 3 : 0);
+      cloudCandidates.push({ config: parsed, source: filePath, score, mtimeMs: stat.mtimeMs || 0 });
+    } catch (_) {}
+  };
+
+  if (wantConnections) {
+    const appData = process.env.APPDATA || "";
+    const directCloudDirs = [
+      app.getPath("userData"),
+      path.join(__dirname, "renderer"),
+      appData && path.join(appData, "FitnessKind Studio Manager"),
+      appData && path.join(appData, "FitnessKind Member App"),
+      appData && path.join(appData, "FitnessKind Together Coding"),
+      appData && path.join(appData, "FitnessKind WebTool"),
+      appData && path.join(appData, "FitnessKind App")
+    ].filter(Boolean);
+    for (const d of directCloudDirs) {
+      considerCloudFile(path.join(d, "cloud-config.local.json"));
+      considerCloudFile(path.join(d, "cloud-config.local.js"));
+    }
+  }
+
+  // 3. Direkte OneDrive- & Google-Drive-Sync-Erkennung für den Paket-Speicher
+  if (wantPackages) {
+    const home = os.homedir();
+    const pickBestSubdir = (baseDir) => {
+      if (!baseDir || !fs.existsSync(baseDir)) return "";
+      const preferred = [
+        path.join(baseDir, "FitnessKind-Pakete"),
+        path.join(baseDir, "FitnessKind Pakete"),
+        path.join(baseDir, "FitnessKind"),
+        path.join(baseDir, "Paket-Speicher")
+      ];
+      for (const p of preferred) {
+        try {
+          if (fs.existsSync(p) && fs.statSync(p).isDirectory()) return p;
+        } catch (_) {}
+      }
+      return baseDir;
+    };
+
+    const oneDriveBase = [
+      process.env.OneDrive,
+      process.env.OneDriveConsumer,
+      process.env.OneDriveCommercial,
+      path.join(home, "OneDrive")
+    ].find((p) => p && fs.existsSync(p));
+    if (oneDriveBase) {
+      found.packageStore.oneDriveFolderUrl = pickBestSubdir(oneDriveBase);
+    }
+
+    const gDriveBase = [
+      "G:\\Meine Ablage",
+      "G:\\My Drive",
+      path.join(home, "Google Drive"),
+      path.join(home, "Meine Ablage")
+    ].find((p) => p && fs.existsSync(p));
+    if (gDriveBase) {
+      found.packageStore.googleDriveFolderUrl = pickBestSubdir(gDriveBase);
+    }
+  }
+
+  // 4. Kontrollierte, asynchrone Tiefensuche (ohne UI-Freeze, überspringt System-/Cache-Ordner)
+  const repoNames = new Set(MANAGED_TOOLS.filter((t) => !isSelfAppTool(t)).map((t) => t.repo.toLowerCase()));
+  const repoScores = {};
+  const queue = scanEntries.map((e) => ({ dir: e.dir, depth: 0, maxDepth: e.maxDepth }));
   const visited = new Set();
   let scannedDirs = 0;
+  let bestPkgDirScore = -1;
+  const discoveredPkgFiles = new Set();
 
-  while (queue.length > 0 && scannedDirs < 600) {
-    const { dir, depth } = queue.shift();
-    if (visited.has(dir) || depth > 2) continue;
-    visited.add(dir);
+  while (queue.length > 0 && scannedDirs < 1200) {
+    const { dir, depth, maxDepth } = queue.shift();
+    const visitKey = process.platform === "win32" ? dir.toLowerCase() : dir;
+    if (visited.has(visitKey) || depth > maxDepth) continue;
+    visited.add(visitKey);
     scannedDirs += 1;
 
     let entries = [];
@@ -708,44 +1000,144 @@ ipcMain.handle("tc:scanApprovedPaths", async (_ev, payload) => {
     } catch (_) {
       continue;
     }
+
     for (const ent of entries) {
-      if (!ent.isDirectory()) continue;
       const nameLower = ent.name.toLowerCase();
-      if (nameLower === "node_modules" || nameLower === ".git" || nameLower === "dist" || nameLower.startsWith(".")) continue;
       const full = path.join(dir, ent.name);
-      if (repoNames.has(nameLower)) {
-        const tool = MANAGED_TOOLS.find((t) => t.repo.toLowerCase() === nameLower);
-        if (tool && !found.repos[tool.id]) {
-          found.repos[tool.id] = full;
+
+      if (ent.isFile()) {
+        if (wantConnections && (nameLower === "cloud-config.local.json" || nameLower === "cloud-config.local.js" || nameLower === "firebase-applet-config.json")) {
+          considerCloudFile(full);
+        }
+        if (wantPackages) {
+          if (nameLower === "packages-manifest.json") {
+            const score = 100;
+            if (score > bestPkgDirScore) {
+              bestPkgDirScore = score;
+              found.packageStore.localDir = dir;
+            }
+          } else if (/(fitnesskind|webtoolfk|webappfk).*\.(exe|apk|zip)$/i.test(ent.name)) {
+            discoveredPkgFiles.add(full);
+          }
+        }
+        continue;
+      }
+
+      if (!ent.isDirectory()) continue;
+      if (SKIP_SCAN_DIRS.has(nameLower) || nameLower.startsWith(".") || nameLower.startsWith("$")) continue;
+
+      if (wantPaths && repoNames.has(nameLower)) {
+        const tool = MANAGED_TOOLS.find((t) => !isSelfAppTool(t) && t.repo.toLowerCase() === nameLower);
+        if (tool) {
+          const score = isRepoCheckoutQuality(full, tool);
+          if (!found.repos[tool.id] || score > (repoScores[tool.id] || -999)) {
+            found.repos[tool.id] = full;
+            repoScores[tool.id] = score;
+          }
+          // Auch direkt nach lokaler Cloud-Config in bekannten Repo-Unterordnern schauen
+          if (wantConnections) {
+            considerCloudFile(path.join(full, "app", "cloud-config.local.js"));
+            considerCloudFile(path.join(full, "app", "cloud-config.local.json"));
+            considerCloudFile(path.join(full, "renderer", "cloud-config.local.js"));
+            considerCloudFile(path.join(full, "renderer", "cloud-config.local.json"));
+          }
         }
       }
-      if (!found.androidStudio && (nameLower.includes("android studio") || nameLower === "android-studio")) {
+
+      if (wantPaths && !found.androidStudio && (nameLower.includes("android studio") || nameLower === "android-studio")) {
         const binWin = path.join(full, "bin", "studio64.exe");
         const binLin = path.join(full, "bin", "studio.sh");
         if (fs.existsSync(binWin)) found.androidStudio = binWin;
         else if (fs.existsSync(binLin)) found.androidStudio = binLin;
         else found.androidStudio = full;
       }
-      if (depth < 2) {
-        queue.push({ dir: full, depth: depth + 1 });
+
+      if (wantPackages && (nameLower === "paket-speicher" || nameLower === "fitnesskind-pakete" || nameLower === "fitnesskind pakete" || nameLower === "packages")) {
+        const score = nameLower.includes("paket") ? 50 : 20;
+        if (score > bestPkgDirScore) {
+          bestPkgDirScore = score;
+          found.packageStore.localDir = full;
+        }
+      }
+
+      if (depth < maxDepth) {
+        queue.push({ dir: full, depth: depth + 1, maxDepth });
       }
     }
-    if (scannedDirs % 20 === 0) {
+
+    if (scannedDirs % 25 === 0) {
       await new Promise((r) => setImmediate(r));
     }
   }
 
-  const cur = readConfig();
-  await writeConfig({
-    scanConsentGiven: true,
-    approvedScanRoots: roots,
-    toolPaths: {
+  found.scannedDirsCount = scannedDirs;
+
+  // 5. Gemeinsamen Workspace-Ordner aus gefundenen Repos ableiten
+  const repoPaths = Object.values(found.repos);
+  if (repoPaths.length > 0) {
+    const parentCounts = {};
+    repoPaths.forEach((rp) => {
+      const parent = path.dirname(rp);
+      parentCounts[parent] = (parentCounts[parent] || 0) + 1;
+    });
+    const bestParent = Object.entries(parentCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (bestParent) found.workspaceRoot = bestParent;
+
+    // GitHub-Owner aus git remote origin auslesen, falls noch nicht bekannt
+    if (wantConnections && !found.githubOwner) {
+      const rem = await execAsync("git", ["-C", repoPaths[0], "remote", "get-url", "origin"], { timeout: 3000 });
+      if (rem.ok && rem.stdout) {
+        const m = rem.stdout.match(/github\.com[:/]([^/]+)\//i);
+        if (m && m[1]) found.githubOwner = m[1].trim();
+      }
+    }
+  }
+
+  // 6. Beste Cloud-Konfiguration auswählen (ohne jemals Roh-Schlüssel zu loggen)
+  if (cloudCandidates.length > 0) {
+    cloudCandidates.sort((a, b) => (b.score - a.score) || (b.mtimeMs - a.mtimeMs));
+    found.cloudConfig = cloudCandidates[0].config;
+    found.cloudConfigSource = cloudCandidates[0].source;
+    found.cloudConfigSources = Array.from(new Set(cloudCandidates.map((c) => c.source))).slice(0, 8);
+  }
+
+  // 7. Paket-Speicher Fallback auf <workspaceRoot>/Paket-Speicher
+  if (wantPackages) {
+    if (!found.packageStore.localDir) {
+      const baseWs = found.workspaceRoot || cur.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte");
+      found.packageStore.localDir = path.join(baseWs, "Paket-Speicher");
+    }
+    found.packageStore.discoveredPackagesCount = discoveredPkgFiles.size;
+  }
+
+  // 8. Gefundene Werte sauber in die lokale Konfiguration übernehmen
+  const configPatch = {
+    scanConsentGiven: true
+  };
+  if (manualRoots.length > 0) {
+    configPatch.approvedScanRoots = manualRoots;
+  }
+  if (wantPaths) {
+    if (found.workspaceRoot) configPatch.workspaceRoot = found.workspaceRoot;
+    configPatch.toolPaths = {
       androidStudio: found.androidStudio || cur.toolPaths.androidStudio,
       git: found.git || cur.toolPaths.git,
       node: found.node || cur.toolPaths.node,
       repos: { ...cur.toolPaths.repos, ...found.repos }
-    }
-  });
+    };
+  }
+  if (wantConnections && found.githubOwner) {
+    configPatch.githubOwner = found.githubOwner;
+  }
+  if (wantPackages) {
+    configPatch.packageStore = {
+      ...cur.packageStore,
+      localDir: found.packageStore.localDir || cur.packageStore.localDir,
+      googleDriveFolderUrl: cur.packageStore.googleDriveFolderUrl || found.packageStore.googleDriveFolderUrl,
+      oneDriveFolderUrl: cur.packageStore.oneDriveFolderUrl || found.packageStore.oneDriveFolderUrl
+    };
+  }
+  await writeConfig(configPatch);
 
   return { ok: true, found };
 });
@@ -1605,6 +1997,68 @@ function execGitWithProgress(args, opts, onProgress) {
   });
 }
 
+async function syncWindowsAppLiveRenderer(tool, targetDir, headShort) {
+  if (!tool || !targetDir || !fs.existsSync(targetDir)) return { synced: [] };
+  const appDataBase = process.env.APPDATA || path.dirname(app.getPath("userData"));
+  if (!appDataBase) return { synced: [] };
+
+  const targets = [];
+  if (tool.repo === "WebToolFKWindowsApp") {
+    const src = path.join(targetDir, "renderer");
+    if (fs.existsSync(path.join(src, "index.html"))) {
+      targets.push({ src, dest: path.join(appDataBase, "FitnessKind Studio Manager", "live-renderer"), appName: "FitnessKind Studio Manager" });
+    }
+  } else if (tool.repo === "WebAppFKWindowsApp") {
+    const src = path.join(targetDir, "renderer");
+    if (fs.existsSync(path.join(src, "webapp.html"))) {
+      targets.push({ src, dest: path.join(appDataBase, "FitnessKind Member App", "live-renderer"), appName: "FitnessKind Member App" });
+    }
+  } else if (tool.repo === "WebToolFK") {
+    const src = path.join(targetDir, "app");
+    if (fs.existsSync(path.join(src, "index.html"))) {
+      targets.push({ src, dest: path.join(appDataBase, "FitnessKind Studio Manager", "live-renderer"), appName: "FitnessKind Studio Manager" });
+    }
+    if (fs.existsSync(path.join(src, "webapp.html"))) {
+      targets.push({ src, dest: path.join(appDataBase, "FitnessKind Member App", "live-renderer"), appName: "FitnessKind Member App" });
+    }
+  }
+
+  const synced = [];
+  for (const t of targets) {
+    try {
+      await fsp.mkdir(t.dest, { recursive: true });
+      const entries = await fsp.readdir(t.src, { withFileTypes: true });
+      for (const ent of entries) {
+        const lower = ent.name.toLowerCase();
+        if (lower === "cloud-config.local.js" || lower === "cloud-config.local.json" || lower === "src" || lower === "build.gradle.kts" || lower === ".gitignore" || lower === "proguard-rules.pro") {
+          continue;
+        }
+        const fromPath = path.join(t.src, ent.name);
+        const toPath = path.join(t.dest, ent.name);
+        if (ent.isDirectory()) {
+          await copyDirRecursiveAsync(fromPath, toPath);
+        } else if (ent.isFile()) {
+          await fsp.copyFile(fromPath, toPath);
+        }
+      }
+      await fsp.writeFile(
+        path.join(t.dest, "live-meta.json"),
+        JSON.stringify({
+          sourceRepo: tool.repo,
+          commit: headShort || "",
+          syncedAt: formatBerlinNow(),
+          syncedAtMs: Date.now()
+        }, null, 2),
+        "utf8"
+      );
+      synced.push(t.appName);
+    } catch (err) {
+      logMainProcessError(`sync-live-renderer:${t.appName}`, err);
+    }
+  }
+  return { synced };
+}
+
 async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
   downloadAbortRequested = false;
   const willLaunch = Boolean(opts && opts.willLaunch);
@@ -1643,7 +2097,7 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
     if (!cloneRes.ok || cloneRes.aborted || downloadAbortRequested) {
       const reason = cloneRes.stderr || cloneRes.stdout || "Unbekannter Fehler";
       abortAllActiveDownloads(`Download wegen Fehler abgebrochen: ${reason}`);
-      // Unvollstaendigen abgebrochenen Download-Ordner sauber entfernen
+      // Unvollständigen abgebrochenen Download-Ordner sauber entfernen
       try { await fsp.rm(targetDir, { recursive: true, force: true }); } catch (_) {}
       emitToolUpdateProgress(tool.id, { percent: 0, error: true, aborted: true, done: true, message: `Download wegen Fehler abgebrochen: ${reason}` });
       return {
@@ -1653,18 +2107,20 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
         restartHint: tool.restartHint
       };
     }
-    emitToolUpdateProgress(tool.id, { percent: willLaunch ? 90 : 95, message: "Speichere lokalen Projektpfad..." });
+    emitToolUpdateProgress(tool.id, { percent: willLaunch ? 90 : 95, message: "Speichere lokalen Projektpfad & synce Desktop-UI..." });
     await writeConfig({ toolPaths: { repos: { [tool.id]: targetDir } } });
     const headClone = await execAsync("git", ["-C", targetDir, "rev-parse", "--short", "HEAD"], { timeout: 4000 });
     const headShort = headClone.ok ? headClone.stdout : "";
+    const liveSync = await syncWindowsAppLiveRenderer(tool, targetDir, headShort);
     if (!willLaunch) {
-      emitToolUpdateProgress(tool.id, { percent: 100, done: true, message: `Heruntergeladen${headShort ? " (" + headShort + ")" : ""}.` });
+      emitToolUpdateProgress(tool.id, { percent: 100, done: true, message: `Heruntergeladen${headShort ? " (" + headShort + ")" : ""}${liveSync.synced.length ? " · Desktop-App live synchronisiert" : ""}.` });
     }
     return {
       ok: true,
       action: "clone",
       targetDir,
       headShort,
+      liveSyncedApps: liveSync.synced,
       output: cloneRes.stdout || "Repository erfolgreich heruntergeladen.",
       restartHint: tool.restartHint,
       completedAt: formatBerlinNow()
@@ -1722,16 +2178,18 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
     ]);
     if (localSha.ok && remoteSha.ok && localSha.stdout && localSha.stdout === remoteSha.stdout) {
       const shortSha = localSha.stdout.slice(0, 7);
+      const liveSync = await syncWindowsAppLiveRenderer(tool, targetDir, shortSha);
       emitToolUpdateProgress(tool.id, {
         percent: willLaunch ? 90 : 100,
         done: !willLaunch,
-        message: `Bereits auf dem neuesten Stand (${shortSha}).`
+        message: `Bereits auf dem neuesten Stand (${shortSha})${liveSync.synced.length ? " · Desktop-App synchronisiert" : ""}.`
       });
       return {
         ok: true,
         action: "already_up_to_date",
         targetDir,
         headShort: shortSha,
+        liveSyncedApps: liveSync.synced,
         output: `Bereits auf dem neuesten Stand (${shortSha}).`,
         restartHint: tool.restartHint,
         completedAt: formatBerlinNow()
@@ -1798,10 +2256,11 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
 
   const headAfter = await execAsync("git", ["-C", targetDir, "rev-parse", "--short", "HEAD"], { timeout: 4000 });
   const headShort = headAfter.ok ? headAfter.stdout : "";
+  const liveSync = await syncWindowsAppLiveRenderer(tool, targetDir, headShort);
   emitToolUpdateProgress(tool.id, {
     percent: willLaunch ? 92 : 100,
     done: !willLaunch,
-    message: `Aktualisiert${headShort ? " (" + headShort + ")" : ""}.`
+    message: `Aktualisiert${headShort ? " (" + headShort + ")" : ""}${liveSync.synced.length ? " · Desktop-App live synchronisiert" : ""}.`
   });
   return {
     ok: true,
@@ -1809,6 +2268,7 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
     targetDir,
     backupDir,
     headShort,
+    liveSyncedApps: liveSync.synced,
     stashedLocalChanges: dirtyLines.length > 0,
     output: pullRes.stdout || "Repository erfolgreich aktualisiert.",
     restartHint: tool.restartHint,
