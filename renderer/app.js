@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 22:55 Uhr MEZ";
+  const APP_STAND = "18.12.2026 23:06 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const SELF_APP_ID = "FitnessKindTogetherCoding";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";

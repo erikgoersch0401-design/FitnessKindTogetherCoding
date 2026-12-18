@@ -12,7 +12,7 @@ if (process.platform === "win32") {
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 22:55 Uhr MEZ";
+const APP_STAND = "18.12.2026 23:06 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -1985,8 +1985,9 @@ function resolveToolShortcutTarget(toolId, cfg) {
   const repoDir = getToolDir(cfg || readConfig(), tool);
   const iconCandidates = [
     path.join(repoDir, "build", "icon.ico"),
+    process.resourcesPath ? path.join(process.resourcesPath, "icon.ico") : "",
     path.join(__dirname, "build", "icon.ico")
-  ];
+  ].filter(Boolean);
   const iconPath = iconCandidates.find((p) => { try { return fs.existsSync(p); } catch (_) { return false; } }) || "";
 
   if (isSelfAppTool(tool)) {
