@@ -1,14 +1,26 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 20:30 Uhr MEZ";
+  const APP_STAND = "18.12.2026 22:18 Uhr MEZ";
   const APP_VERSION = "1.0.0";
+  const SELF_APP_ID = "FitnessKindTogetherCoding";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
   const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
   const LS_SESSION_KEY = "fk_tc_session_v1";
   const LS_BROWSER_CFG_KEY = "fk_tc_browser_cfg_v1";
   const LS_BROWSER_PKGS_KEY = "fk_tc_browser_pkgs_v1";
 
+  function isSelfApp(toolOrId) {
+    if (!toolOrId) return false;
+    if (typeof toolOrId === "string") {
+      return toolOrId.trim().toLowerCase() === SELF_APP_ID.toLowerCase();
+    }
+    if (toolOrId.isSelfApp === true) return true;
+    const id = String(toolOrId.id || toolOrId.repo || "").trim().toLowerCase();
+    return id === SELF_APP_ID.toLowerCase();
+  }
+
+  // Nur die 4 verwalteten FitnessKind-Projekte — Together Coding erkennt sich selbst und wird ueber den eigenen Update-Button oben aktualisiert.
   const DEFAULT_TOOLS = [
     {
       id: "FitnessKindV6",
@@ -41,14 +53,6 @@
       branch: "main",
       kind: "windows-electron",
       restartHint: "Nach dem Update die Member-App schliessen und neu starten."
-    },
-    {
-      id: "FitnessKindTogetherCoding",
-      name: "FitnessKind Together Coding",
-      repo: "FitnessKindTogetherCoding",
-      branch: "main",
-      kind: "together-coding",
-      restartHint: "UI-Updates werden sofort live ohne Neustart uebernommen; nur bei Electron-Kern-Updates startet der Installer neu."
     }
   ];
 
@@ -579,16 +583,16 @@
       if (state.isDesktop) {
         const res = await window.FKTogetherDesktop.fetchRepoReadmes();
         if (res && res.ok) {
-          state.tools = res.tools || [];
+          state.tools = (res.tools || []).filter((t) => !isSelfApp(t));
           state.lastReadmeCheckAt = res.checkedAt || now;
         } else {
           showGlobalError("README-Pruefung fehlgeschlagen.");
         }
       } else {
-        // Browser mode: alle 5 Repos PARALLEL abfragen mit 5s Timeout
+        // Browser mode: alle verwalteten Repos PARALLEL abfragen mit 5s Timeout
         const owner = state.config.githubOwner || "erikgoersch0401-design";
         state.tools = await Promise.all(
-          DEFAULT_TOOLS.map(async (t) => {
+          DEFAULT_TOOLS.filter((t) => !isSelfApp(t)).map(async (t) => {
             let remoteReadme = null;
             let remoteError = "";
             const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -644,7 +648,7 @@
 
   function isToolVerifiedUpToDate(t) {
     if (!t) return false;
-    if (t.id === "FitnessKindTogetherCoding") {
+    if (isSelfApp(t)) {
       if (lastSelfUpdateInfo && lastSelfUpdateInfo.ok) {
         return !lastSelfUpdateInfo.hasUpdate;
       }
@@ -657,14 +661,15 @@
 
   function isToolUpdateNeeded(t) {
     if (!t) return false;
-    if (t.id === "FitnessKindTogetherCoding" && lastSelfUpdateInfo && lastSelfUpdateInfo.ok) {
+    if (isSelfApp(t) && lastSelfUpdateInfo && lastSelfUpdateInfo.ok) {
       return Boolean(lastSelfUpdateInfo.hasUpdate);
     }
     return Boolean(t.updateAvailable || !t.localExists);
   }
 
   function renderToolsDashboard() {
-    const tools = state.tools.length ? state.tools : DEFAULT_TOOLS.map((t) => ({ ...t, checkedAt: state.lastReadmeCheckAt || formatBerlinNow() }));
+    const rawTools = state.tools.length ? state.tools : DEFAULT_TOOLS.map((t) => ({ ...t, checkedAt: state.lastReadmeCheckAt || formatBerlinNow() }));
+    const tools = rawTools.filter((t) => !isSelfApp(t));
     const updatesCount = tools.filter((t) => isToolUpdateNeeded(t) && t.localExists).length;
     const outdatedOrMissingCount = tools.filter((t) => !isToolVerifiedUpToDate(t)).length;
     const localCount = tools.filter((t) => t.localExists).length;
@@ -1124,39 +1129,33 @@
       await checkSelfUpdate(true);
     }
 
-    const tools = state.tools.length ? state.tools : DEFAULT_TOOLS;
+    const tools = (state.tools.length ? state.tools : DEFAULT_TOOLS).filter((t) => !isSelfApp(t));
     const targets = tools.filter((t) => !isToolVerifiedUpToDate(t));
 
     if (targets.length === 0) {
-      showToolsLaunchStatus("Alle 5 FitnessKind-Programme sind laut GitHub/Cloud bereits auf dem aktuellsten Stand.", false);
+      showToolsLaunchStatus("Alle verwalteten FitnessKind-Programme sind laut GitHub/Cloud bereits auf dem aktuellsten Stand.", false);
       renderToolsDashboard();
       return;
     }
-
-    // Together Coding immer als LETZTES in die Warteschlange legen, damit die anderen 4 Repos sauber durchlaufen bevor sich die App neu laedt
-    const ordered = [
-      ...targets.filter((t) => t.id !== "FitnessKindTogetherCoding"),
-      ...targets.filter((t) => t.id === "FitnessKindTogetherCoding")
-    ];
 
     state.queueHistory = [];
     state.queueTotalCount = 0;
     state.queueDoneCount = 0;
 
-    ordered.forEach((t) => {
+    targets.forEach((t) => {
       enqueueToolTask(t.id, "update_only", { allowWithBackup: false, batch: true });
     });
-    showToolsLaunchStatus(`Update-Warteschlange gestartet: ${ordered.length} Programm(e) werden nacheinander aktualisiert.`, false);
+    showToolsLaunchStatus(`Update-Warteschlange gestartet: ${targets.length} Programm(e) werden nacheinander aktualisiert.`, false);
   }
 
   function handleUpdateAndOpenTool(toolId, allowWithBackup) {
+    if (isSelfApp(toolId)) {
+      checkSelfUpdate(false);
+      return;
+    }
     const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
     if (!tool) return;
     if (!state.isDesktop || !window.FKTogetherDesktop || typeof window.FKTogetherDesktop.updateAndOpenTool !== "function") {
-      if (tool.id === "FitnessKindTogetherCoding") {
-        checkSelfUpdate(false);
-        return;
-      }
       handleToolDownloadOrUpdate(toolId, allowWithBackup);
       return;
     }
@@ -1164,6 +1163,10 @@
   }
 
   function handleToolDownloadOrUpdate(toolId, allowWithBackup) {
+    if (isSelfApp(toolId)) {
+      checkSelfUpdate(false);
+      return;
+    }
     const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
     if (!tool) return;
     if (!state.isDesktop) {
@@ -1995,7 +1998,10 @@
          <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprueft: ${esc(info.checkedAt)}</p>
          ${buildPostUpdateOptionsHtml()}
          <div id="tcSelfUpdateProgressWrap" class="tc-hidden" style="margin-top:12px;">
-           <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;margin-bottom:6px;">Update laeuft...</div>
+           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+             <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;">Update laeuft...</div>
+             <button type="button" id="tcBtnAbortSelfUpdate" class="tc-btn tc-hidden" style="padding:4px 10px;font-size:12px;border-color:#dc2626;color:#991b1b;">Download abbrechen</button>
+           </div>
            <div style="background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;">
              <div id="tcSelfUpdateProgressBar" style="background:#dc2626;height:100%;width:0%;transition:width .2s;"></div>
            </div>
@@ -2049,7 +2055,10 @@
        <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprueft: ${esc(info.checkedAt)}</p>
        ${buildPostUpdateOptionsHtml()}
        <div id="tcSelfUpdateProgressWrap" class="tc-hidden" style="margin-top:12px;">
-         <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;margin-bottom:6px;">Update laeuft...</div>
+         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+           <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;">Update laeuft...</div>
+           <button type="button" id="tcBtnAbortSelfUpdate" class="tc-btn tc-hidden" style="padding:4px 10px;font-size:12px;border-color:#dc2626;color:#991b1b;">Download abbrechen</button>
+         </div>
          <div style="background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;">
            <div id="tcSelfUpdateProgressBar" style="background:#dc2626;height:100%;width:0%;transition:width .2s;"></div>
          </div>
@@ -2076,14 +2085,33 @@
     const postOpts = readPostUpdateOptionsFromDom();
     const wrap = $("tcSelfUpdateProgressWrap");
     const runTitle = $("tcSelfUpdateRunningTitle");
+    const abortBtn = $("tcBtnAbortSelfUpdate");
     const bar = $("tcSelfUpdateProgressBar");
     const txt = $("tcSelfUpdateProgressText");
     const fb = $("tcPostUpdateShortcutFeedback");
     const postAct = $("tcSelfUpdatePostActions");
     const ghWrap = $("tcSelfUpdateGhHelpWrap");
     if (wrap) wrap.classList.remove("tc-hidden");
-    if (runTitle) runTitle.textContent = "Update laeuft (Update is running)...";
-    if (bar) bar.style.width = "10%";
+    if (runTitle) {
+      runTitle.style.color = "#0f172a";
+      runTitle.textContent = "Update laeuft (Update is running)...";
+    }
+    if (abortBtn) {
+      abortBtn.classList.remove("tc-hidden");
+      abortBtn.disabled = false;
+      abortBtn.textContent = "Download abbrechen";
+      abortBtn.onclick = async () => {
+        abortBtn.disabled = true;
+        abortBtn.textContent = "Wird abgebrochen...";
+        if (window.FKTogetherDesktop && typeof window.FKTogetherDesktop.abortActiveDownload === "function") {
+          await window.FKTogetherDesktop.abortActiveDownload({ reason: "Download durch Nutzer abgebrochen." });
+        }
+      };
+    }
+    if (bar) {
+      bar.style.background = "#16a34a";
+      bar.style.width = "10%";
+    }
     if (txt) {
       txt.style.color = "#475569";
       txt.textContent = force ? "Erzwinge frischen Download des Installers..." : "Update wird gestartet...";
@@ -2101,8 +2129,16 @@
         pinTaskbar: postOpts.pinTaskbar
       });
       if (!res || !res.ok) {
-        const errText = res?.error || "Update fehlgeschlagen.";
-        if (runTitle) runTitle.textContent = "Update unterbrochen";
+        const errText = res?.error || "Update fehlgeschlagen — Download wurde abgebrochen.";
+        if (abortBtn) abortBtn.classList.add("tc-hidden");
+        if (runTitle) {
+          runTitle.style.color = "#991b1b";
+          runTitle.textContent = res?.aborted ? "Download abgebrochen (Fehler)" : "Update unterbrochen";
+        }
+        if (bar) {
+          bar.style.background = "#dc2626";
+          bar.style.width = "100%";
+        }
         if (txt) {
           txt.textContent = errText;
           txt.style.color = "#991b1b";
@@ -2112,16 +2148,29 @@
         }
         return;
       }
+      if (abortBtn) abortBtn.classList.add("tc-hidden");
       if (ghWrap) ghWrap.innerHTML = "";
       if (res.alreadyCurrent) {
-        if (runTitle) runTitle.textContent = "Bereits aktuell";
-        if (bar) bar.style.width = "100%";
+        if (runTitle) {
+          runTitle.style.color = "#166534";
+          runTitle.textContent = "Bereits aktuell";
+        }
+        if (bar) {
+          bar.style.background = "#16a34a";
+          bar.style.width = "100%";
+        }
         if (txt) txt.textContent = "Bereits aktuell!";
         return;
       }
       appendAudit("self_update_installed", `Together Coding aktualisiert (${res.mode}) -> ${res.newCommit || "neu"}.`);
-      if (runTitle) runTitle.textContent = "Update abgeschlossen";
-      if (bar) bar.style.width = "100%";
+      if (runTitle) {
+        runTitle.style.color = "#166534";
+        runTitle.textContent = "Update abgeschlossen";
+      }
+      if (bar) {
+        bar.style.background = "#16a34a";
+        bar.style.width = "100%";
+      }
       if (fb && res.shortcuts && res.shortcuts.details) {
         fb.textContent = res.shortcuts.details;
         fb.style.color = "#166534";
@@ -2158,12 +2207,24 @@
         }
       }
     } catch (err) {
-      if (runTitle) runTitle.textContent = "Update fehlgeschlagen";
+      if (abortBtn) abortBtn.classList.add("tc-hidden");
+      if (runTitle) {
+        runTitle.style.color = "#991b1b";
+        runTitle.textContent = "Download abgebrochen (Fehler)";
+      }
+      if (bar) {
+        bar.style.background = "#dc2626";
+        bar.style.width = "100%";
+      }
       if (txt) {
-        txt.textContent = "Fehler beim Update: " + (err?.message || String(err));
+        txt.textContent = "Download wegen Fehler abgebrochen: " + (err?.message || String(err));
         txt.style.color = "#991b1b";
       }
+      if (window.FKTogetherDesktop && typeof window.FKTogetherDesktop.abortActiveDownload === "function") {
+        try { await window.FKTogetherDesktop.abortActiveDownload({ reason: "Download wegen Fehler abgebrochen." }); } catch (_) {}
+      }
     } finally {
+      if (abortBtn) abortBtn.classList.add("tc-hidden");
       selfUpdateBusy = false;
     }
   }
@@ -2450,13 +2511,31 @@
       if (typeof window.FKTogetherDesktop.onSelfUpdateProgress === "function") {
         window.FKTogetherDesktop.onSelfUpdateProgress((p) => {
           const wrap = $("tcSelfUpdateProgressWrap");
+          const runTitle = $("tcSelfUpdateRunningTitle");
+          const abortBtn = $("tcBtnAbortSelfUpdate");
           const bar = $("tcSelfUpdateProgressBar");
           const txt = $("tcSelfUpdateProgressText");
           if (wrap) wrap.classList.remove("tc-hidden");
-          if (bar && typeof p.percent === "number") bar.style.width = `${Math.max(0, Math.min(100, p.percent))}%`;
+          if (p.error || p.aborted) {
+            if (abortBtn) abortBtn.classList.add("tc-hidden");
+            if (runTitle) {
+              runTitle.style.color = "#991b1b";
+              runTitle.textContent = "Download abgebrochen (Fehler)";
+            }
+            if (bar) {
+              bar.style.background = "#dc2626";
+              bar.style.width = "100%";
+            }
+          } else {
+            if (bar) {
+              bar.style.background = "#16a34a";
+              if (typeof p.percent === "number") bar.style.width = `${Math.max(0, Math.min(100, p.percent))}%`;
+            }
+            if (p.done && abortBtn) abortBtn.classList.add("tc-hidden");
+          }
           if (txt && p.message) {
             txt.textContent = p.message;
-            if (p.error) txt.style.color = "#991b1b";
+            txt.style.color = (p.error || p.aborted) ? "#991b1b" : (p.done ? "#166534" : "#475569");
           }
         });
       }

@@ -12,10 +12,31 @@ if (process.platform === "win32") {
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 20:30 Uhr MEZ";
+const APP_STAND = "18.12.2026 22:18 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
+const SELF_APP_DEF = {
+  id: SELF_REPO_NAME,
+  name: "FitnessKind Together Coding",
+  repo: SELF_REPO_NAME,
+  branch: "main",
+  kind: "together-coding",
+  isSelfApp: true,
+  restartHint: "UI-Updates werden sofort live ohne Neustart uebernommen; nur bei Electron-Kern-Updates startet der Installer neu."
+};
+
+function isSelfAppTool(toolOrId) {
+  if (!toolOrId) return false;
+  if (typeof toolOrId === "string") {
+    return toolOrId.trim().toLowerCase() === SELF_REPO_NAME.toLowerCase();
+  }
+  if (toolOrId.isSelfApp === true) return true;
+  const candidate = String(toolOrId.id || toolOrId.repo || "").trim().toLowerCase();
+  return candidate === SELF_REPO_NAME.toLowerCase();
+}
+
+// Nur die 4 verwalteten FitnessKind-Systeme — Together Coding erkennt sich selbst ueber SELF_APP_DEF und wird NICHT als separates System gelistet.
 const MANAGED_TOOLS = [
   {
     id: "FitnessKindV6",
@@ -48,14 +69,6 @@ const MANAGED_TOOLS = [
     branch: "main",
     kind: "windows-electron",
     restartHint: "Nach dem Update die Member-App vollstaendig schliessen und neu starten."
-  },
-  {
-    id: "FitnessKindTogetherCoding",
-    name: "FitnessKind Together Coding",
-    repo: "FitnessKindTogetherCoding",
-    branch: "main",
-    kind: "together-coding",
-    restartHint: "UI-Updates werden sofort live ohne Neustart uebernommen; nur bei Electron-Kern-Updates startet der Installer neu."
   }
 ];
 
@@ -544,7 +557,8 @@ ipcMain.handle("tc:getEnv", async () => {
     userDataDir: app.getPath("userData"),
     hasLocalCloudConfig: cloud.exists,
     localCloudConfig: cloud.config,
-    managedTools: MANAGED_TOOLS,
+    selfApp: SELF_APP_DEF,
+    managedTools: MANAGED_TOOLS.filter((t) => !isSelfAppTool(t)),
     config: cfg,
     checkedAt: formatBerlinNow()
   };
@@ -686,9 +700,9 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
   // Einmal vorab pruefen, ob gh ueberhaupt verfuegbar/angemeldet ist
   const ghState = await checkGhAuthCached(false);
 
-  // Alle 5 Repos PARALLEL abfragen (echter Commit-SHA + README)
+  // Alle verwalteten FitnessKind-Repos PARALLEL abfragen (Together Coding selbst wird ueber SELF_APP_DEF ausgeschlossen)
   const results = await Promise.all(
-    MANAGED_TOOLS.map(async (tool) => {
+    MANAGED_TOOLS.filter((t) => !isSelfAppTool(t)).map(async (tool) => {
       const localPath = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
         || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
       const localExists = fs.existsSync(localPath);
@@ -926,8 +940,103 @@ function parseGitProgressLine(chunkText) {
   return { phase, pct };
 }
 
+const activeDownloadProcesses = new Set();
+let downloadAbortRequested = false;
+
+function registerDownloadProcess(child) {
+  if (!child) return;
+  activeDownloadProcesses.add(child);
+  const cleanup = () => activeDownloadProcesses.delete(child);
+  child.once("close", cleanup);
+  child.once("exit", cleanup);
+  child.once("error", cleanup);
+}
+
+function abortAllActiveDownloads(reason = "Download abgebrochen.") {
+  downloadAbortRequested = true;
+  for (const child of Array.from(activeDownloadProcesses)) {
+    try {
+      if (process.platform === "win32" && child.pid) {
+        spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+      } else {
+        child.kill("SIGTERM");
+      }
+    } catch (_) {}
+  }
+  activeDownloadProcesses.clear();
+  return { ok: true, aborted: true, message: reason };
+}
+
+function getToolDir(cfg, tool) {
+  const c = cfg || readConfig();
+  return (c.toolPaths && c.toolPaths.repos && c.toolPaths.repos[tool.id])
+    || path.join(c.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
+}
+
+function execAsyncCancellable(cmd, args, opts = {}) {
+  const timeoutMs = Number((opts && opts.timeout) || 180000);
+  return new Promise((resolve) => {
+    if (downloadAbortRequested) {
+      return resolve({ ok: false, aborted: true, code: -1, stdout: "", stderr: "Download wurde abgebrochen." });
+    }
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+    let settled = false;
+    let child = null;
+    try {
+      child = spawn(cmd, args, {
+        cwd: opts && opts.cwd ? opts.cwd : undefined,
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "pipe"],
+        env: {
+          ...process.env,
+          GIT_TERMINAL_PROMPT: "0",
+          GCM_INTERACTIVE: "never",
+          GH_PROMPT_DISABLED: "1",
+          ...((opts && opts.env) || {})
+        }
+      });
+      registerDownloadProcess(child);
+    } catch (err) {
+      return resolve({ ok: false, aborted: false, code: -1, stdout: "", stderr: err && err.message ? err.message : String(err) });
+    }
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try { child.kill(); } catch (_) {}
+    }, timeoutMs);
+
+    if (child.stdout) child.stdout.on("data", (b) => { stdout += b.toString("utf8"); });
+    if (child.stderr) child.stderr.on("data", (b) => { stderr += b.toString("utf8"); });
+    child.on("error", (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ ok: false, aborted: downloadAbortRequested, code: -1, stdout: stdout.trim(), stderr: (err && err.message) || stderr.trim() });
+    });
+    child.on("close", (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const wasAborted = downloadAbortRequested;
+      resolve({
+        ok: !timedOut && !wasAborted && code === 0,
+        aborted: wasAborted,
+        code: typeof code === "number" ? code : -1,
+        stdout: opts && opts.rawStdout ? stdout : stdout.trim(),
+        stderr: wasAborted
+          ? "Download wurde abgebrochen."
+          : (timedOut ? "Zeitueberschreitung beim Download." : stderr.trim())
+      });
+    });
+  });
+}
+
 function execGitWithProgress(args, opts, onProgress) {
   return new Promise((resolve) => {
+    if (downloadAbortRequested) {
+      return resolve({ ok: false, aborted: true, stdout: "", stderr: "Download wurde abgebrochen.", code: -1 });
+    }
     const timeoutMs = (opts && opts.timeout) || 180000;
     let stdout = "";
     let stderr = "";
@@ -938,10 +1047,17 @@ function execGitWithProgress(args, opts, onProgress) {
       child = spawn("git", args, {
         cwd: opts && opts.cwd ? opts.cwd : undefined,
         windowsHide: true,
-        stdio: ["ignore", "pipe", "pipe"]
+        stdio: ["ignore", "pipe", "pipe"],
+        env: {
+          ...process.env,
+          GIT_TERMINAL_PROMPT: "0",
+          GCM_INTERACTIVE: "never",
+          GH_PROMPT_DISABLED: "1"
+        }
       });
+      registerDownloadProcess(child);
     } catch (err) {
-      return resolve({ ok: false, stdout: "", stderr: err && err.message ? err.message : String(err), code: -1 });
+      return resolve({ ok: false, aborted: false, stdout: "", stderr: err && err.message ? err.message : String(err), code: -1 });
     }
     const timer = setTimeout(() => {
       timedOut = true;
@@ -965,16 +1081,20 @@ function execGitWithProgress(args, opts, onProgress) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      resolve({ ok: false, stdout: stdout.trim(), stderr: (err && err.message) || stderr.trim(), code: -1 });
+      resolve({ ok: false, aborted: downloadAbortRequested, stdout: stdout.trim(), stderr: (err && err.message) || stderr.trim(), code: -1 });
     });
     child.on("close", (code) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      const wasAborted = downloadAbortRequested;
       resolve({
-        ok: !timedOut && code === 0,
+        ok: !timedOut && !wasAborted && code === 0,
+        aborted: wasAborted,
         stdout: stdout.trim(),
-        stderr: timedOut ? "Zeitueberschreitung bei Git-Befehl." : stderr.trim(),
+        stderr: wasAborted
+          ? "Download wurde abgebrochen."
+          : (timedOut ? "Zeitueberschreitung bei Git-Befehl." : stderr.trim()),
         code: typeof code === "number" ? code : -1
       });
     });
@@ -982,14 +1102,21 @@ function execGitWithProgress(args, opts, onProgress) {
 }
 
 async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
+  downloadAbortRequested = false;
   const willLaunch = Boolean(opts && opts.willLaunch);
+  if (isSelfAppTool(toolId)) {
+    return {
+      ok: false,
+      aborted: true,
+      error: "Together Coding ist die laufende Hauptanwendung selbst — bitte den Update-Button oben rechts verwenden."
+    };
+  }
   const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
-  if (!tool) return { ok: false, error: "Unbekanntes Tool." };
+  if (!tool) return { ok: false, aborted: true, error: "Unbekanntes Tool." };
 
   const cfg = readConfig();
   const owner = cfg.githubOwner || DEFAULT_OWNER;
-  const targetDir = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
-    || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
+  const targetDir = getToolDir(cfg, tool);
   const repoUrl = `https://github.com/${owner}/${tool.repo}.git`;
 
   if (!fs.existsSync(targetDir)) {
@@ -1009,11 +1136,16 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
         }
       }
     );
-    if (!cloneRes.ok) {
-      emitToolUpdateProgress(tool.id, { percent: 100, error: true, done: true, message: "Download fehlgeschlagen." });
+    if (!cloneRes.ok || cloneRes.aborted || downloadAbortRequested) {
+      const reason = cloneRes.stderr || cloneRes.stdout || "Unbekannter Fehler";
+      abortAllActiveDownloads(`Download wegen Fehler abgebrochen: ${reason}`);
+      // Unvollstaendigen abgebrochenen Download-Ordner sauber entfernen
+      try { await fsp.rm(targetDir, { recursive: true, force: true }); } catch (_) {}
+      emitToolUpdateProgress(tool.id, { percent: 0, error: true, aborted: true, done: true, message: `Download wegen Fehler abgebrochen: ${reason}` });
       return {
         ok: false,
-        error: `Download fehlgeschlagen: ${cloneRes.stderr || cloneRes.stdout}`,
+        aborted: true,
+        error: `Download wegen Fehler abgebrochen: ${reason}`,
         restartHint: tool.restartHint
       };
     }
@@ -1068,6 +1200,17 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
       }
     }
   );
+  if (!fetchRes.ok || fetchRes.aborted || downloadAbortRequested) {
+    const reason = fetchRes.stderr || fetchRes.stdout || "GitHub-Fetch fehlgeschlagen.";
+    abortAllActiveDownloads(`Download wegen Fehler abgebrochen: ${reason}`);
+    emitToolUpdateProgress(tool.id, { percent: 0, error: true, aborted: true, done: true, message: `Download wegen Fehler abgebrochen: ${reason}` });
+    return {
+      ok: false,
+      aborted: true,
+      error: `Download wegen Fehler abgebrochen: ${reason}`,
+      restartHint: tool.restartHint
+    };
+  }
   if (dirtyLines.length === 0 && fetchRes.ok) {
     const [localSha, remoteSha] = await Promise.all([
       execAsync("git", ["-C", targetDir, "rev-parse", "HEAD"], { timeout: 4000 }),
@@ -1099,8 +1242,9 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
   try {
     await copyDirRecursiveAsync(targetDir, backupDir);
   } catch (bkErr) {
-    emitToolUpdateProgress(tool.id, { percent: 100, error: true, done: true, message: "Backup fehlgeschlagen." });
-    return { ok: false, error: `Backup vor Update fehlgeschlagen: ${bkErr.message}` };
+    abortAllActiveDownloads(`Backup fehlgeschlagen: ${bkErr.message}`);
+    emitToolUpdateProgress(tool.id, { percent: 0, error: true, aborted: true, done: true, message: "Download wegen Backup-Fehler abgebrochen." });
+    return { ok: false, aborted: true, error: `Download wegen Backup-Fehler abgebrochen: ${bkErr.message}` };
   }
 
   if (dirtyLines.length > 0) {
@@ -1109,6 +1253,18 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
   }
   emitToolUpdateProgress(tool.id, { percent: 68, message: `Wechsle auf Branch ${tool.branch}...` });
   const checkoutRes = await execAsync("git", ["-C", targetDir, "checkout", tool.branch], { timeout: 15000 });
+  if (!checkoutRes.ok || downloadAbortRequested) {
+    const reason = checkoutRes.stderr || "Branch-Wechsel fehlgeschlagen.";
+    abortAllActiveDownloads(`Download wegen Fehler abgebrochen: ${reason}`);
+    emitToolUpdateProgress(tool.id, { percent: 0, error: true, aborted: true, done: true, message: `Download wegen Fehler abgebrochen (Backup gesichert): ${reason}` });
+    return {
+      ok: false,
+      aborted: true,
+      backupDir,
+      error: `Download wegen Fehler abgebrochen (Backup liegt sicher unter ${backupDir}): ${reason}`,
+      restartHint: tool.restartHint
+    };
+  }
   emitToolUpdateProgress(tool.id, { percent: 74, message: `Uebernehme Updates von GitHub (${tool.branch})...` });
   let lastPullPct = 74;
   const pullRes = await execGitWithProgress(
@@ -1123,12 +1279,15 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
     }
   );
 
-  if (!checkoutRes.ok || !pullRes.ok) {
-    emitToolUpdateProgress(tool.id, { percent: 100, error: true, done: true, message: "Update fehlgeschlagen (Backup gesichert)." });
+  if (!pullRes.ok || pullRes.aborted || downloadAbortRequested) {
+    const reason = pullRes.stderr || pullRes.stdout || "Git-Pull fehlgeschlagen.";
+    abortAllActiveDownloads(`Download wegen Fehler abgebrochen: ${reason}`);
+    emitToolUpdateProgress(tool.id, { percent: 0, error: true, aborted: true, done: true, message: `Download wegen Fehler abgebrochen (Backup gesichert): ${reason}` });
     return {
       ok: false,
+      aborted: true,
       backupDir,
-      error: `Update fehlgeschlagen (Backup liegt sicher unter ${backupDir}): ${pullRes.stderr || checkoutRes.stderr}`,
+      error: `Download wegen Fehler abgebrochen (Backup liegt sicher unter ${backupDir}): ${reason}`,
       restartHint: tool.restartHint
     };
   }
@@ -1228,15 +1387,13 @@ ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
 
 ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
   const { toolId, allowWithBackup } = payload || {};
-  const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
-  if (!tool) return { ok: false, error: "Unbekanntes Tool." };
 
-  // Fuer Together Coding selbst direkt den In-App-Updater ausfuehren
-  if (tool.id === "FitnessKindTogetherCoding") {
-    emitToolUpdateProgress(tool.id, { percent: 25, message: "Pruefe neuesten Together-Coding-Stand..." });
+  // Fuer Together Coding selbst direkt den In-App-Updater ausfuehren (wird nicht in MANAGED_TOOLS gelistet)
+  if (isSelfAppTool(toolId)) {
+    emitToolUpdateProgress(SELF_REPO_NAME, { percent: 25, message: "Pruefe neuesten Together-Coding-Stand..." });
     const check = await checkSelfUpdateCore({ forceFresh: true });
     if (check.ok && !check.hasUpdate) {
-      emitToolUpdateProgress(tool.id, { percent: 100, done: true, message: `Bereits aktuell (${check.remoteShortCommit}).` });
+      emitToolUpdateProgress(SELF_REPO_NAME, { percent: 100, done: true, message: `Bereits aktuell (${check.remoteShortCommit}).` });
       return {
         ok: true,
         action: "already_up_to_date",
@@ -1245,7 +1402,7 @@ ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
         completedAt: formatBerlinNow()
       };
     }
-    emitToolUpdateProgress(tool.id, { percent: 50, message: "Update gefunden — oeffne Update-Dialog..." });
+    emitToolUpdateProgress(SELF_REPO_NAME, { percent: 50, message: "Update gefunden — oeffne Update-Dialog..." });
     return {
       ok: true,
       triggerSelfUpdate: true,
@@ -1253,6 +1410,9 @@ ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
       completedAt: formatBerlinNow()
     };
   }
+
+  const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
+  if (!tool) return { ok: false, error: "Unbekanntes Tool." };
 
   const updateRes = await downloadOrUpdateToolCore(toolId, allowWithBackup, { willLaunch: true });
   if (!updateRes || !updateRes.ok) {
@@ -1489,7 +1649,9 @@ ipcMain.handle("tc:checkSelfUpdate", async (_ev, opts) => {
 });
 
 function resolveToolShortcutTarget(toolId, cfg) {
-  const tool = TOOL_DEFS.find((t) => t.id === toolId) || TOOL_DEFS.find((t) => t.id === "FitnessKindTogetherCoding");
+  const tool = isSelfAppTool(toolId)
+    ? SELF_APP_DEF
+    : (MANAGED_TOOLS.find((t) => t.id === toolId) || SELF_APP_DEF);
   if (!tool) return null;
   const repoDir = getToolDir(cfg || readConfig(), tool);
   const iconCandidates = [
@@ -1498,7 +1660,7 @@ function resolveToolShortcutTarget(toolId, cfg) {
   ];
   const iconPath = iconCandidates.find((p) => { try { return fs.existsSync(p); } catch (_) { return false; } }) || "";
 
-  if (tool.id === "FitnessKindTogetherCoding") {
+  if (isSelfAppTool(tool)) {
     const exe = app.isPackaged ? process.execPath : path.join(repoDir, "Start-Together-Coding.cmd");
     return {
       shortcutName: "FitnessKind Together Coding",
@@ -1538,335 +1700,420 @@ function resolveToolShortcutTarget(toolId, cfg) {
 }
 
 async function applyWindowsShortcutOptions(opts = {}) {
-  const toolId = String(opts.toolId || "FitnessKindTogetherCoding");
-  const pinDesktop = Boolean(opts.pinDesktop);
-  const pinTaskbar = Boolean(opts.pinTaskbar);
-  const cfg = readConfig();
-  const target = resolveToolShortcutTarget(toolId, cfg);
+  try {
+    const toolId = String(opts.toolId || SELF_REPO_NAME);
+    const pinDesktop = Boolean(opts.pinDesktop);
+    const pinTaskbar = Boolean(opts.pinTaskbar);
+    const cfg = readConfig();
+    const target = resolveToolShortcutTarget(toolId, cfg);
 
-  if (!target) {
-    return { ok: false, error: "Zielanwendung nicht gefunden." };
-  }
-  if (!pinDesktop && !pinTaskbar) {
-    return { ok: true, desktopCreated: false, startMenuCreated: false, taskbarPinned: false, details: "Keine Verknuepfungs-Aktion gewaehlt." };
-  }
-  if (process.platform !== "win32") {
+    if (!target) {
+      return { ok: false, error: "Zielanwendung nicht gefunden." };
+    }
+    if (!pinDesktop && !pinTaskbar) {
+      return { ok: true, desktopCreated: false, startMenuCreated: false, taskbarPinned: false, details: "Keine Verknuepfungs-Aktion gewaehlt." };
+    }
+    if (process.platform !== "win32") {
+      return {
+        ok: true,
+        desktopCreated: false,
+        startMenuCreated: false,
+        taskbarPinned: false,
+        details: "Desktop- und Startleisten-Verknuepfungen werden unter Windows automatisch ausgefuehrt."
+      };
+    }
+
+    const escPs = (v) => String(v || "").replace(/'/g, "''");
+    const psScript = [
+      "$ErrorActionPreference = 'SilentlyContinue';",
+      "$shell = New-Object -ComObject WScript.Shell;",
+      `$name = '${escPs(target.shortcutName)}';`,
+      `$targetPath = '${escPs(target.targetPath)}';`,
+      `$workDir = '${escPs(target.workingDir)}';`,
+      `$iconPath = '${escPs(target.iconPath)}';`,
+      `$desc = '${escPs(target.description)}';`,
+      "$desktopOk = $false; $startMenuOk = $false; $taskbarOk = $false;",
+      pinDesktop ? [
+        "$desktopDir = [Environment]::GetFolderPath('Desktop');",
+        "$deskLnk = Join-Path $desktopDir ($name + '.lnk');",
+        "$s = $shell.CreateShortcut($deskLnk);",
+        "$s.TargetPath = $targetPath;",
+        "$s.WorkingDirectory = $workDir;",
+        "$s.Description = $desc;",
+        "if ($iconPath -and (Test-Path $iconPath)) { $s.IconLocation = $iconPath };",
+        "$s.Save();",
+        "if (Test-Path $deskLnk) { $desktopOk = $true };"
+      ].join(" ") : "",
+      pinTaskbar ? [
+        "$startPrograms = Join-Path ([Environment]::GetFolderPath('Programs')) 'FitnessKind';",
+        "if (-not (Test-Path $startPrograms)) { New-Item -ItemType Directory -Path $startPrograms -Force | Out-Null };",
+        "$startLnk = Join-Path $startPrograms ($name + '.lnk');",
+        "$sm = $shell.CreateShortcut($startLnk);",
+        "$sm.TargetPath = $targetPath;",
+        "$sm.WorkingDirectory = $workDir;",
+        "$sm.Description = $desc;",
+        "if ($iconPath -and (Test-Path $iconPath)) { $sm.IconLocation = $iconPath };",
+        "$sm.Save();",
+        "if (Test-Path $startLnk) { $startMenuOk = $true };",
+        "try {",
+        "  $shApp = New-Object -ComObject Shell.Application;",
+        "  $folder = $shApp.Namespace($startPrograms);",
+        "  $item = $folder.ParseName($name + '.lnk');",
+        "  if ($item) {",
+        "    foreach ($v in $item.Verbs()) {",
+        "      $vn = ($v.Name -replace '&','');",
+        "      if ($vn -match 'Taskleiste anheften|Pin to taskbar|Startleiste') { $v.DoIt(); $taskbarOk = $true; break }",
+        "    }",
+        "  }",
+        "} catch {}"
+      ].join(" ") : "",
+      "Write-Output (ConvertTo-Json -Compress @{ desktopCreated=$desktopOk; startMenuCreated=$startMenuOk; taskbarPinned=$taskbarOk })"
+    ].filter(Boolean).join(" ");
+
+    const res = await execAsync(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript],
+      { timeout: 15000 }
+    );
+
+    let parsed = { desktopCreated: false, startMenuCreated: false, taskbarPinned: false };
+    if (res.ok && res.stdout) {
+      try {
+        const lastLine = res.stdout.trim().split(/\r?\n/).pop();
+        parsed = Object.assign(parsed, JSON.parse(lastLine));
+      } catch (_) {}
+    }
+
+    const parts = [];
+    if (pinDesktop) {
+      parts.push(parsed.desktopCreated ? "Desktop-Verknuepfung erstellt" : "Desktop-Verknuepfung geprueft");
+    }
+    if (pinTaskbar) {
+      if (parsed.taskbarPinned) {
+        parts.push("An Startleiste / Taskleiste angeheftet");
+      } else if (parsed.startMenuCreated) {
+        parts.push("Im Startmenue (FitnessKind) angeheftet (unter Windows 11 ggf. Rechtsklick -> An Taskleiste anheften)");
+      } else {
+        parts.push("Startleisten-Verknuepfung angefordert");
+      }
+    }
     return {
       ok: true,
-      desktopCreated: false,
-      startMenuCreated: false,
-      taskbarPinned: false,
-      details: "Desktop- und Startleisten-Verknuepfungen werden unter Windows automatisch ausgefuehrt."
+      shortcutName: target.shortcutName,
+      desktopCreated: Boolean(parsed.desktopCreated),
+      startMenuCreated: Boolean(parsed.startMenuCreated),
+      taskbarPinned: Boolean(parsed.taskbarPinned),
+      details: parts.join(" · ")
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: "Verknuepfungs-Fehler: " + (err && err.message ? err.message : String(err)),
+      details: "Verknuepfung konnte nicht erstellt werden."
     };
   }
-
-  const escPs = (v) => String(v || "").replace(/'/g, "''");
-  const psScript = [
-    "$ErrorActionPreference = 'SilentlyContinue';",
-    "$shell = New-Object -ComObject WScript.Shell;",
-    `$name = '${escPs(target.shortcutName)}';`,
-    `$targetPath = '${escPs(target.targetPath)}';`,
-    `$workDir = '${escPs(target.workingDir)}';`,
-    `$iconPath = '${escPs(target.iconPath)}';`,
-    `$desc = '${escPs(target.description)}';`,
-    "$desktopOk = $false; $startMenuOk = $false; $taskbarOk = $false;",
-    pinDesktop ? [
-      "$desktopDir = [Environment]::GetFolderPath('Desktop');",
-      "$deskLnk = Join-Path $desktopDir ($name + '.lnk');",
-      "$s = $shell.CreateShortcut($deskLnk);",
-      "$s.TargetPath = $targetPath;",
-      "$s.WorkingDirectory = $workDir;",
-      "$s.Description = $desc;",
-      "if ($iconPath -and (Test-Path $iconPath)) { $s.IconLocation = $iconPath };",
-      "$s.Save();",
-      "if (Test-Path $deskLnk) { $desktopOk = $true };"
-    ].join(" ") : "",
-    pinTaskbar ? [
-      "$startPrograms = Join-Path ([Environment]::GetFolderPath('Programs')) 'FitnessKind';",
-      "if (-not (Test-Path $startPrograms)) { New-Item -ItemType Directory -Path $startPrograms -Force | Out-Null };",
-      "$startLnk = Join-Path $startPrograms ($name + '.lnk');",
-      "$sm = $shell.CreateShortcut($startLnk);",
-      "$sm.TargetPath = $targetPath;",
-      "$sm.WorkingDirectory = $workDir;",
-      "$sm.Description = $desc;",
-      "if ($iconPath -and (Test-Path $iconPath)) { $sm.IconLocation = $iconPath };",
-      "$sm.Save();",
-      "if (Test-Path $startLnk) { $startMenuOk = $true };",
-      "try {",
-      "  $shApp = New-Object -ComObject Shell.Application;",
-      "  $folder = $shApp.Namespace($startPrograms);",
-      "  $item = $folder.ParseName($name + '.lnk');",
-      "  if ($item) {",
-      "    foreach ($v in $item.Verbs()) {",
-      "      $vn = ($v.Name -replace '&','');",
-      "      if ($vn -match 'Taskleiste anheften|Pin to taskbar|Startleiste') { $v.DoIt(); $taskbarOk = $true; break }",
-      "    }",
-      "  }",
-      "} catch {}"
-    ].join(" ") : "",
-    "Write-Output (ConvertTo-Json -Compress @{ desktopCreated=$desktopOk; startMenuCreated=$startMenuOk; taskbarPinned=$taskbarOk })"
-  ].filter(Boolean).join(" ");
-
-  const res = await execAsync(
-    "powershell.exe",
-    ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript],
-    { timeout: 15000 }
-  );
-
-  let parsed = { desktopCreated: false, startMenuCreated: false, taskbarPinned: false };
-  if (res.ok && res.stdout) {
-    try {
-      const lastLine = res.stdout.trim().split(/\r?\n/).pop();
-      parsed = Object.assign(parsed, JSON.parse(lastLine));
-    } catch (_) {}
-  }
-
-  const parts = [];
-  if (pinDesktop) {
-    parts.push(parsed.desktopCreated ? "Desktop-Verknuepfung erstellt" : "Desktop-Verknuepfung geprueft");
-  }
-  if (pinTaskbar) {
-    if (parsed.taskbarPinned) {
-      parts.push("An Startleiste / Taskleiste angeheftet");
-    } else if (parsed.startMenuCreated) {
-      parts.push("Im Startmenue (FitnessKind) angeheftet (unter Windows 11 ggf. Rechtsklick -> An Taskleiste anheften)");
-    } else {
-      parts.push("Startleisten-Verknuepfung angefordert");
-    }
-  }
-  return {
-    ok: true,
-    shortcutName: target.shortcutName,
-    desktopCreated: Boolean(parsed.desktopCreated),
-    startMenuCreated: Boolean(parsed.startMenuCreated),
-    taskbarPinned: Boolean(parsed.taskbarPinned),
-    details: parts.join(" · ")
-  };
 }
 
 ipcMain.handle("tc:applyPostUpdateOptions", async (_ev, payload) => {
-  const opts = payload && typeof payload === "object" ? payload : {};
-  const toolId = String(opts.toolId || "FitnessKindTogetherCoding");
-  const launchNow = opts.launchNow !== false;
-  const pinDesktop = Boolean(opts.pinDesktop);
-  const pinTaskbar = Boolean(opts.pinTaskbar);
+  try {
+    const opts = payload && typeof payload === "object" ? payload : {};
+    const toolId = String(opts.toolId || SELF_REPO_NAME);
+    const launchNow = opts.launchNow !== false;
+    const pinDesktop = Boolean(opts.pinDesktop);
+    const pinTaskbar = Boolean(opts.pinTaskbar);
 
-  const shortcutRes = await applyWindowsShortcutOptions({ toolId, pinDesktop, pinTaskbar });
-  let launchRes = null;
+    const shortcutRes = await applyWindowsShortcutOptions({ toolId, pinDesktop, pinTaskbar });
+    let launchRes = null;
 
-  if (launchNow) {
-    if (toolId === "FitnessKindTogetherCoding") {
-      const liveIndex = path.join(getLiveRendererDir(), "index.html");
-      if (mainWindow && !mainWindow.isDestroyed() && fs.existsSync(liveIndex)) {
-        try { await mainWindow.webContents.session.clearCache(); } catch (_) {}
-        mainWindow.loadFile(liveIndex);
-        launchRes = { ok: true, message: "Together Coding mit neuem Stand gestartet." };
+    if (launchNow) {
+      if (isSelfAppTool(toolId)) {
+        const liveIndex = path.join(getLiveRendererDir(), "index.html");
+        if (mainWindow && !mainWindow.isDestroyed() && fs.existsSync(liveIndex)) {
+          try { await mainWindow.webContents.session.clearCache(); } catch (_) {}
+          mainWindow.loadFile(liveIndex);
+          launchRes = { ok: true, message: "Together Coding mit neuem Stand gestartet." };
+        } else {
+          launchRes = { ok: true, message: "Together Coding laeuft bereits." };
+        }
       } else {
-        launchRes = { ok: true, message: "Together Coding laeuft bereits." };
-      }
-    } else {
-      const cfg = readConfig();
-      const tool = TOOL_DEFS.find((t) => t.id === toolId);
-      if (tool) {
-        launchRes = await launchToolCore(tool, getToolDir(cfg, tool), cfg);
+        const cfg = readConfig();
+        const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
+        if (tool) {
+          launchRes = await launchToolCore(tool, getToolDir(cfg, tool), cfg);
+        }
       }
     }
-  }
 
-  return {
-    ok: true,
-    toolId,
-    launchNow,
-    shortcuts: shortcutRes,
-    launch: launchRes
-  };
+    return {
+      ok: true,
+      toolId,
+      launchNow,
+      shortcuts: shortcutRes,
+      launch: launchRes
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: "Post-Update-Optionen fehlgeschlagen: " + (err && err.message ? err.message : String(err))
+    };
+  }
+});
+
+ipcMain.handle("tc:abortActiveDownload", async (_ev, payload) => {
+  const reason = (payload && payload.reason)
+    ? String(payload.reason)
+    : "Download durch Nutzer oder Fehler abgebrochen.";
+  const res = abortAllActiveDownloads(reason);
+  emitSelfUpdateProgress({
+    percent: 0,
+    done: true,
+    error: true,
+    aborted: true,
+    message: reason
+  });
+  return res;
 });
 
 ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
-  const forceReinstall = Boolean(opts && opts.force);
-  const launchNow = !(opts && opts.launchNow === false);
-  const pinDesktop = !(opts && opts.pinDesktop === false);
-  const pinTaskbar = !(opts && opts.pinTaskbar === false);
+  downloadAbortRequested = false;
+  let stagingDir = "";
+  let dlDir = "";
 
-  emitSelfUpdateProgress({ percent: 10, message: "Pruefe neuesten Stand auf GitHub..." });
-  const check = await checkSelfUpdateCore({ forceFresh: true });
-  if (!check.ok) {
-    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: check.error });
-    return { ok: false, error: check.error };
-  }
-  if (!check.hasUpdate && !forceReinstall) {
-    emitSelfUpdateProgress({ percent: 100, done: true, message: `Bereits exakt auf Commit ${check.currentCommit}.` });
-    return { ok: true, alreadyCurrent: true, currentCommit: check.currentCommit, checkedAt: check.checkedAt };
-  }
-
-  const gh = await checkGhAuthCached(true);
-  if (!gh.ok) {
-    const err = "Fuer das automatische In-App-Update bitte einmalig 'gh auth login --web' ausfuehren.";
-    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
-    return { ok: false, error: err };
-  }
-
-  // Weg A: Sofortiges Live-UI-Update (nur wenn NICHT force-installer und kein Kern geaendert)
-  const effectiveMode = forceReinstall ? "installer" : check.updateMode;
-  if (effectiveMode === "live_renderer") {
-    const liveDir = getLiveRendererDir();
-    await fsp.mkdir(liveDir, { recursive: true });
-    const filesToPull = ["index.html", "app.js", "agent.js", "style.css"];
-    let idx = 0;
-    for (const fName of filesToPull) {
-      idx += 1;
-      emitSelfUpdateProgress({
-        percent: 20 + idx * 15,
-        message: `Lade aktuelle Oberflaeche (${fName})...`
-      });
-      const res = await execAsync(
-        "gh",
-        ["api", `repos/${check.repo}/contents/renderer/${fName}?ref=main`, "-H", "Accept: application/vnd.github.raw+json", "-H", "Cache-Control: no-cache"],
-        { timeout: 15000 }
-      );
-      if (!res.ok || !res.stdout) {
-        const err = `Download von renderer/${fName} fehlgeschlagen: ${res.stderr || "Unbekannter Fehler"}`;
-        emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
-        return { ok: false, error: err };
-      }
-      await fsp.writeFile(path.join(liveDir, fName), res.stdout, "utf8");
+  const abortSelfUpdate = async (rawReason, prefix = "Download wegen Fehler abgebrochen") => {
+    const cleanReason = String(rawReason || "Unbekannter Fehler").trim();
+    const fullMsg = cleanReason.startsWith("Download")
+      ? cleanReason
+      : `${prefix}: ${cleanReason}`;
+    abortAllActiveDownloads(fullMsg);
+    if (stagingDir) {
+      try { await fsp.rm(stagingDir, { recursive: true, force: true }); } catch (_) {}
+      stagingDir = "";
     }
-
-    const metaObj = {
-      commit: check.remoteCommit,
-      shortCommit: check.remoteShortCommit,
-      updatedAtIso: new Date().toISOString(),
-      updatedAt: formatBerlinNow()
-    };
-    await fsp.writeFile(path.join(liveDir, "meta.json"), JSON.stringify(metaObj, null, 2), "utf8");
-    cachedGhCheck = { at: 0, ok: false, message: "" };
-    lastNotifiedCommits.delete("FitnessKindTogetherCoding");
-
-    emitSelfUpdateProgress({ percent: 88, message: "Wende Desktop- & Startleisten-Optionen an..." });
-    const shortcutRes = await applyWindowsShortcutOptions({
-      toolId: "FitnessKindTogetherCoding",
-      pinDesktop,
-      pinTaskbar
-    });
-
-    if (launchNow && mainWindow && !mainWindow.isDestroyed()) {
-      emitSelfUpdateProgress({ percent: 95, message: "Starte aktualisierte Oberflaeche sofort..." });
-      try {
-        await mainWindow.webContents.session.clearCache();
-      } catch (_) {}
-      setTimeout(() => {
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.once("did-finish-load", () => {
-            if (mainWindow && !mainWindow.isDestroyed()) {
-              mainWindow.webContents.send("tc:live-updated", {
-                commit: check.remoteShortCommit,
-                fullCommit: check.remoteCommit,
-                updatedAt: metaObj.updatedAt,
-                shortcutDetails: shortcutRes.details || ""
-              });
-            }
-          });
-          mainWindow.loadFile(path.join(liveDir, "index.html"));
-        }
-      }, 350);
-    }
-
-    const cfgNow = readConfig();
-    if (cfgNow.windowsNotificationsEnabled !== false) {
-      showWindowsNotification({
-        title: "Together Coding aktualisiert",
-        body: `Neuer Stand ${check.remoteShortCommit} installiert.${shortcutRes.details ? " " + shortcutRes.details : ""}`,
-        focusTab: "tools"
-      });
+    if (dlDir) {
+      try { await fsp.rm(dlDir, { recursive: true, force: true }); } catch (_) {}
+      dlDir = "";
     }
     emitSelfUpdateProgress({
-      percent: 100,
+      percent: 0,
       done: true,
-      message: launchNow
-        ? `Update auf ${check.remoteShortCommit} abgeschlossen – wird jetzt gestartet!`
-        : `Update auf ${check.remoteShortCommit} abgeschlossen (bereit zum Starten).`
+      error: true,
+      aborted: true,
+      message: fullMsg
     });
+    return { ok: false, aborted: true, error: fullMsg };
+  };
+
+  try {
+    const forceReinstall = Boolean(opts && opts.force);
+    const launchNow = !(opts && opts.launchNow === false);
+    const pinDesktop = !(opts && opts.pinDesktop === false);
+    const pinTaskbar = !(opts && opts.pinTaskbar === false);
+
+    emitSelfUpdateProgress({ percent: 10, message: "Pruefe neuesten Stand auf GitHub..." });
+    const check = await checkSelfUpdateCore({ forceFresh: true });
+    if (downloadAbortRequested) {
+      return await abortSelfUpdate("Download wurde abgebrochen.", "Download abgebrochen");
+    }
+    if (!check.ok) {
+      return await abortSelfUpdate(check.error || "GitHub-Pruefung fehlgeschlagen.");
+    }
+    if (!check.hasUpdate && !forceReinstall) {
+      emitSelfUpdateProgress({ percent: 100, done: true, message: `Bereits exakt auf Commit ${check.currentCommit}.` });
+      return { ok: true, alreadyCurrent: true, currentCommit: check.currentCommit, checkedAt: check.checkedAt };
+    }
+
+    const gh = await checkGhAuthCached(true);
+    if (downloadAbortRequested) {
+      return await abortSelfUpdate("Download wurde abgebrochen.", "Download abgebrochen");
+    }
+    if (!gh.ok) {
+      return await abortSelfUpdate("Fuer das automatische In-App-Update bitte einmalig 'gh auth login --web' ausfuehren.");
+    }
+
+    // Weg A: Atomares Live-UI-Update ueber temporaeren Staging-Ordner (bei JEDEM Fehler sofortiger Abbruch + Cleanup!)
+    const effectiveMode = forceReinstall ? "installer" : check.updateMode;
+    if (effectiveMode === "live_renderer") {
+      const liveDir = getLiveRendererDir();
+      stagingDir = path.join(os.tmpdir(), `fk-tc-live-stage-${Date.now()}`);
+      await fsp.mkdir(stagingDir, { recursive: true });
+      const filesToPull = ["index.html", "app.js", "agent.js", "style.css"];
+      let idx = 0;
+      for (const fName of filesToPull) {
+        if (downloadAbortRequested) {
+          return await abortSelfUpdate("Download wurde abgebrochen.", "Download abgebrochen");
+        }
+        idx += 1;
+        emitSelfUpdateProgress({
+          percent: 18 + idx * 14,
+          message: `Lade aktuelle Oberflaeche (${fName})...`
+        });
+        const res = await execAsyncCancellable(
+          "gh",
+          ["api", `repos/${check.repo}/contents/renderer/${fName}?ref=main`, "-H", "Accept: application/vnd.github.raw+json", "-H", "Cache-Control: no-cache"],
+          { timeout: 25000, rawStdout: true }
+        );
+        if (!res.ok || res.aborted || downloadAbortRequested || !res.stdout || res.stdout.trim().length < 20) {
+          return await abortSelfUpdate(
+            res.aborted
+              ? "Download wurde abgebrochen."
+              : `Download von renderer/${fName} fehlgeschlagen (${res.stderr || "leere oder beschaedigte Antwort"})`
+          );
+        }
+        await fsp.writeFile(path.join(stagingDir, fName), res.stdout, "utf8");
+      }
+
+      if (downloadAbortRequested) {
+        return await abortSelfUpdate("Download wurde abgebrochen.", "Download abgebrochen");
+      }
+
+      // Erst wenn ALLE 4 Dateien vollstaendig & valide im Staging liegen, atomar in liveDir uebernehmen
+      emitSelfUpdateProgress({ percent: 80, message: "Pruefe Dateien und uebernehme Live-Update..." });
+      await fsp.mkdir(liveDir, { recursive: true });
+      for (const fName of filesToPull) {
+        await fsp.copyFile(path.join(stagingDir, fName), path.join(liveDir, fName));
+      }
+      const metaObj = {
+        commit: check.remoteCommit,
+        shortCommit: check.remoteShortCommit,
+        updatedAtIso: new Date().toISOString(),
+        updatedAt: formatBerlinNow()
+      };
+      await fsp.writeFile(path.join(liveDir, "meta.json"), JSON.stringify(metaObj, null, 2), "utf8");
+      try { await fsp.rm(stagingDir, { recursive: true, force: true }); } catch (_) {}
+      stagingDir = "";
+
+      cachedGhCheck = { at: 0, ok: false, message: "" };
+      lastNotifiedCommits.delete(SELF_REPO_NAME);
+
+      emitSelfUpdateProgress({ percent: 88, message: "Wende Desktop- & Startleisten-Optionen an..." });
+      const shortcutRes = await applyWindowsShortcutOptions({
+        toolId: SELF_REPO_NAME,
+        pinDesktop,
+        pinTaskbar
+      });
+
+      if (launchNow && mainWindow && !mainWindow.isDestroyed()) {
+        emitSelfUpdateProgress({ percent: 95, message: "Starte aktualisierte Oberflaeche sofort..." });
+        try {
+          await mainWindow.webContents.session.clearCache();
+        } catch (_) {}
+        setTimeout(() => {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.once("did-finish-load", () => {
+              if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send("tc:live-updated", {
+                  commit: check.remoteShortCommit,
+                  fullCommit: check.remoteCommit,
+                  updatedAt: metaObj.updatedAt,
+                  shortcutDetails: shortcutRes.details || ""
+                });
+              }
+            });
+            mainWindow.loadFile(path.join(liveDir, "index.html"));
+          }
+        }, 350);
+      }
+
+      const cfgNow = readConfig();
+      if (cfgNow.windowsNotificationsEnabled !== false) {
+        showWindowsNotification({
+          title: "Together Coding aktualisiert",
+          body: `Neuer Stand ${check.remoteShortCommit} installiert.${shortcutRes.details ? " " + shortcutRes.details : ""}`,
+          focusTab: "tools"
+        });
+      }
+      emitSelfUpdateProgress({
+        percent: 100,
+        done: true,
+        message: launchNow
+          ? `Update auf ${check.remoteShortCommit} abgeschlossen – wird jetzt gestartet!`
+          : `Update auf ${check.remoteShortCommit} abgeschlossen (bereit zum Starten).`
+      });
+      return {
+        ok: true,
+        mode: "live_renderer",
+        newCommit: check.remoteShortCommit,
+        updatedAt: metaObj.updatedAt,
+        launchNow,
+        shortcuts: shortcutRes
+      };
+    }
+
+    // Weg B: Voll-Update -> neuestes Setup .exe von GitHub Actions laden & starten (prueft passenden Commit & Dateigroesse!)
+    emitSelfUpdateProgress({ percent: 30, message: "Suche neuesten Windows-Installer in GitHub Actions..." });
+    const runsRes = await execAsyncCancellable(
+      "gh",
+      ["run", "list", "--repo", check.repo, "--branch", "main", "--status", "success", "--limit", "5", "--json", "databaseId,headSha"],
+      { timeout: 15000 }
+    );
+    if (!runsRes.ok || runsRes.aborted || downloadAbortRequested) {
+      return await abortSelfUpdate(runsRes.stderr || "GitHub Actions Abfrage fehlgeschlagen.");
+    }
+    let runId = "";
+    let matchedRunSha = "";
+    if (runsRes.stdout) {
+      try {
+        const arr = JSON.parse(runsRes.stdout);
+        if (Array.isArray(arr) && arr.length) {
+          const exact = arr.find((r) => r && r.headSha === check.remoteCommit) || arr[0];
+          if (exact && exact.databaseId) {
+            runId = String(exact.databaseId);
+            matchedRunSha = String(exact.headSha || "").slice(0, 7);
+          }
+        }
+      } catch (_) {}
+    }
+    if (!runId) {
+      return await abortSelfUpdate("Kein fertiger Windows-Setup-Build in GitHub Actions gefunden. Bitte in 2 Minuten erneut klicken.");
+    }
+
+    dlDir = path.join(os.tmpdir(), `fk-together-update-${Date.now()}`);
+    await fsp.mkdir(dlDir, { recursive: true });
+    emitSelfUpdateProgress({ percent: 55, message: `Lade Windows-Setup (Build #${runId} · ${matchedRunSha || check.remoteShortCommit}) herunter...` });
+    const dlRes = await execAsyncCancellable("gh", ["run", "download", runId, "--repo", check.repo, "--dir", dlDir], { timeout: 180000 });
+    if (!dlRes.ok || dlRes.aborted || downloadAbortRequested) {
+      return await abortSelfUpdate(dlRes.stderr || dlRes.stdout || "Installer-Download fehlgeschlagen.");
+    }
+
+    let exePath = "";
+    const findExe = async (dir) => {
+      const items = await fsp.readdir(dir, { withFileTypes: true });
+      for (const it of items) {
+        const full = path.join(dir, it.name);
+        if (it.isDirectory()) await findExe(full);
+        else if (it.isFile() && /\.exe$/i.test(it.name)) exePath = full;
+      }
+    };
+    await findExe(dlDir);
+    if (!exePath || !fs.existsSync(exePath)) {
+      return await abortSelfUpdate("Keine .exe-Setup-Datei im heruntergeladenen Build gefunden.");
+    }
+    const exeStat = await fsp.stat(exePath);
+    if (!exeStat || exeStat.size < 100 * 1024) {
+      return await abortSelfUpdate(`Heruntergeladene Setup-Datei ist unvollstaendig (${exeStat ? exeStat.size : 0} Bytes).`);
+    }
+
+    const installerArgs = [];
+    if (!pinDesktop) installerArgs.push("/NO_DESKTOP=1");
+    if (pinTaskbar) installerArgs.push("/PIN_TASKBAR=1");
+    if (!launchNow) installerArgs.push("/NO_RUN=1");
+
+    emitSelfUpdateProgress({ percent: 95, message: "Starte Windows-Setup mit gewaehlten Optionen..." });
+    const child = spawn(exePath, installerArgs, { detached: true, stdio: "ignore", windowsHide: false });
+    child.unref();
+    setTimeout(() => app.quit(), 900);
     return {
       ok: true,
-      mode: "live_renderer",
-      newCommit: check.remoteShortCommit,
-      updatedAt: metaObj.updatedAt,
+      mode: "installer",
+      exePath,
+      newCommit: matchedRunSha || check.remoteShortCommit,
       launchNow,
-      shortcuts: shortcutRes
+      pinDesktop,
+      pinTaskbar
     };
+  } catch (err) {
+    return await abortSelfUpdate(err && err.message ? err.message : String(err));
   }
-
-  // Weg B: Voll-Update -> neuestes Setup .exe von GitHub Actions laden & starten (prueft passenden Commit!)
-  emitSelfUpdateProgress({ percent: 30, message: "Suche neuesten Windows-Installer in GitHub Actions..." });
-  const runsRes = await execAsync(
-    "gh",
-    ["run", "list", "--repo", check.repo, "--branch", "main", "--status", "success", "--limit", "5", "--json", "databaseId,headSha"],
-    { timeout: 10000 }
-  );
-  let runId = "";
-  let matchedRunSha = "";
-  if (runsRes.ok && runsRes.stdout) {
-    try {
-      const arr = JSON.parse(runsRes.stdout);
-      if (Array.isArray(arr) && arr.length) {
-        const exact = arr.find((r) => r && r.headSha === check.remoteCommit) || arr[0];
-        if (exact && exact.databaseId) {
-          runId = String(exact.databaseId);
-          matchedRunSha = String(exact.headSha || "").slice(0, 7);
-        }
-      }
-    } catch (_) {}
-  }
-  if (!runId) {
-    const err = "Kein fertiger Windows-Setup-Build in GitHub Actions gefunden. Bitte in 2 Minuten erneut klicken.";
-    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
-    return { ok: false, error: err };
-  }
-
-  const dlDir = path.join(os.tmpdir(), `fk-together-update-${Date.now()}`);
-  await fsp.mkdir(dlDir, { recursive: true });
-  emitSelfUpdateProgress({ percent: 55, message: `Lade Windows-Setup (Build #${runId} · ${matchedRunSha || check.remoteShortCommit}) herunter...` });
-  const dlRes = await execAsync("gh", ["run", "download", runId, "--repo", check.repo, "--dir", dlDir], { timeout: 180000 });
-  if (!dlRes.ok) {
-    const err = `Installer-Download fehlgeschlagen: ${dlRes.stderr || dlRes.stdout}`;
-    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
-    return { ok: false, error: err };
-  }
-
-  let exePath = "";
-  const findExe = async (dir) => {
-    const items = await fsp.readdir(dir, { withFileTypes: true });
-    for (const it of items) {
-      const full = path.join(dir, it.name);
-      if (it.isDirectory()) await findExe(full);
-      else if (it.isFile() && /\.exe$/i.test(it.name)) exePath = full;
-    }
-  };
-  await findExe(dlDir);
-  if (!exePath) {
-    const err = "Keine .exe-Setup-Datei im heruntergeladenen Build gefunden.";
-    emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
-    return { ok: false, error: err };
-  }
-
-  const installerArgs = [];
-  if (!pinDesktop) installerArgs.push("/NO_DESKTOP=1");
-  if (pinTaskbar) installerArgs.push("/PIN_TASKBAR=1");
-  if (!launchNow) installerArgs.push("/NO_RUN=1");
-
-  emitSelfUpdateProgress({ percent: 95, message: "Starte Windows-Setup mit gewaehlten Optionen..." });
-  const child = spawn(exePath, installerArgs, { detached: true, stdio: "ignore", windowsHide: false });
-  child.unref();
-  setTimeout(() => app.quit(), 900);
-  return {
-    ok: true,
-    mode: "installer",
-    exePath,
-    newCommit: matchedRunSha || check.remoteShortCommit,
-    launchNow,
-    pinDesktop,
-    pinTaskbar
-  };
 });
 
 // ================= 1-KLICK GITHUB-LOGIN & CODING-AGENT BACKEND =================
