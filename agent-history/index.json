@@ -1,5 +1,44 @@
 [
   {
+    "id": "ag_2026_12_18_2233",
+    "title": "Bericht 18.12.2026 · API-Key Einrichtungs-Anleitungen mit Direktlinks & Verlaengerung (alle 5 Repos)",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 22:33:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T21:33:00.000Z",
+    "summary": "Ueberall, wo in den FitnessKind-Anwendungen ein API-Key benoetigt wird (Firebase Web API-Key, CrownBot Cloud via API-Keys fuer Gemini/OpenAI/Anthropic/Custom, Webseite-KI-Agent Gemini-Key, OpenWeatherMap Wetter-Key), wurden einheitliche Schritt-fuer-Schritt-Anleitungen mit Direktlinks und Verlaengerungs-/Gueltigkeits-Hinweisen eingebaut und ueber alle 5 Repositories verifiziert & gepusht.",
+    "repos": [
+      "FitnessKindV6",
+      "WebToolFK",
+      "WebToolFKWindowsApp",
+      "WebAppFKWindowsApp",
+      "FitnessKindTogetherCoding"
+    ],
+    "commits": [
+      "bde41a2",
+      "1c65333",
+      "f8f77b0",
+      "7968931",
+      "a75a5e9"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2233.pdf",
+    "pdfSizeBytes": 3649,
+    "driveFileId": "14zyBYrWW05Ku1Gg64d3iK3hs4c_8iKG0",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 22:27 Uhr (Europe/Berlin)",
+        "text": "Ueberall, wo der API-Key gebraucht wird, eine Anleitung, wo man den findet mit notwendigen Verlinkungen & Verlaengerungshinweisen — analog zum E-Mail-Einrichtungsassistenten."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 22:33 Uhr (Europe/Berlin)",
+        "text": "Ueber alle 5 Repositories umgesetzt, gebaut & gepusht (Goal erreicht):\n- FitnessKindV6 (bde41a2, Gradle BUILD SUCCESSFUL): Dynamische CrownBot-API-Key-Anleitung mit Direktlink- & Billing-Buttons pro Anbieter (Gemini, OpenAI, Anthropic, Custom).\n- WebToolFK (1c65333), WebToolFKWindowsApp (f8f77b0), WebAppFKWindowsApp (7968931): Anleitungen + Direktlinks + Verlaengerungshinweise bei Firebase Web API-Key, CrownBot API-Keys, Webseite-KI-Agent (Gemini) und OpenWeatherMap (Wetter-Widget & Cloud-Panel).\n- FitnessKindTogetherCoding (a75a5e9): Firebase Cloud Connection-Tool Anleitung mit Direktlinks zu Firebase Console & Google Cloud Anmeldedaten."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2220",
     "title": "Bericht 18.12.2026 · Fix TOOL_DEFS, Download-Abbruch bei Fehlern & Together-Coding-Selbst-Erkennung",
     "source": "github_report",
