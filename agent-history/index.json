@@ -1,5 +1,44 @@
 [
   {
+    "id": "ag_2026_12_18_2350",
+    "title": "Bericht 18.12.2026 · Trainingsplaner-Vereinheitlichung (inkl. Memory-Backup) + Together Coding Main-Process-Crash-Fix",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 23:50:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T22:50:00.000Z",
+    "summary": "Main-Process JavaScript-Crash beim Together-Coding-Update behoben (safeSpawnDetached, resolvePowerShellExe, globale uncaughtException/unhandledRejection-Guards, geschuetzte webContents.send-Aufrufe — Commit 3b00063, CI #50404204496 gruen & Setup-.exe live im Release v1.0.0). Darueber hinaus komplettes Rollback-Backup aller Trainingsplan-Dateien in Memory gesichert und den Trainingsplaner ueber alle 4 App-Repos vereinheitlicht (TrainingPlanDomain.kt mit Dual-JSON/Legacy-Codec, zentralem Geraete-Katalog, Biomechanik-Pruefung & Plan-Builder; Gradle BUILD SUCCESSFUL & 1:1 WebApp/Windows-Paritaet).",
+    "repos": [
+      "FitnessKindTogetherCoding",
+      "FitnessKindV6",
+      "WebToolFK",
+      "WebToolFKWindowsApp",
+      "WebAppFKWindowsApp"
+    ],
+    "commits": [
+      "3b00063",
+      "7b76d53",
+      "97f5e02",
+      "4c7d3e1",
+      "530ac92"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2350.pdf",
+    "pdfSizeBytes": 3514,
+    "driveFileId": "1b9OJge9zkjyO8Lz9ouK9GryerCVOTyt8",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 23:41 Uhr (Europe/Berlin)",
+        "text": "Trainingsplaner-Verbesserungen in den Memberbereichen umsetzen, den gesamten bisherigen Trainingsplan-Code vorher als Rollback-Backup in Memory sichern — und den 'JavaScript Error occurred in the main process' beim Together-Coding-Update beheben."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 23:50 Uhr (Europe/Berlin)",
+        "text": "Alles umgesetzt & verifiziert (Goal erreicht):\n- Together Coding Crash-Fix (3b00063, CI #50404204496 gruen, Setup-.exe im Release v1.0.0): safeSpawnDetached + resolvePowerShellExe auf allen 10 Prozess-Starts, globale Crash-Guards (main-error.log) und isDestroyed()/try-catch auf IPC-Progress-Emits.\n- Vollstaendiges Trainingsplan-Backup in Memory: 10 Originaldateien in FitnessKindV6/docs/memory/trainingsplan-backup-2026-12-18/ + 1-Befehl-Rollback in TRAININGSPLAN_BACKUP_2026-12-18.md & WebToolFK/GEMINI.md.\n- Vereinheitlichter Trainingsplaner: TrainingPlanDomain.kt (PlanExerciseItem, MachineSettingsCatalog, Dual-JSON/Legacy-Codec, TrainingPlanValidator, TrainingPlanBuilder) in FitnessKindV6 (7b76d53, Gradle BUILD SUCCESSFUL) + 1:1 Dual-Parser, Geraete-Katalog & Live-Biomechanik-Hinweise in WebToolFK (97f5e02), WebToolFKWindowsApp (4c7d3e1) und WebAppFKWindowsApp (530ac92)."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2337",
     "title": "Bericht 18.12.2026 · Together Coding: Android-Studio-Projekterkennung & Fokus, echte Umlaute, 'Zuletzt aktualisiert' & Trainingsplaner-Check",
     "source": "github_report",

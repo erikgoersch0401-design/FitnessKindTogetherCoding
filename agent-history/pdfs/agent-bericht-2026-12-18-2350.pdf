@@ -1,0 +1,78 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 2968 >>
+stream
+BT
+/F1 9.0 Tf
+42 800 Td
+12.5 TL
+(FitnessKind Agent-Historie · Abschlussbericht \(18.12.2026, 23:50 Uhr MEZ\)) Tj
+T* (========================================================================) Tj
+T* (Thema: Trainingsplaner-Vereinheitlichung \(inkl. Voll-Backup in Memory\)) Tj
+T* (       + Together Coding Main-Process-Crash-Fix beim Update) Tj
+T* () Tj
+T* (1. Together Coding Main-Process JavaScript-Crash-Fix \(Commit 3b00063\)) Tj
+T* (- Ursache: Ungeschuetzte detached spawn\(\)-Aufrufe ohne .on\('error'\)) Tj
+T* (  \(u.a. powershell.exe / taskkill / Setup-.exe\) sowie fehlende globale) Tj
+T* (  uncaughtException/unhandledRejection-Guards & ungeschuetzte) Tj
+T* (  webContents.send-Aufrufe beim App-Beenden waehrend des Updates.) Tj
+T* (- Fix: Globale Crash-Guards mit Logdatei \(main-error.log\),) Tj
+T* (  resolvePowerShellExe\(\), safeSpawnDetached\(\) fuer alle 10 Starts) Tj
+T* (  und try/catch + isDestroyed\(\) auf allen Progress-Events.) Tj
+T* (- GitHub Actions CI #50404204496 erfolgreich \(1m 11s\), Setup-.exe) Tj
+T* (  inkl. build-meta.json direkt im Release v1.0.0 veroeffentlicht.) Tj
+T* () Tj
+T* (2. Vollstaendiges Trainingsplan-Backup in Memory \(Rollback-Schutz\)) Tj
+T* (- FitnessKindV6: Vollkopien aller 10 Originaldateien gesichert in) Tj
+T* (  docs/memory/trainingsplan-backup-2026-12-18/ + 1-Befehl-Rollback in) Tj
+T* (  docs/memory/TRAININGSPLAN_BACKUP_2026-12-18.md \(Pre-Refactor: 5b89c30\).) Tj
+T* (- WebToolFK & Windows-Apps: Rollback dokumentiert in) Tj
+T* (  WebToolFK/docs/memory/TRAININGSPLAN_BACKUP_2026-12-18.md & GEMINI.md) Tj
+T* (  \(Pre-Refactor: WebToolFK 9cace31, Studio 6196ca7, Member 34925b2\).) Tj
+T* () Tj
+T* (3. Trainingsplaner-Architektur vereinheitlicht \(alle 4 App-Repos\)) Tj
+T* (- Neue Single Source of Truth FitnessKindV6/TrainingPlanDomain.kt:) Tj
+T* (  * PlanExerciseItem \(ersetzt doppelte EditableExercise-Klassen\)) Tj
+T* (  * MachineSettingsCatalog \(zentraler Geraete-Polster- & Isolationskatalog\)) Tj
+T* (  * TrainingPlanCodec \(Dual-Parser: liest Legacy-Pipe UND JSON,) Tj
+T* (    schreibt sauberes JSON ? 1:1 kompatibel mit WebApp & Windows-Apps\)) Tj
+T* (  * TrainingPlanValidator \(Umfang, Home-vs.-Studio, Push/Pull-Balance\)) Tj
+T* (  * TrainingPlanBuilder \(gemeinsamer Kern fuer Manuell, Assistent, CrownBot\)) Tj
+T* (- Angebunden in TrainingsplaeneActivity, CreateTrainingPlanActivity,) Tj
+T* (  TrainingPlanAssistantActivity, PlanDetailInfo \(+ ActiveTrainingActivity\),) Tj
+T* (  TrainingPlanPdfGenerator & CrownbotClient.) Tj
+T* (- WebApp & beide Windows-Apps \(1:1 SHA-256 ec08f49b\): Dual-Parser) Tj
+T* (  fkParseExercisesDual, FK_MACHINE_CONFIGS & Live-Biomechanik-Hinweise.) Tj
+T* (- Gradle :app:compileDebugKotlin BUILD SUCCESSFUL, JS-Syntax OK.) Tj
+T* () Tj
+T* (Gepushte Commits: FitnessKindV6 \(master\) 7b76d53, WebToolFK \(master\)) Tj
+T* (97f5e02, WebToolFKWindowsApp \(main\) 4c7d3e1, WebAppFKWindowsApp \(main\)) Tj
+T* (530ac92, FitnessKindTogetherCoding \(main\) 3b00063.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+3330
+%%EOF
