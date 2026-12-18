@@ -1,447 +1,468 @@
-[
-  {
-    "id": "ag_2026_12_18_2350",
-    "title": "Bericht 18.12.2026 · Trainingsplaner-Vereinheitlichung (inkl. Memory-Backup) + Together Coding Main-Process-Crash-Fix",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 23:50:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T22:50:00.000Z",
-    "summary": "Main-Process JavaScript-Crash beim Together-Coding-Update behoben (safeSpawnDetached, resolvePowerShellExe, globale uncaughtException/unhandledRejection-Guards, geschuetzte webContents.send-Aufrufe — Commit 3b00063, CI #50404204496 gruen & Setup-.exe live im Release v1.0.0). Darueber hinaus komplettes Rollback-Backup aller Trainingsplan-Dateien in Memory gesichert und den Trainingsplaner ueber alle 4 App-Repos vereinheitlicht (TrainingPlanDomain.kt mit Dual-JSON/Legacy-Codec, zentralem Geraete-Katalog, Biomechanik-Pruefung & Plan-Builder; Gradle BUILD SUCCESSFUL & 1:1 WebApp/Windows-Paritaet).",
-    "repos": [
-      "FitnessKindTogetherCoding",
-      "FitnessKindV6",
-      "WebToolFK",
-      "WebToolFKWindowsApp",
-      "WebAppFKWindowsApp"
-    ],
-    "commits": [
-      "3b00063",
-      "7b76d53",
-      "97f5e02",
-      "4c7d3e1",
-      "530ac92"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2350.pdf",
-    "pdfSizeBytes": 3514,
-    "driveFileId": "1b9OJge9zkjyO8Lz9ouK9GryerCVOTyt8",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 23:41 Uhr (Europe/Berlin)",
-        "text": "Trainingsplaner-Verbesserungen in den Memberbereichen umsetzen, den gesamten bisherigen Trainingsplan-Code vorher als Rollback-Backup in Memory sichern — und den 'JavaScript Error occurred in the main process' beim Together-Coding-Update beheben."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 23:50 Uhr (Europe/Berlin)",
-        "text": "Alles umgesetzt & verifiziert (Goal erreicht):\n- Together Coding Crash-Fix (3b00063, CI #50404204496 gruen, Setup-.exe im Release v1.0.0): safeSpawnDetached + resolvePowerShellExe auf allen 10 Prozess-Starts, globale Crash-Guards (main-error.log) und isDestroyed()/try-catch auf IPC-Progress-Emits.\n- Vollstaendiges Trainingsplan-Backup in Memory: 10 Originaldateien in FitnessKindV6/docs/memory/trainingsplan-backup-2026-12-18/ + 1-Befehl-Rollback in TRAININGSPLAN_BACKUP_2026-12-18.md & WebToolFK/GEMINI.md.\n- Vereinheitlichter Trainingsplaner: TrainingPlanDomain.kt (PlanExerciseItem, MachineSettingsCatalog, Dual-JSON/Legacy-Codec, TrainingPlanValidator, TrainingPlanBuilder) in FitnessKindV6 (7b76d53, Gradle BUILD SUCCESSFUL) + 1:1 Dual-Parser, Geraete-Katalog & Live-Biomechanik-Hinweise in WebToolFK (97f5e02), WebToolFKWindowsApp (4c7d3e1) und WebAppFKWindowsApp (530ac92)."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2337",
-    "title": "Bericht 18.12.2026 · Together Coding: Android-Studio-Projekterkennung & Fokus, echte Umlaute, 'Zuletzt aktualisiert' & Trainingsplaner-Check",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 23:37:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T22:37:00.000Z",
-    "summary": "Projektspezifische Win32-EnumWindows-Erkennung fuer Android Studio in Together Coding eingebaut (unterscheidet exakt zwischen FitnessKindV6 bereits geoeffnet -> Vordergrund-Fokus ohne Doppelstart vs. Android Studio mit anderem Projekt -> zusaetzlich oeffnen), alle UI-Umlaute echt auf ä/ö/ü/ß umgestellt, Kopfzeile auf 'Zuletzt aktualisiert' geaendert (Commit b530321, CI #50403193729) und den Trainingsplaner in FitnessKindV6 strukturell bewertet.",
-    "repos": [
-      "FitnessKindTogetherCoding"
-    ],
-    "commits": [
-      "b530321"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2337.pdf",
-    "pdfSizeBytes": 3001,
-    "driveFileId": "16LaT7OmuXCylK83OjOKrMMfQqMiByRQJ",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 23:32 Uhr (Europe/Berlin)",
-        "text": "Together Coding soll erkennen, ob FitnessKindV6 bereits in Android Studio geoeffnet ist (und unterscheiden, ob nur andere Projekte offen sind) und statt Doppelstart das Fenster nach vorn holen; Umlaute echt auf ä/ö/ü/ß umstellen; 'Stand' in 'Zuletzt aktualisiert' aendern; Trainingsplaner-Aufbau pruefen."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 23:37 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt & verifiziert (Commit b530321, CI #50403193729):\n- main.js + renderer/app.js: Win32 EnumWindows + SetForegroundWindow-Fokus unterscheidet exakt zwischen (a) FitnessKindV6 bereits offen -> Fokus nach vorn ohne Doppelstart + Badge 'In Android Studio geöffnet' & Button 'In Android Studio anzeigen', (b) anderes Projekt offen -> FitnessKindV6 gezielt zusaetzlich oeffnen, (c) Android Studio aus -> regulaerer Start.\n- renderer/index.html, app.js, agent.js, main.js: Echte deutsche Umlaute durchgehend gesetzt & Kopfzeile auf 'Zuletzt aktualisiert' umgestellt; node --check bestanden.\n- Trainingsplaner in FitnessKindV6 geprueft und konkrete Verbesserungsvorschlaege dokumentiert."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2329",
-    "title": "Bericht 18.12.2026 · Health Connect Schritt-Genauigkeit & Zeitstempel + CrownBot Tageszeit-Analyse & Opt-in Gemeinschaftswissen",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 23:29:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T22:29:00.000Z",
-    "summary": "Ursache der ~3.000-Schritte-Differenz behoben (vollstaendige Health-Connect-Paginierung + LocalDateTime-Tagesgrenzen + Quellen-Aufschluesselung + Zeitstempel & Sync-Lag-Warnung > 45 Min. auf jeder Vital-Karte in Android & WebApp/Windows), CrownBot zeitlich erweitert (Tageszeit-Soll 07:00-22:00 Europe/Berlin + Sync-Lag-Erklaerung, einheitliche Schreibweise 'CrownBot') und Opt-in Gemeinschaftswissen (crownbot_shared_knowledge, Standard: Aus, streng PII-frei) direkt im bestehenden Dialog 'CrownBot Verbindung' inkl. Firestore Security Rules umgesetzt.",
-    "repos": [
-      "FitnessKindV6",
-      "WebToolFK",
-      "WebToolFKWindowsApp",
-      "WebAppFKWindowsApp"
-    ],
-    "commits": [
-      "5b89c30",
-      "9cace31",
-      "6196ca7",
-      "34925b2"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2329.pdf",
-    "pdfSizeBytes": 3584,
-    "driveFileId": "1iM5imDSxSqESjXgjEiuRtyt9GZ9h-GaI",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 23:15 Uhr (Europe/Berlin)",
-        "text": "Schritt-Differenz (~3.000 Schritte zwischen Tracker und App) pruefen, klare Zeitstempel anzeigen, CrownBot zeitlich staerker machen (immer 'CrownBot' mit W), erklaeren wie CrownBot lernt und eine einfache Opt-in-Steuerung fuer gemeinsames anonymisiertes Wissen direkt in bestehenden Stellen aller Anwendungen einbauen."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 23:29 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt & verifiziert ueber alle 4 App-Repos (Goal erreicht):\n- HealthConnectManager.kt & VitalwerteActivity.kt (5b89c30): Vollstaendige pageToken-Paginierung, LocalDateTime-Tagesgrenzen, Messzeitraum (windowStartMillis), Quellen-Aufschluesselung sowie 'Stand: HH:mm Uhr · Quelle' + amber Sync-Lag-Hinweis (> 45 Min.) direkt auf jeder Vital-Karte.\n- CrownBotVitalAdvisor.kt & webapp.html (9cace31, 6196ca7, 34925b2): Tageszeit-Soll (07:00-22:00 Europe/Berlin) fuer Schritte + Sync-Lag-Erklaerung.\n- CrownBotConnectionConfig.kt, CrownBotConnectionDialogHelper.kt, CrownbotClient.kt & #s-model-picker in webapp.html: 1-Klick-Opt-in (Standard: Aus) fuer anonymisiertes Gemeinschaftswissen (crownbot_shared_knowledge, streng ohne PII) direkt im bestehenden Dialog 'CrownBot Verbindung' (kein neues Menue) + Firestore-Regeln (firestore.rules 1:1 in WebToolFK & FitnessKindV6).\n- Gradle :app:compileDebugKotlin BUILD SUCCESSFUL, JS-Syntax & SHA-256 bestanden."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2306",
-    "title": "Bericht 18.12.2026 · Offizielles FitnessKind-App-Icon (Hantel & Gluehbirne) in .exe, Verknuepfungen & Header",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 23:06:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T22:06:00.000Z",
-    "summary": "Offizielles FitnessKind-Logo (Hantel & Gluehbirne) direkt in FitnessKind Together Coding.exe (signAndEditExecutable: true), resources/icon.ico (extraResources), Desktop-/Startmenue-Verknuepfungen inkl. Windows-Icon-Cache-Refresh (ie4uinit.exe -show in build/installer.nsh) sowie Header & Favicon (renderer/app-icon.png) eingebettet (Commit 3780bd3, CI #50398301697).",
-    "repos": [
-      "FitnessKindTogetherCoding"
-    ],
-    "commits": [
-      "3780bd3"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2306.pdf",
-    "pdfSizeBytes": 3119,
-    "driveFileId": "1DEB3Bc0ar5_OKBLB2CzymVS6RHsZW0E0",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 23:04 Uhr (Europe/Berlin)",
-        "text": "Das vorhandene offizielle FitnessKind-Logo (Hantel & Gluehbirne) als App-Icon fuer Together Coding verwenden, damit nach dem Update sofort sichtbar ist, dass die neue Version aktiv ist."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 23:06 Uhr (Europe/Berlin)",
-        "text": "Ursache gefunden & behoben (Commit 3780bd3, CI #50398301697):\n- signAndEditExecutable auf true in package.json gestellt (vorher false -> electron-builder bettete icon.ico nie in die .exe ein!).\n- Offizielles FitnessKind-Logo in build/icon.ico, build/icon.png, resources/icon.ico und renderer/app-icon.png (Header & Favicon) eingebunden.\n- build/installer.nsh setzt Desktop- & Startmenue-Icon explizit und leert den Windows Icon-Cache (ie4uinit.exe -show)."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2255",
-    "title": "Bericht 18.12.2026 · Nahtloser 1-Klick-Updater fuer Together Coding (ohne Neuanmeldung & ohne alte Builds)",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 22:55:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T21:55:00.000Z",
-    "summary": "Alle 4 Ursachen fuer unzuverlaessige Together-Coding-Updates behoben (Commit a32e21d): persistente Login-Sitzung in session.local.json + localStorage (kein Neuanmelden mehr nach Updates), 1-Klick-Silent-Update (/S) mit automatischem Wieder-Oeffnen & gruener Bestaetigung, niemals stilles Laden alter Builds, Loeschen veralteter live-renderer/-Ordner (baseBundledCommit-Pruefung), Ignorieren reiner PDF-/README-Commits, Self-Update-Windows-Benachrichtigung und automatischer CI-Build inkl. build-meta.json im Release v1.0.0.",
-    "repos": [
-      "FitnessKindTogetherCoding"
-    ],
-    "commits": [
-      "a32e21d"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2255.pdf",
-    "pdfSizeBytes": 3664,
-    "driveFileId": "1Skas8KiRvI-gQCzX5GrbbKDt5gBs3lBp",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 22:52 Uhr (Europe/Berlin)",
-        "text": "Together Coding Updater banal einfach & 100% zuverlaessig machen: 1 Klick auf App aktualisieren -> fehlerfrei auf neuester Version nach Wieder-Oeffnen, ohne Neuanmeldung, Aenderungen sofort sichtbar."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 22:55 Uhr (Europe/Berlin)",
-        "text": "Alle 4 Ursachen behoben & gepusht (Commit a32e21d, CI #50396754942):\n- Persistente Sitzung in session.local.json + localStorage statt sessionStorage (kein Neuanmelden nach Updates).\n- 1-Klick Silent-Install (/S) + automatischer Neustart + gruene Bestaetigung.\n- Nie wieder alter Build (|| arr[0] entfernt), veraltete live-renderer/-Reste automatisch geloescht, PDF-Commits loesen keine Update-Schleifen mehr aus.\n- Self-Update-Benachrichtigung pro Commit-SHA + automatischer Windows-CI-Build inkl. build-meta.json in Release v1.0.0."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2248",
-    "title": "Bericht 18.12.2026 · WebTool-Feinschliff + Together Coding Direktstart ohne CMD & Plattform-Erkennung",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 22:48:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T21:48:00.000Z",
-    "summary": "WebToolFK, WebToolFKWindowsApp und WebAppFKWindowsApp geglaettet (Stand 18.12.2026 22:45 Uhr, Favicon logo_webtool.png, 0 UI-Emojis). In FitnessKindTogetherCoding (e9e8c25) starten Windows- und Browser-Anwendungen jetzt direkt ohne haengendes CMD-Fenster (installierte .exe -> lokales electron.exe -> Multi-Root Browser-Server) und detectToolPlatformFromCode erkennt im Code automatisch Windows-App, Browser-App und Nur-Handy (Android) inkl. Plattform-Badge & ehrlichem Oeffnen-Button.",
-    "repos": [
-      "WebToolFK",
-      "WebToolFKWindowsApp",
-      "WebAppFKWindowsApp",
-      "FitnessKindTogetherCoding"
-    ],
-    "commits": [
-      "85fa845",
-      "585be40",
-      "647edab",
-      "e9e8c25"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2248.pdf",
-    "pdfSizeBytes": 3773,
-    "driveFileId": "1OMDZnCpOg_tV5iiEEOi-wZK0nT08eStu",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 22:42 Uhr (Europe/Berlin)",
-        "text": "Die 3 WebTool-Punkte glattziehen, in Together Coding Windows- und Browser-Anwendungen direkt ohne haengendes CMD starten und eine Code-basierte Plattformerkennung (Windows/Browser vs. nur Handy/Android) einbauen und auf GitHub pushen."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 22:48 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt, live gegen alle 4 Repos getestet & auf GitHub gepusht (Goal erreicht):\n- WebToolFK (85fa845), WebToolFKWindowsApp (585be40), WebAppFKWindowsApp (647edab): Aktueller Stand-Zeitstempel, FitnessKind-Favicon (0x 404), dekorative UI-Emojis entfernt.\n- FitnessKindTogetherCoding (e9e8c25): launchToolCore komplett ohne cmd.exe (.exe -> lokales electron.exe -> Multi-Root HTTP Browser-Start) + detectToolPlatformFromCode (Windows-App / Browser-App / Nur Handy Android) + Plattform-Badge in renderer/app.js. Windows Setup CI Build #50395222643 gestartet."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2233",
-    "title": "Bericht 18.12.2026 · API-Key Einrichtungs-Anleitungen mit Direktlinks & Verlaengerung (alle 5 Repos)",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 22:33:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T21:33:00.000Z",
-    "summary": "Ueberall, wo in den FitnessKind-Anwendungen ein API-Key benoetigt wird (Firebase Web API-Key, CrownBot Cloud via API-Keys fuer Gemini/OpenAI/Anthropic/Custom, Webseite-KI-Agent Gemini-Key, OpenWeatherMap Wetter-Key), wurden einheitliche Schritt-fuer-Schritt-Anleitungen mit Direktlinks und Verlaengerungs-/Gueltigkeits-Hinweisen eingebaut und ueber alle 5 Repositories verifiziert & gepusht.",
-    "repos": [
-      "FitnessKindV6",
-      "WebToolFK",
-      "WebToolFKWindowsApp",
-      "WebAppFKWindowsApp",
-      "FitnessKindTogetherCoding"
-    ],
-    "commits": [
-      "bde41a2",
-      "1c65333",
-      "f8f77b0",
-      "7968931",
-      "a75a5e9"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2233.pdf",
-    "pdfSizeBytes": 3649,
-    "driveFileId": "14zyBYrWW05Ku1Gg64d3iK3hs4c_8iKG0",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 22:27 Uhr (Europe/Berlin)",
-        "text": "Ueberall, wo der API-Key gebraucht wird, eine Anleitung, wo man den findet mit notwendigen Verlinkungen & Verlaengerungshinweisen — analog zum E-Mail-Einrichtungsassistenten."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 22:33 Uhr (Europe/Berlin)",
-        "text": "Ueber alle 5 Repositories umgesetzt, gebaut & gepusht (Goal erreicht):\n- FitnessKindV6 (bde41a2, Gradle BUILD SUCCESSFUL): Dynamische CrownBot-API-Key-Anleitung mit Direktlink- & Billing-Buttons pro Anbieter (Gemini, OpenAI, Anthropic, Custom).\n- WebToolFK (1c65333), WebToolFKWindowsApp (f8f77b0), WebAppFKWindowsApp (7968931): Anleitungen + Direktlinks + Verlaengerungshinweise bei Firebase Web API-Key, CrownBot API-Keys, Webseite-KI-Agent (Gemini) und OpenWeatherMap (Wetter-Widget & Cloud-Panel).\n- FitnessKindTogetherCoding (a75a5e9): Firebase Cloud Connection-Tool Anleitung mit Direktlinks zu Firebase Console & Google Cloud Anmeldedaten."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2220",
-    "title": "Bericht 18.12.2026 · Fix TOOL_DEFS, Download-Abbruch bei Fehlern & Together-Coding-Selbst-Erkennung",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 22:20:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T21:20:00.000Z",
-    "summary": "ReferenceError 'TOOL_DEFS is not defined' in tc:installSelfUpdate behoben (MANAGED_TOOLS / SELF_APP_DEF + getToolDir), sofortigen Download-Abbruch bei jedem Fehler inkl. Prozess-Abbruch, atomarem Staging-Cleanup und Abbrechen-Button implementiert sowie FitnessKindTogetherCoding fest im Code als Hauptanwendung (SELF_APP_DEF / isSelfAppTool / isSelfApp) erkannt und aus der Liste verwalteter Systeme entfernt.",
-    "repos": [
-      "FitnessKindTogetherCoding"
-    ],
-    "commits": [
-      "3444258"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2220.pdf",
-    "pdfSizeBytes": 4280,
-    "driveFileId": "1pKwMgYLycvjaX4gpFUQ4JbeDGBB8coJV",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 22:11 Uhr (Europe/Berlin)",
-        "text": "Fehler 'ReferenceError: TOOL_DEFS is not defined' in tc:installSelfUpdate klaeren & beheben, Logik bei Fehlern bricht Download sofort ab, und Together Coding fest im Code als sich selbst erkennen und nicht mehr als separates System in der Projektliste anzeigen."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 22:20 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt, geprueft & auf GitHub main gepusht (Commit 3444258, Goal erreicht):\n- main.js: TOOL_DEFS durch MANAGED_TOOLS/SELF_APP_DEF ersetzt, getToolDir() definiert, tc:installSelfUpdate mit vollem try/catch, atomarem Staging-Ordner, .exe-Groessenpruefung und tc:abortActiveDownload abgesichert.\n- preload.js & renderer/app.js: 'Download abbrechen'-Button + rote Abbruch-Anzeige im Update-Screen.\n- Selbst-Erkennung: SELF_APP_DEF / isSelfAppTool / isSelfApp schliessen FitnessKindTogetherCoding fest aus der 4-Systeme-Projektliste und Sammel-Warteschlange aus.\n- Windows Setup CI Build #50390639945 fuer Release v1.0.0 gestartet."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2205",
-    "title": "Bericht 18.12.2026 · Together Coding Update-Screen mit Haken (Jetzt starten, Desktop, Startleiste)",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 22:05:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T21:05:00.000Z",
-    "summary": "Im Update-laeuft-Screen von FitnessKind Together Coding wurden die 3 persistenten Haken 'Jetzt starten', 'Auf Desktop anheften' und 'An Startleiste anheften' eingebaut (sowohl beim Self-Update als auch nach dem Aktualisieren einzelner Programme), gekoppelt mit PowerShell-Verknuepfungs-/Pinning-Logik (tc:applyPostUpdateOptions) und NSIS-Installer-Hook (build/installer.nsh). Dauerhafte GitHub-First-Pflichtregel zusaetzlich in GEMINI.md verankert.",
-    "repos": [
-      "FitnessKindTogetherCoding",
-      "WebToolFK"
-    ],
-    "commits": [
-      "26fb0cf",
-      "538056a"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2205.pdf",
-    "pdfSizeBytes": 69299,
-    "driveFileId": "12fp8d2acmEJ2X7IhJf82laeSmCTbX_yh",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 22:00 Uhr (Europe/Berlin)",
-        "text": "In Coding nach Update so ausfuehren, dass der Update-is-running-Screen eine Haken-Setzung hat fuer Jetzt starten, Auf Desktop anheften und An Startleiste anheften."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 22:05 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt & gepusht (Goal erreicht):\n- renderer/app.js: 3 persistente Haken (Jetzt starten, Auf Desktop anheften, An Startleiste anheften) direkt im Update-laeuft-/Abschluss-Screen (Self-Update & Tool-Updates).\n- main.js & preload.js: tc:applyPostUpdateOptions + applyWindowsShortcutOptions fuer Windows Desktop-.lnk, Startmenue-Eintrag & Taskleisten-Anheftung.\n- build/installer.nsh & package.json: NSIS-Hook fuer /NO_DESKTOP=1 & /PIN_TASKBAR=1 plus neuer Windows-Setup-CI-Build (#50388245563)."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2118",
-    "title": "Bericht 18.12.2026 · Android App-Update-Benachrichtigungen & Benachrichtigungen-Menue",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 21:18:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T20:18:00.000Z",
-    "summary": "Android-App meldet neue Updates automatisch per System-Benachrichtigung (duplikatfrei pro Version, 6h-Hintergrund-Pruefung per AppUpdateCheckWorker, Klick oeffnet direkt den App-Updater) inklusive neuer Steuerung 'System & Updates -> App-Updates' im Benachrichtigungen-Menue in Android, WebApp und beiden Windows-Apps.",
-    "repos": [
-      "FitnessKindV6",
-      "WebToolFK",
-      "WebToolFKWindowsApp",
-      "WebAppFKWindowsApp"
-    ],
-    "commits": [
-      "3d29968",
-      "314f82b",
-      "b45383f",
-      "e7ce1de"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2118.pdf",
-    "pdfSizeBytes": 88188,
-    "driveFileId": "1Wful6Ls0MYt1jMzVGX_4gqxLHPOZgrKj",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 21:12 Uhr (Europe/Berlin)",
-        "text": "Android App meldet nun auch ueber Benachrichtigung das ein Update verfuegbar ist. Fuehre dafuer eine Steuerung im Benachrichtigung Menue ein."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 21:18 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt & verifiziert (Goal erreicht):\n- NotificationHelper.kt, AppUpdateHelper.kt, AppUpdateCheckWorker.kt: Duplikatfreie Android-System-Benachrichtigung (APP_UPDATE_NOTIFICATION_ID = 1003, Android 13+ POST_NOTIFICATIONS-sicher) bei neuem Cloud-Update, 6h-Hintergrund-Check und Direkt-Sprung in AppUpdateHelper.showUpdaterDialog() bei Klick.\n- bottom_sheet_communication.xml, MenuHelper.kt, ProfileActivity.kt, MainActivity.kt, LoginActivity.kt: Neue Kategorie 'System & Updates -> App-Updates' (switch_app_updates / notify_app_updates) mit Europe/Berlin-Zeitstempel und Direkt-Button 'Jetzt nach App-Updates suchen'.\n- webapp.html 1:1 in WebToolFK, WebToolFKWindowsApp & WebAppFKWindowsApp synchronisiert (#s-notif mit App-Updates-Schalter steuert #waUpdateBanner). Gradle :app:compileDebugKotlin BUILD SUCCESSFUL."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2035",
-    "title": "Bericht 18.12.2026 · Echte Health-Connect-Vitalwerte & CrownBot 3-Modi-Anbindung",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 20:35:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T19:35:00.000Z",
-    "summary": "Vitalwerte nach Health-Connect-Verbindung komplett auf echte Messwerte umgestellt (Simulationen wie 85kg/90kg und Fake-Geraet Pixel 8 Pro entfernt; fehlende Werte ausgeblendet; lueckenlose Darstellung + ehrlicher Leerzustand). CrownBot direkt angebunden mit 3 Modi (InternCloud, Cloud via API-Keys lokal & maskiert fuer Gemini/OpenAI/Anthropic/Custom, Lokal nur auf diesem Geraet) sowie Lebensstil-Erklaerungen und Tipps zu jedem vorhandenen Wert ueber alle 4 App-Repos.",
-    "repos": [
-      "FitnessKindV6",
-      "WebToolFK",
-      "WebToolFKWindowsApp",
-      "WebAppFKWindowsApp"
-    ],
-    "commits": [
-      "5156e2d",
-      "dcbe3d8",
-      "aacde63",
-      "161b188"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2035.pdf",
-    "pdfSizeBytes": 89166,
-    "driveFileId": "1lCv0wMqyE0mL6OmYItCParZojJ51H9lc",
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 20:19 Uhr (Europe/Berlin)",
-        "text": "In app pruefe und verbessere Vitalwerte Anzeige nach connection mit Health. Sollen echte Werte sein keine Simulationen mehr. Nur Werte anzeigen die vorliegen. Rest raus. Connection zum Agent CrownBot bauen (InternCloud, Cloud via API-Keys, Lokal). CrownBot liefert Tipps und erklaert, was die Werte fuer einen gesunden Lebensstil bedeuten."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 20:35 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt & verifiziert (Goal erreicht):\n- HealthConnectManager.kt & VitalwerteActivity.kt: Alle Simulationen entfernt (85kg/90kg, Pixel 8 Pro), nur real vorhandene Health-Connect-Werte inkl. Ruhepuls, SpO2 & Distanz mit Quelle/Zeitstempel angezeigt, fehlende Metriken ausgeblendet, Kalorien-Berechtigungsbug behoben.\n- CrownBot 3-Modi-Anbindung (CrownBotConnectionConfig.kt, CrownBotConnectionDialogHelper.kt, CrownbotClient.kt, KiCoachFragment.kt): InternCloud (FitnessKind), Cloud via API-Keys (Gemini, OpenAI, Anthropic, Custom – nur lokal gespeichert & maskiert + Testbutton) und Lokal (100 % Geraet, 0 Cloud-Writes).\n- CrownBotVitalAdvisor.kt & webapp.html (1:1 in WebToolFK, WebToolFKWindowsApp, WebAppFKWindowsApp): Lebensstil-Erklaerungen + konkrete Tipps pro vorhandenem realem Wert + Direkt-Chat mit CrownBot. Gradle :app:compileDebugKotlin BUILD SUCCESSFUL, JS-Check & SHA-256 bestanden."
-      }
-    ]
-  },
-  {
-    "id": "ag_2026_12_18_2030",
-    "title": "Gesamtbericht 18.12.2026 · Together Coding Vollausbau, Coding-Agent & Agent-Historie PDF",
-    "source": "github_report",
-    "createdAt": "18.12.2026, 20:30:00 Uhr (Europe/Berlin)",
-    "createdAtIso": "2026-12-18T19:30:00.000Z",
-    "summary": "Vollstaendiger Ausbau von FitnessKind Together Coding (unfehlbarer SHA-Update-Check mit CI-app.asar-Pruefung, FIFO-Warteschlange, Alle aktualisieren, dynamischer gruener Oeffnen-Button, neustartfreier Live-Abgleich, Windows-Benachrichtigungen, Echtzeit-Ladebalken pro App, 1-Klick GitHub-Login, Coding-Agent fuer alle 5 Tools sowie Agent-Historie Backup & Chat-Manager-Ansicht) inkl. PDF-Zusammenfassung und Sync ueber alle 5 Repositories.",
-    "repos": [
-      "FitnessKindTogetherCoding",
-      "FitnessKindV6",
-      "WebToolFK",
-      "WebToolFKWindowsApp",
-      "WebAppFKWindowsApp"
-    ],
-    "commits": [
-      "3f677e2",
-      "5fcde89",
-      "7356834",
-      "c0fe576",
-      "c95cfc5"
-    ],
-    "pdfFile": "pdfs/agent-bericht-2026-12-18-2030.pdf",
-    "pdfSizeBytes": 89967,
-    "messages": [
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 18:45 Uhr (Europe/Berlin)",
-        "text": "Bitte pro Programm auf der Startseite die Funktion zum Oeffnen geben (direkt aktualisiert), Update-Pruefung unfehlbar machen, Warteschlange + Alle aktualisieren + dynamische Beschriftung Oeffnen einbauen."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 19:35 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt & verifiziert:\n- build-meta.json aus .gitignore entfernt + automatischer CI-Check 'Verify build-meta.json inside app.asar'.\n- Echter 40-Zeichen GitHub-Commit-SHA-Vergleich (no-cache), fehlende Build-ID meldet niemals mehr faelschlich 'aktuell'.\n- FIFO-Update-Warteschlange (#tcQueuePanel) + Button 'Alle aktualisieren' (Together Coding automatisch als Letztes).\n- Dynamischer gruener Button 'Oeffnen', sobald GitHub/Cloud bestaetigt, dass das Programm bereits aktuell ist."
-      },
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 19:40 Uhr (Europe/Berlin)",
-        "text": "Logik einbauen, dass Together Coding ohne Neustart klar kommt, Windows-Benachrichtigungssystem das meldet was ein neues Update hat, und Ladebalken in der jeweiligen Anwendung die aktualisiert."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 19:55 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt & verifiziert:\n- Neustart-freier Live-Abgleich (syncAllStateLive, Electron Cache-Leerung, tc:live-updated, laufender readEffectiveBuildMeta()-Abgleich).\n- Natives Windows-Benachrichtigungssystem (electron.Notification + AppUserModelId) meldet duplikatfrei pro Commit-SHA alle Programme mit neuem Update (Klick fokussiert Together Coding) inkl. Schalter & Test-Button.\n- Echtzeit-Ladebalken (0%-100%) direkt in jeder Anwendungskarte ueber git clone/fetch/pull --progress."
-      },
-      {
-        "role": "user",
-        "author": "Erik",
-        "timestamp": "18.12.2026, 20:05 Uhr (Europe/Berlin)",
-        "text": "Direkte Verlinkung + Erklaerung fuer gh auth login --web einbauen, einen sehr faehigen Coding-Agent fuer das ganze Tool + alle anderen Tools mit Aenderungserkennung, Agent-Historie Backup, ab sofort immer PDF-Zusammenfassung hochladen und eine Chat-Manager-aehnliche Verlaufsansicht fuer Nutzer."
-      },
-      {
-        "role": "agent",
-        "author": "Anti-Gravity Agent",
-        "timestamp": "18.12.2026, 20:30 Uhr (Europe/Berlin)",
-        "text": "Umgesetzt & als PDF archiviert:\n- 1-Klick GitHub-Login-Assistent (gh auth login --web, winget install GitHub.cli, github.com/login/device, cli.github.com + 4-Schritt-Anleitung) direkt im Update-Dialog und im Reiter Verbindungen.\n- Allgegenwaertiger FitnessKind Coding-Agent (Kopfzeile & schwebend unten rechts): Voll-Diagnose, 5-Tool-Aenderungs-Radar mit echten GitHub-Diffs & Risiko-Erkennung, lokale Code-Suche ueber alle 5 Repos & direkte 1-Klick-Steuerung.\n- Neuer Reiter 'Agent-Historie & PDF' in 2-spaltiger Chat-Manager-Ansicht (Suche, Filter, Chat-Bubbles, PDF-Anhang, automatisches lokales Backup, PDF-Export per printToPDF, PDF-Import & GitHub-Sync).\n- Dauerhafte Pflichtregel in GEMINI.md gespeichert: Jede abgeschlossene Arbeit wird ab sofort als PDF zusammengefasst und hier hochgeladen."
-      }
-    ]
-  }
-]
+{
+  "updatedAt": "19.12.2026, 00:12 Uhr (MEZ)",
+  "entries": [
+    {
+      "id": "agent-bericht-2026-12-19-0012",
+      "title": "Together Coding Auto-Suche, RFID-Modal-Fix, Windows-Live-Sync & Plandetails-Fix",
+      "summary": "1-Klick-PC-Suche (Pfade/Cloud/Paketspeicher), Coding-Nutzer-Deduplizierung, einheitliches Modal-CSS & RFID-Setup-Modal, Live-Renderer-Sync fuer Windows-Apps, fixierter Plandetails-Header mit Ersteller-Rahmen/Status & Kundenservice-Fallback sowie Bewertung des Play-Ablaufs.",
+      "file": "agent-history/pdfs/agent-bericht-2026-12-19-0012.pdf",
+      "pdfFile": "agent-bericht-2026-12-19-0012.pdf",
+      "createdAt": "19.12.2026, 00:12 Uhr (MEZ)",
+      "createdAtIso": "2026-12-18T23:12:57.725Z",
+      "driveFileId": "agent-bericht-2026-12-19-0012",
+      "driveUrl": "https://drive.google.com/file/d/agent-bericht-2026-12-19-0012/view",
+      "repos": [
+        "FitnessKindV6",
+        "WebToolFK",
+        "WebToolFKWindowsApp",
+        "WebAppFKWindowsApp",
+        "FitnessKindTogetherCoding"
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2350",
+      "title": "Bericht 18.12.2026 · Trainingsplaner-Vereinheitlichung (inkl. Memory-Backup) + Together Coding Main-Process-Crash-Fix",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 23:50:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T22:50:00.000Z",
+      "summary": "Main-Process JavaScript-Crash beim Together-Coding-Update behoben (safeSpawnDetached, resolvePowerShellExe, globale uncaughtException/unhandledRejection-Guards, geschuetzte webContents.send-Aufrufe — Commit 3b00063, CI #50404204496 gruen & Setup-.exe live im Release v1.0.0). Darueber hinaus komplettes Rollback-Backup aller Trainingsplan-Dateien in Memory gesichert und den Trainingsplaner ueber alle 4 App-Repos vereinheitlicht (TrainingPlanDomain.kt mit Dual-JSON/Legacy-Codec, zentralem Geraete-Katalog, Biomechanik-Pruefung & Plan-Builder; Gradle BUILD SUCCESSFUL & 1:1 WebApp/Windows-Paritaet).",
+      "repos": [
+        "FitnessKindTogetherCoding",
+        "FitnessKindV6",
+        "WebToolFK",
+        "WebToolFKWindowsApp",
+        "WebAppFKWindowsApp"
+      ],
+      "commits": [
+        "3b00063",
+        "7b76d53",
+        "97f5e02",
+        "4c7d3e1",
+        "530ac92"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2350.pdf",
+      "pdfSizeBytes": 3514,
+      "driveFileId": "1b9OJge9zkjyO8Lz9ouK9GryerCVOTyt8",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 23:41 Uhr (Europe/Berlin)",
+          "text": "Trainingsplaner-Verbesserungen in den Memberbereichen umsetzen, den gesamten bisherigen Trainingsplan-Code vorher als Rollback-Backup in Memory sichern — und den 'JavaScript Error occurred in the main process' beim Together-Coding-Update beheben."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 23:50 Uhr (Europe/Berlin)",
+          "text": "Alles umgesetzt & verifiziert (Goal erreicht):\n- Together Coding Crash-Fix (3b00063, CI #50404204496 gruen, Setup-.exe im Release v1.0.0): safeSpawnDetached + resolvePowerShellExe auf allen 10 Prozess-Starts, globale Crash-Guards (main-error.log) und isDestroyed()/try-catch auf IPC-Progress-Emits.\n- Vollstaendiges Trainingsplan-Backup in Memory: 10 Originaldateien in FitnessKindV6/docs/memory/trainingsplan-backup-2026-12-18/ + 1-Befehl-Rollback in TRAININGSPLAN_BACKUP_2026-12-18.md & WebToolFK/GEMINI.md.\n- Vereinheitlichter Trainingsplaner: TrainingPlanDomain.kt (PlanExerciseItem, MachineSettingsCatalog, Dual-JSON/Legacy-Codec, TrainingPlanValidator, TrainingPlanBuilder) in FitnessKindV6 (7b76d53, Gradle BUILD SUCCESSFUL) + 1:1 Dual-Parser, Geraete-Katalog & Live-Biomechanik-Hinweise in WebToolFK (97f5e02), WebToolFKWindowsApp (4c7d3e1) und WebAppFKWindowsApp (530ac92)."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2337",
+      "title": "Bericht 18.12.2026 · Together Coding: Android-Studio-Projekterkennung & Fokus, echte Umlaute, 'Zuletzt aktualisiert' & Trainingsplaner-Check",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 23:37:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T22:37:00.000Z",
+      "summary": "Projektspezifische Win32-EnumWindows-Erkennung fuer Android Studio in Together Coding eingebaut (unterscheidet exakt zwischen FitnessKindV6 bereits geoeffnet -> Vordergrund-Fokus ohne Doppelstart vs. Android Studio mit anderem Projekt -> zusaetzlich oeffnen), alle UI-Umlaute echt auf ä/ö/ü/ß umgestellt, Kopfzeile auf 'Zuletzt aktualisiert' geaendert (Commit b530321, CI #50403193729) und den Trainingsplaner in FitnessKindV6 strukturell bewertet.",
+      "repos": [
+        "FitnessKindTogetherCoding"
+      ],
+      "commits": [
+        "b530321"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2337.pdf",
+      "pdfSizeBytes": 3001,
+      "driveFileId": "16LaT7OmuXCylK83OjOKrMMfQqMiByRQJ",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 23:32 Uhr (Europe/Berlin)",
+          "text": "Together Coding soll erkennen, ob FitnessKindV6 bereits in Android Studio geoeffnet ist (und unterscheiden, ob nur andere Projekte offen sind) und statt Doppelstart das Fenster nach vorn holen; Umlaute echt auf ä/ö/ü/ß umstellen; 'Stand' in 'Zuletzt aktualisiert' aendern; Trainingsplaner-Aufbau pruefen."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 23:37 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt & verifiziert (Commit b530321, CI #50403193729):\n- main.js + renderer/app.js: Win32 EnumWindows + SetForegroundWindow-Fokus unterscheidet exakt zwischen (a) FitnessKindV6 bereits offen -> Fokus nach vorn ohne Doppelstart + Badge 'In Android Studio geöffnet' & Button 'In Android Studio anzeigen', (b) anderes Projekt offen -> FitnessKindV6 gezielt zusaetzlich oeffnen, (c) Android Studio aus -> regulaerer Start.\n- renderer/index.html, app.js, agent.js, main.js: Echte deutsche Umlaute durchgehend gesetzt & Kopfzeile auf 'Zuletzt aktualisiert' umgestellt; node --check bestanden.\n- Trainingsplaner in FitnessKindV6 geprueft und konkrete Verbesserungsvorschlaege dokumentiert."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2329",
+      "title": "Bericht 18.12.2026 · Health Connect Schritt-Genauigkeit & Zeitstempel + CrownBot Tageszeit-Analyse & Opt-in Gemeinschaftswissen",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 23:29:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T22:29:00.000Z",
+      "summary": "Ursache der ~3.000-Schritte-Differenz behoben (vollstaendige Health-Connect-Paginierung + LocalDateTime-Tagesgrenzen + Quellen-Aufschluesselung + Zeitstempel & Sync-Lag-Warnung > 45 Min. auf jeder Vital-Karte in Android & WebApp/Windows), CrownBot zeitlich erweitert (Tageszeit-Soll 07:00-22:00 Europe/Berlin + Sync-Lag-Erklaerung, einheitliche Schreibweise 'CrownBot') und Opt-in Gemeinschaftswissen (crownbot_shared_knowledge, Standard: Aus, streng PII-frei) direkt im bestehenden Dialog 'CrownBot Verbindung' inkl. Firestore Security Rules umgesetzt.",
+      "repos": [
+        "FitnessKindV6",
+        "WebToolFK",
+        "WebToolFKWindowsApp",
+        "WebAppFKWindowsApp"
+      ],
+      "commits": [
+        "5b89c30",
+        "9cace31",
+        "6196ca7",
+        "34925b2"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2329.pdf",
+      "pdfSizeBytes": 3584,
+      "driveFileId": "1iM5imDSxSqESjXgjEiuRtyt9GZ9h-GaI",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 23:15 Uhr (Europe/Berlin)",
+          "text": "Schritt-Differenz (~3.000 Schritte zwischen Tracker und App) pruefen, klare Zeitstempel anzeigen, CrownBot zeitlich staerker machen (immer 'CrownBot' mit W), erklaeren wie CrownBot lernt und eine einfache Opt-in-Steuerung fuer gemeinsames anonymisiertes Wissen direkt in bestehenden Stellen aller Anwendungen einbauen."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 23:29 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt & verifiziert ueber alle 4 App-Repos (Goal erreicht):\n- HealthConnectManager.kt & VitalwerteActivity.kt (5b89c30): Vollstaendige pageToken-Paginierung, LocalDateTime-Tagesgrenzen, Messzeitraum (windowStartMillis), Quellen-Aufschluesselung sowie 'Stand: HH:mm Uhr · Quelle' + amber Sync-Lag-Hinweis (> 45 Min.) direkt auf jeder Vital-Karte.\n- CrownBotVitalAdvisor.kt & webapp.html (9cace31, 6196ca7, 34925b2): Tageszeit-Soll (07:00-22:00 Europe/Berlin) fuer Schritte + Sync-Lag-Erklaerung.\n- CrownBotConnectionConfig.kt, CrownBotConnectionDialogHelper.kt, CrownbotClient.kt & #s-model-picker in webapp.html: 1-Klick-Opt-in (Standard: Aus) fuer anonymisiertes Gemeinschaftswissen (crownbot_shared_knowledge, streng ohne PII) direkt im bestehenden Dialog 'CrownBot Verbindung' (kein neues Menue) + Firestore-Regeln (firestore.rules 1:1 in WebToolFK & FitnessKindV6).\n- Gradle :app:compileDebugKotlin BUILD SUCCESSFUL, JS-Syntax & SHA-256 bestanden."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2306",
+      "title": "Bericht 18.12.2026 · Offizielles FitnessKind-App-Icon (Hantel & Gluehbirne) in .exe, Verknuepfungen & Header",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 23:06:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T22:06:00.000Z",
+      "summary": "Offizielles FitnessKind-Logo (Hantel & Gluehbirne) direkt in FitnessKind Together Coding.exe (signAndEditExecutable: true), resources/icon.ico (extraResources), Desktop-/Startmenue-Verknuepfungen inkl. Windows-Icon-Cache-Refresh (ie4uinit.exe -show in build/installer.nsh) sowie Header & Favicon (renderer/app-icon.png) eingebettet (Commit 3780bd3, CI #50398301697).",
+      "repos": [
+        "FitnessKindTogetherCoding"
+      ],
+      "commits": [
+        "3780bd3"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2306.pdf",
+      "pdfSizeBytes": 3119,
+      "driveFileId": "1DEB3Bc0ar5_OKBLB2CzymVS6RHsZW0E0",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 23:04 Uhr (Europe/Berlin)",
+          "text": "Das vorhandene offizielle FitnessKind-Logo (Hantel & Gluehbirne) als App-Icon fuer Together Coding verwenden, damit nach dem Update sofort sichtbar ist, dass die neue Version aktiv ist."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 23:06 Uhr (Europe/Berlin)",
+          "text": "Ursache gefunden & behoben (Commit 3780bd3, CI #50398301697):\n- signAndEditExecutable auf true in package.json gestellt (vorher false -> electron-builder bettete icon.ico nie in die .exe ein!).\n- Offizielles FitnessKind-Logo in build/icon.ico, build/icon.png, resources/icon.ico und renderer/app-icon.png (Header & Favicon) eingebunden.\n- build/installer.nsh setzt Desktop- & Startmenue-Icon explizit und leert den Windows Icon-Cache (ie4uinit.exe -show)."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2255",
+      "title": "Bericht 18.12.2026 · Nahtloser 1-Klick-Updater fuer Together Coding (ohne Neuanmeldung & ohne alte Builds)",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 22:55:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T21:55:00.000Z",
+      "summary": "Alle 4 Ursachen fuer unzuverlaessige Together-Coding-Updates behoben (Commit a32e21d): persistente Login-Sitzung in session.local.json + localStorage (kein Neuanmelden mehr nach Updates), 1-Klick-Silent-Update (/S) mit automatischem Wieder-Oeffnen & gruener Bestaetigung, niemals stilles Laden alter Builds, Loeschen veralteter live-renderer/-Ordner (baseBundledCommit-Pruefung), Ignorieren reiner PDF-/README-Commits, Self-Update-Windows-Benachrichtigung und automatischer CI-Build inkl. build-meta.json im Release v1.0.0.",
+      "repos": [
+        "FitnessKindTogetherCoding"
+      ],
+      "commits": [
+        "a32e21d"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2255.pdf",
+      "pdfSizeBytes": 3664,
+      "driveFileId": "1Skas8KiRvI-gQCzX5GrbbKDt5gBs3lBp",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 22:52 Uhr (Europe/Berlin)",
+          "text": "Together Coding Updater banal einfach & 100% zuverlaessig machen: 1 Klick auf App aktualisieren -> fehlerfrei auf neuester Version nach Wieder-Oeffnen, ohne Neuanmeldung, Aenderungen sofort sichtbar."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 22:55 Uhr (Europe/Berlin)",
+          "text": "Alle 4 Ursachen behoben & gepusht (Commit a32e21d, CI #50396754942):\n- Persistente Sitzung in session.local.json + localStorage statt sessionStorage (kein Neuanmelden nach Updates).\n- 1-Klick Silent-Install (/S) + automatischer Neustart + gruene Bestaetigung.\n- Nie wieder alter Build (|| arr[0] entfernt), veraltete live-renderer/-Reste automatisch geloescht, PDF-Commits loesen keine Update-Schleifen mehr aus.\n- Self-Update-Benachrichtigung pro Commit-SHA + automatischer Windows-CI-Build inkl. build-meta.json in Release v1.0.0."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2248",
+      "title": "Bericht 18.12.2026 · WebTool-Feinschliff + Together Coding Direktstart ohne CMD & Plattform-Erkennung",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 22:48:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T21:48:00.000Z",
+      "summary": "WebToolFK, WebToolFKWindowsApp und WebAppFKWindowsApp geglaettet (Stand 18.12.2026 22:45 Uhr, Favicon logo_webtool.png, 0 UI-Emojis). In FitnessKindTogetherCoding (e9e8c25) starten Windows- und Browser-Anwendungen jetzt direkt ohne haengendes CMD-Fenster (installierte .exe -> lokales electron.exe -> Multi-Root Browser-Server) und detectToolPlatformFromCode erkennt im Code automatisch Windows-App, Browser-App und Nur-Handy (Android) inkl. Plattform-Badge & ehrlichem Oeffnen-Button.",
+      "repos": [
+        "WebToolFK",
+        "WebToolFKWindowsApp",
+        "WebAppFKWindowsApp",
+        "FitnessKindTogetherCoding"
+      ],
+      "commits": [
+        "85fa845",
+        "585be40",
+        "647edab",
+        "e9e8c25"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2248.pdf",
+      "pdfSizeBytes": 3773,
+      "driveFileId": "1OMDZnCpOg_tV5iiEEOi-wZK0nT08eStu",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 22:42 Uhr (Europe/Berlin)",
+          "text": "Die 3 WebTool-Punkte glattziehen, in Together Coding Windows- und Browser-Anwendungen direkt ohne haengendes CMD starten und eine Code-basierte Plattformerkennung (Windows/Browser vs. nur Handy/Android) einbauen und auf GitHub pushen."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 22:48 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt, live gegen alle 4 Repos getestet & auf GitHub gepusht (Goal erreicht):\n- WebToolFK (85fa845), WebToolFKWindowsApp (585be40), WebAppFKWindowsApp (647edab): Aktueller Stand-Zeitstempel, FitnessKind-Favicon (0x 404), dekorative UI-Emojis entfernt.\n- FitnessKindTogetherCoding (e9e8c25): launchToolCore komplett ohne cmd.exe (.exe -> lokales electron.exe -> Multi-Root HTTP Browser-Start) + detectToolPlatformFromCode (Windows-App / Browser-App / Nur Handy Android) + Plattform-Badge in renderer/app.js. Windows Setup CI Build #50395222643 gestartet."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2233",
+      "title": "Bericht 18.12.2026 · API-Key Einrichtungs-Anleitungen mit Direktlinks & Verlaengerung (alle 5 Repos)",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 22:33:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T21:33:00.000Z",
+      "summary": "Ueberall, wo in den FitnessKind-Anwendungen ein API-Key benoetigt wird (Firebase Web API-Key, CrownBot Cloud via API-Keys fuer Gemini/OpenAI/Anthropic/Custom, Webseite-KI-Agent Gemini-Key, OpenWeatherMap Wetter-Key), wurden einheitliche Schritt-fuer-Schritt-Anleitungen mit Direktlinks und Verlaengerungs-/Gueltigkeits-Hinweisen eingebaut und ueber alle 5 Repositories verifiziert & gepusht.",
+      "repos": [
+        "FitnessKindV6",
+        "WebToolFK",
+        "WebToolFKWindowsApp",
+        "WebAppFKWindowsApp",
+        "FitnessKindTogetherCoding"
+      ],
+      "commits": [
+        "bde41a2",
+        "1c65333",
+        "f8f77b0",
+        "7968931",
+        "a75a5e9"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2233.pdf",
+      "pdfSizeBytes": 3649,
+      "driveFileId": "14zyBYrWW05Ku1Gg64d3iK3hs4c_8iKG0",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 22:27 Uhr (Europe/Berlin)",
+          "text": "Ueberall, wo der API-Key gebraucht wird, eine Anleitung, wo man den findet mit notwendigen Verlinkungen & Verlaengerungshinweisen — analog zum E-Mail-Einrichtungsassistenten."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 22:33 Uhr (Europe/Berlin)",
+          "text": "Ueber alle 5 Repositories umgesetzt, gebaut & gepusht (Goal erreicht):\n- FitnessKindV6 (bde41a2, Gradle BUILD SUCCESSFUL): Dynamische CrownBot-API-Key-Anleitung mit Direktlink- & Billing-Buttons pro Anbieter (Gemini, OpenAI, Anthropic, Custom).\n- WebToolFK (1c65333), WebToolFKWindowsApp (f8f77b0), WebAppFKWindowsApp (7968931): Anleitungen + Direktlinks + Verlaengerungshinweise bei Firebase Web API-Key, CrownBot API-Keys, Webseite-KI-Agent (Gemini) und OpenWeatherMap (Wetter-Widget & Cloud-Panel).\n- FitnessKindTogetherCoding (a75a5e9): Firebase Cloud Connection-Tool Anleitung mit Direktlinks zu Firebase Console & Google Cloud Anmeldedaten."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2220",
+      "title": "Bericht 18.12.2026 · Fix TOOL_DEFS, Download-Abbruch bei Fehlern & Together-Coding-Selbst-Erkennung",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 22:20:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T21:20:00.000Z",
+      "summary": "ReferenceError 'TOOL_DEFS is not defined' in tc:installSelfUpdate behoben (MANAGED_TOOLS / SELF_APP_DEF + getToolDir), sofortigen Download-Abbruch bei jedem Fehler inkl. Prozess-Abbruch, atomarem Staging-Cleanup und Abbrechen-Button implementiert sowie FitnessKindTogetherCoding fest im Code als Hauptanwendung (SELF_APP_DEF / isSelfAppTool / isSelfApp) erkannt und aus der Liste verwalteter Systeme entfernt.",
+      "repos": [
+        "FitnessKindTogetherCoding"
+      ],
+      "commits": [
+        "3444258"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2220.pdf",
+      "pdfSizeBytes": 4280,
+      "driveFileId": "1pKwMgYLycvjaX4gpFUQ4JbeDGBB8coJV",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 22:11 Uhr (Europe/Berlin)",
+          "text": "Fehler 'ReferenceError: TOOL_DEFS is not defined' in tc:installSelfUpdate klaeren & beheben, Logik bei Fehlern bricht Download sofort ab, und Together Coding fest im Code als sich selbst erkennen und nicht mehr als separates System in der Projektliste anzeigen."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 22:20 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt, geprueft & auf GitHub main gepusht (Commit 3444258, Goal erreicht):\n- main.js: TOOL_DEFS durch MANAGED_TOOLS/SELF_APP_DEF ersetzt, getToolDir() definiert, tc:installSelfUpdate mit vollem try/catch, atomarem Staging-Ordner, .exe-Groessenpruefung und tc:abortActiveDownload abgesichert.\n- preload.js & renderer/app.js: 'Download abbrechen'-Button + rote Abbruch-Anzeige im Update-Screen.\n- Selbst-Erkennung: SELF_APP_DEF / isSelfAppTool / isSelfApp schliessen FitnessKindTogetherCoding fest aus der 4-Systeme-Projektliste und Sammel-Warteschlange aus.\n- Windows Setup CI Build #50390639945 fuer Release v1.0.0 gestartet."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2205",
+      "title": "Bericht 18.12.2026 · Together Coding Update-Screen mit Haken (Jetzt starten, Desktop, Startleiste)",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 22:05:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T21:05:00.000Z",
+      "summary": "Im Update-laeuft-Screen von FitnessKind Together Coding wurden die 3 persistenten Haken 'Jetzt starten', 'Auf Desktop anheften' und 'An Startleiste anheften' eingebaut (sowohl beim Self-Update als auch nach dem Aktualisieren einzelner Programme), gekoppelt mit PowerShell-Verknuepfungs-/Pinning-Logik (tc:applyPostUpdateOptions) und NSIS-Installer-Hook (build/installer.nsh). Dauerhafte GitHub-First-Pflichtregel zusaetzlich in GEMINI.md verankert.",
+      "repos": [
+        "FitnessKindTogetherCoding",
+        "WebToolFK"
+      ],
+      "commits": [
+        "26fb0cf",
+        "538056a"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2205.pdf",
+      "pdfSizeBytes": 69299,
+      "driveFileId": "12fp8d2acmEJ2X7IhJf82laeSmCTbX_yh",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 22:00 Uhr (Europe/Berlin)",
+          "text": "In Coding nach Update so ausfuehren, dass der Update-is-running-Screen eine Haken-Setzung hat fuer Jetzt starten, Auf Desktop anheften und An Startleiste anheften."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 22:05 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt & gepusht (Goal erreicht):\n- renderer/app.js: 3 persistente Haken (Jetzt starten, Auf Desktop anheften, An Startleiste anheften) direkt im Update-laeuft-/Abschluss-Screen (Self-Update & Tool-Updates).\n- main.js & preload.js: tc:applyPostUpdateOptions + applyWindowsShortcutOptions fuer Windows Desktop-.lnk, Startmenue-Eintrag & Taskleisten-Anheftung.\n- build/installer.nsh & package.json: NSIS-Hook fuer /NO_DESKTOP=1 & /PIN_TASKBAR=1 plus neuer Windows-Setup-CI-Build (#50388245563)."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2118",
+      "title": "Bericht 18.12.2026 · Android App-Update-Benachrichtigungen & Benachrichtigungen-Menue",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 21:18:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T20:18:00.000Z",
+      "summary": "Android-App meldet neue Updates automatisch per System-Benachrichtigung (duplikatfrei pro Version, 6h-Hintergrund-Pruefung per AppUpdateCheckWorker, Klick oeffnet direkt den App-Updater) inklusive neuer Steuerung 'System & Updates -> App-Updates' im Benachrichtigungen-Menue in Android, WebApp und beiden Windows-Apps.",
+      "repos": [
+        "FitnessKindV6",
+        "WebToolFK",
+        "WebToolFKWindowsApp",
+        "WebAppFKWindowsApp"
+      ],
+      "commits": [
+        "3d29968",
+        "314f82b",
+        "b45383f",
+        "e7ce1de"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2118.pdf",
+      "pdfSizeBytes": 88188,
+      "driveFileId": "1Wful6Ls0MYt1jMzVGX_4gqxLHPOZgrKj",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 21:12 Uhr (Europe/Berlin)",
+          "text": "Android App meldet nun auch ueber Benachrichtigung das ein Update verfuegbar ist. Fuehre dafuer eine Steuerung im Benachrichtigung Menue ein."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 21:18 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt & verifiziert (Goal erreicht):\n- NotificationHelper.kt, AppUpdateHelper.kt, AppUpdateCheckWorker.kt: Duplikatfreie Android-System-Benachrichtigung (APP_UPDATE_NOTIFICATION_ID = 1003, Android 13+ POST_NOTIFICATIONS-sicher) bei neuem Cloud-Update, 6h-Hintergrund-Check und Direkt-Sprung in AppUpdateHelper.showUpdaterDialog() bei Klick.\n- bottom_sheet_communication.xml, MenuHelper.kt, ProfileActivity.kt, MainActivity.kt, LoginActivity.kt: Neue Kategorie 'System & Updates -> App-Updates' (switch_app_updates / notify_app_updates) mit Europe/Berlin-Zeitstempel und Direkt-Button 'Jetzt nach App-Updates suchen'.\n- webapp.html 1:1 in WebToolFK, WebToolFKWindowsApp & WebAppFKWindowsApp synchronisiert (#s-notif mit App-Updates-Schalter steuert #waUpdateBanner). Gradle :app:compileDebugKotlin BUILD SUCCESSFUL."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2035",
+      "title": "Bericht 18.12.2026 · Echte Health-Connect-Vitalwerte & CrownBot 3-Modi-Anbindung",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 20:35:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T19:35:00.000Z",
+      "summary": "Vitalwerte nach Health-Connect-Verbindung komplett auf echte Messwerte umgestellt (Simulationen wie 85kg/90kg und Fake-Geraet Pixel 8 Pro entfernt; fehlende Werte ausgeblendet; lueckenlose Darstellung + ehrlicher Leerzustand). CrownBot direkt angebunden mit 3 Modi (InternCloud, Cloud via API-Keys lokal & maskiert fuer Gemini/OpenAI/Anthropic/Custom, Lokal nur auf diesem Geraet) sowie Lebensstil-Erklaerungen und Tipps zu jedem vorhandenen Wert ueber alle 4 App-Repos.",
+      "repos": [
+        "FitnessKindV6",
+        "WebToolFK",
+        "WebToolFKWindowsApp",
+        "WebAppFKWindowsApp"
+      ],
+      "commits": [
+        "5156e2d",
+        "dcbe3d8",
+        "aacde63",
+        "161b188"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2035.pdf",
+      "pdfSizeBytes": 89166,
+      "driveFileId": "1lCv0wMqyE0mL6OmYItCParZojJ51H9lc",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 20:19 Uhr (Europe/Berlin)",
+          "text": "In app pruefe und verbessere Vitalwerte Anzeige nach connection mit Health. Sollen echte Werte sein keine Simulationen mehr. Nur Werte anzeigen die vorliegen. Rest raus. Connection zum Agent CrownBot bauen (InternCloud, Cloud via API-Keys, Lokal). CrownBot liefert Tipps und erklaert, was die Werte fuer einen gesunden Lebensstil bedeuten."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 20:35 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt & verifiziert (Goal erreicht):\n- HealthConnectManager.kt & VitalwerteActivity.kt: Alle Simulationen entfernt (85kg/90kg, Pixel 8 Pro), nur real vorhandene Health-Connect-Werte inkl. Ruhepuls, SpO2 & Distanz mit Quelle/Zeitstempel angezeigt, fehlende Metriken ausgeblendet, Kalorien-Berechtigungsbug behoben.\n- CrownBot 3-Modi-Anbindung (CrownBotConnectionConfig.kt, CrownBotConnectionDialogHelper.kt, CrownbotClient.kt, KiCoachFragment.kt): InternCloud (FitnessKind), Cloud via API-Keys (Gemini, OpenAI, Anthropic, Custom – nur lokal gespeichert & maskiert + Testbutton) und Lokal (100 % Geraet, 0 Cloud-Writes).\n- CrownBotVitalAdvisor.kt & webapp.html (1:1 in WebToolFK, WebToolFKWindowsApp, WebAppFKWindowsApp): Lebensstil-Erklaerungen + konkrete Tipps pro vorhandenem realem Wert + Direkt-Chat mit CrownBot. Gradle :app:compileDebugKotlin BUILD SUCCESSFUL, JS-Check & SHA-256 bestanden."
+        }
+      ]
+    },
+    {
+      "id": "ag_2026_12_18_2030",
+      "title": "Gesamtbericht 18.12.2026 · Together Coding Vollausbau, Coding-Agent & Agent-Historie PDF",
+      "source": "github_report",
+      "createdAt": "18.12.2026, 20:30:00 Uhr (Europe/Berlin)",
+      "createdAtIso": "2026-12-18T19:30:00.000Z",
+      "summary": "Vollstaendiger Ausbau von FitnessKind Together Coding (unfehlbarer SHA-Update-Check mit CI-app.asar-Pruefung, FIFO-Warteschlange, Alle aktualisieren, dynamischer gruener Oeffnen-Button, neustartfreier Live-Abgleich, Windows-Benachrichtigungen, Echtzeit-Ladebalken pro App, 1-Klick GitHub-Login, Coding-Agent fuer alle 5 Tools sowie Agent-Historie Backup & Chat-Manager-Ansicht) inkl. PDF-Zusammenfassung und Sync ueber alle 5 Repositories.",
+      "repos": [
+        "FitnessKindTogetherCoding",
+        "FitnessKindV6",
+        "WebToolFK",
+        "WebToolFKWindowsApp",
+        "WebAppFKWindowsApp"
+      ],
+      "commits": [
+        "3f677e2",
+        "5fcde89",
+        "7356834",
+        "c0fe576",
+        "c95cfc5"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-18-2030.pdf",
+      "pdfSizeBytes": 89967,
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 18:45 Uhr (Europe/Berlin)",
+          "text": "Bitte pro Programm auf der Startseite die Funktion zum Oeffnen geben (direkt aktualisiert), Update-Pruefung unfehlbar machen, Warteschlange + Alle aktualisieren + dynamische Beschriftung Oeffnen einbauen."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 19:35 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt & verifiziert:\n- build-meta.json aus .gitignore entfernt + automatischer CI-Check 'Verify build-meta.json inside app.asar'.\n- Echter 40-Zeichen GitHub-Commit-SHA-Vergleich (no-cache), fehlende Build-ID meldet niemals mehr faelschlich 'aktuell'.\n- FIFO-Update-Warteschlange (#tcQueuePanel) + Button 'Alle aktualisieren' (Together Coding automatisch als Letztes).\n- Dynamischer gruener Button 'Oeffnen', sobald GitHub/Cloud bestaetigt, dass das Programm bereits aktuell ist."
+        },
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 19:40 Uhr (Europe/Berlin)",
+          "text": "Logik einbauen, dass Together Coding ohne Neustart klar kommt, Windows-Benachrichtigungssystem das meldet was ein neues Update hat, und Ladebalken in der jeweiligen Anwendung die aktualisiert."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 19:55 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt & verifiziert:\n- Neustart-freier Live-Abgleich (syncAllStateLive, Electron Cache-Leerung, tc:live-updated, laufender readEffectiveBuildMeta()-Abgleich).\n- Natives Windows-Benachrichtigungssystem (electron.Notification + AppUserModelId) meldet duplikatfrei pro Commit-SHA alle Programme mit neuem Update (Klick fokussiert Together Coding) inkl. Schalter & Test-Button.\n- Echtzeit-Ladebalken (0%-100%) direkt in jeder Anwendungskarte ueber git clone/fetch/pull --progress."
+        },
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "18.12.2026, 20:05 Uhr (Europe/Berlin)",
+          "text": "Direkte Verlinkung + Erklaerung fuer gh auth login --web einbauen, einen sehr faehigen Coding-Agent fuer das ganze Tool + alle anderen Tools mit Aenderungserkennung, Agent-Historie Backup, ab sofort immer PDF-Zusammenfassung hochladen und eine Chat-Manager-aehnliche Verlaufsansicht fuer Nutzer."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "18.12.2026, 20:30 Uhr (Europe/Berlin)",
+          "text": "Umgesetzt & als PDF archiviert:\n- 1-Klick GitHub-Login-Assistent (gh auth login --web, winget install GitHub.cli, github.com/login/device, cli.github.com + 4-Schritt-Anleitung) direkt im Update-Dialog und im Reiter Verbindungen.\n- Allgegenwaertiger FitnessKind Coding-Agent (Kopfzeile & schwebend unten rechts): Voll-Diagnose, 5-Tool-Aenderungs-Radar mit echten GitHub-Diffs & Risiko-Erkennung, lokale Code-Suche ueber alle 5 Repos & direkte 1-Klick-Steuerung.\n- Neuer Reiter 'Agent-Historie & PDF' in 2-spaltiger Chat-Manager-Ansicht (Suche, Filter, Chat-Bubbles, PDF-Anhang, automatisches lokales Backup, PDF-Export per printToPDF, PDF-Import & GitHub-Sync).\n- Dauerhafte Pflichtregel in GEMINI.md gespeichert: Jede abgeschlossene Arbeit wird ab sofort als PDF zusammengefasst und hier hochgeladen."
+        }
+      ]
+    }
+  ]
+}

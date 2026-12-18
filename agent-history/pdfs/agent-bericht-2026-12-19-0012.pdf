@@ -1,0 +1,66 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Length 3831 >> stream
+BT
+/F1 14 Tf
+48 790 Td
+(FitnessKind Agent-Historie - Abschlussbericht) Tj
+/F1 9.5 Tf
+0 -18 Td
+(Zeitpunkt: 19.12.2026, 00:12 Uhr \(MEZ\)) Tj
+0 -14 Td () Tj
+0 -14 Td (1. Together Coding - 1-Klick-PC-Suche, Coding-Nutzer & Live-Renderer-Sync) Tj
+0 -14 Td (   Repo: FitnessKindTogetherCoding \(main @ 37aa329\)) Tj
+0 -14 Td (   - Tab 2 \(PC-Suche & Pfade\): Nach 1-Klick-Freigabe sucht Together Coding automatisch auf dem) Tj
+0 -14 Td (     gesamten PC \(Benutzerordner, Laufwerke, Programme, AppData, OneDrive, Google Drive\) ohne) Tj
+0 -14 Td (     manuelle Ordnerauswahl und fuellt Repos, Workspace, Git, Node, Android Studio, Cloud & Pakete.) Tj
+0 -14 Td (   - Tab 3 \(Verbindungen\): Neue 1-Klick-Suche nach lokalen Firebase-Konfigurationen) Tj
+0 -14 Td (     \(cloud-config.local.js/.json\) und GitHub-Konto ohne Ordnerpflicht \(Schluessel bleiben lokal\).) Tj
+0 -14 Td (   - Tab 4 \(Zentraler Paket-Speicher\): 1-Klick-Suche nach lokalen Paket-Ordnern, OneDrive- und) Tj
+0 -14 Td (     Google-Drive-Sync-Verzeichnissen inkl. automatischer Aktualisierung der Paketliste.) Tj
+0 -14 Td (   - Tab 5 \(Coding-Nutzer & Audit\): Status-Normalisierung und E-Mail-Deduplizierung verhindern,) Tj
+0 -14 Td (     dass akzeptierte oder gesperrte Nutzer weiter als offene Anfrage erscheinen.) Tj
+0 -14 Td (   - Windows-App-Live-Sync: Nach jedem Pull/Update synct Together Coding automatisch renderer/) Tj
+0 -14 Td (     nach %APPDATA%\\FitnessKind Studio Manager\\live-renderer und Member App\\live-renderer.) Tj
+0 -14 Td () Tj
+0 -14 Td (2. Studiomanager \(Browser & Windows-App\) - RFID-Setup-Modal & Live-Renderer) Tj
+0 -14 Td (   Repos: WebToolFK \(master @ b6ce2e4\) | WebToolFKWindowsApp \(main @ efe20e6\)) Tj
+0 -14 Td (   - Ursache behoben: .ext-modal-backdrop / .ext-fixed-modal / .ext-field-row fehlten in style.css) Tj
+0 -14 Td (     \(dort existierte nur .fk-ext-modal-*\). Alle Modals \(RFID, Tickets, Zahlungen\) sitzen jetzt) Tj
+0 -14 Td (     sauber zentriert als einheitliches 640x580-px-Popup mit Dark-/Light-Mode und Innen-Scroll.) Tj
+0 -14 Td (   - Neues Drehkreuz / RFID-Leser als strukturiertes 3-Schritte-Setup mit Live-Hersteller-Hinweis) Tj
+0 -14 Td (     und dynamischer URL-Ausblendung bei USB-HID-Tastatur-Lesern umgebaut.) Tj
+0 -14 Td (   - WebToolFKWindowsApp & WebAppFKWindowsApp laden jetzt vorrangig live-renderer aus %APPDATA%,) Tj
+0 -14 Td (     sodass Together-Coding-Updates sofort ohne Stale-app.asar wirken \(Browser = Windows-App\).) Tj
+0 -14 Td () Tj
+0 -14 Td (3. Plandetails \(Android, Member-WebApp & beide Windows-Apps\)) Tj
+0 -14 Td (   Repos: FitnessKindV6 \(master @ 7326180\) | WebAppFKWindowsApp \(main @ c6cd5d4\)) Tj
+0 -14 Td (   - Header mit Ersteller, PDF-, Play-, Abo-, Kalender-Buttons sowie Info/Muskeln-Tabs bleibt) Tj
+0 -14 Td (     fest fixiert; ausschliesslich der Bereich unterhalb von Info & Muskeln scrollt.) Tj
+0 -14 Td (   - Neuer PlanCreatorAvatarBinder \(Android\) & 1:1 WebApp-Logik laden Profilbildrahmen \(Gold/Rot\),) Tj
+0 -14 Td (     Online-Punkt, Verifiziert-Haken, Rollen-Status und nutzen automatisch das zentrale) Tj
+0 -14 Td (     Kundenservice-Profilbild als Fallback bei System-/offiziellen oder foto-losen Nutzern.) Tj
+0 -14 Td (   - Verifikation: Gradle :app:compileDebugKotlin BUILD SUCCESSFUL, alle JS-Syntaxtests bestanden.) Tj
+0 -14 Td () Tj
+0 -14 Td (4. Bewertung ActiveTrainingActivity \(Play-Button / Timer-Ablauf\)) Tj
+0 -14 Td (   - Solide Grundstruktur \(Kreis-Timer, Satzpausen-Farben, Benachrichtigung, Drag&Drop\).) Tj
+0 -14 Td (   - Konkrete Verbesserungsvorschlaege: echten Pause/Fortsetzen-Button, Vor/Zurueck-Navigation,) Tj
+0 -14 Td (     Live-Gewicht/Wdh.-Anpassung pro Satz, akustisches/haptisches Signal bei Pausenende,) Tj
+0 -14 Td (     Wakelock gegen Display-Sperre sowie klarere 1-Klick-Satzbestaetigung statt Auto-Slide-Wechsel.) Tj
+ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+4194
+%%EOF
