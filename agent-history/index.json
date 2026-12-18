@@ -1,5 +1,38 @@
 [
   {
+    "id": "ag_2026_12_18_2205",
+    "title": "Bericht 18.12.2026 · Together Coding Update-Screen mit Haken (Jetzt starten, Desktop, Startleiste)",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 22:05:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T21:05:00.000Z",
+    "summary": "Im Update-laeuft-Screen von FitnessKind Together Coding wurden die 3 persistenten Haken 'Jetzt starten', 'Auf Desktop anheften' und 'An Startleiste anheften' eingebaut (sowohl beim Self-Update als auch nach dem Aktualisieren einzelner Programme), gekoppelt mit PowerShell-Verknuepfungs-/Pinning-Logik (tc:applyPostUpdateOptions) und NSIS-Installer-Hook (build/installer.nsh). Dauerhafte GitHub-First-Pflichtregel zusaetzlich in GEMINI.md verankert.",
+    "repos": [
+      "FitnessKindTogetherCoding",
+      "WebToolFK"
+    ],
+    "commits": [
+      "26fb0cf",
+      "538056a"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2205.pdf",
+    "pdfSizeBytes": 69299,
+    "driveFileId": "12fp8d2acmEJ2X7IhJf82laeSmCTbX_yh",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 22:00 Uhr (Europe/Berlin)",
+        "text": "In Coding nach Update so ausfuehren, dass der Update-is-running-Screen eine Haken-Setzung hat fuer Jetzt starten, Auf Desktop anheften und An Startleiste anheften."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 22:05 Uhr (Europe/Berlin)",
+        "text": "Umgesetzt & gepusht (Goal erreicht):\n- renderer/app.js: 3 persistente Haken (Jetzt starten, Auf Desktop anheften, An Startleiste anheften) direkt im Update-laeuft-/Abschluss-Screen (Self-Update & Tool-Updates).\n- main.js & preload.js: tc:applyPostUpdateOptions + applyWindowsShortcutOptions fuer Windows Desktop-.lnk, Startmenue-Eintrag & Taskleisten-Anheftung.\n- build/installer.nsh & package.json: NSIS-Hook fuer /NO_DESKTOP=1 & /PIN_TASKBAR=1 plus neuer Windows-Setup-CI-Build (#50388245563)."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2118",
     "title": "Bericht 18.12.2026 · Android App-Update-Benachrichtigungen & Benachrichtigungen-Menue",
     "source": "github_report",
