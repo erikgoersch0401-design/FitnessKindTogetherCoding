@@ -1,5 +1,42 @@
 [
   {
+    "id": "ag_2026_12_18_2118",
+    "title": "Bericht 18.12.2026 · Android App-Update-Benachrichtigungen & Benachrichtigungen-Menue",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 21:18:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T20:18:00.000Z",
+    "summary": "Android-App meldet neue Updates automatisch per System-Benachrichtigung (duplikatfrei pro Version, 6h-Hintergrund-Pruefung per AppUpdateCheckWorker, Klick oeffnet direkt den App-Updater) inklusive neuer Steuerung 'System & Updates -> App-Updates' im Benachrichtigungen-Menue in Android, WebApp und beiden Windows-Apps.",
+    "repos": [
+      "FitnessKindV6",
+      "WebToolFK",
+      "WebToolFKWindowsApp",
+      "WebAppFKWindowsApp"
+    ],
+    "commits": [
+      "3d29968",
+      "314f82b",
+      "b45383f",
+      "e7ce1de"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2118.pdf",
+    "pdfSizeBytes": 88188,
+    "driveFileId": "1Wful6Ls0MYt1jMzVGX_4gqxLHPOZgrKj",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 21:12 Uhr (Europe/Berlin)",
+        "text": "Android App meldet nun auch ueber Benachrichtigung das ein Update verfuegbar ist. Fuehre dafuer eine Steuerung im Benachrichtigung Menue ein."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 21:18 Uhr (Europe/Berlin)",
+        "text": "Umgesetzt & verifiziert (Goal erreicht):\n- NotificationHelper.kt, AppUpdateHelper.kt, AppUpdateCheckWorker.kt: Duplikatfreie Android-System-Benachrichtigung (APP_UPDATE_NOTIFICATION_ID = 1003, Android 13+ POST_NOTIFICATIONS-sicher) bei neuem Cloud-Update, 6h-Hintergrund-Check und Direkt-Sprung in AppUpdateHelper.showUpdaterDialog() bei Klick.\n- bottom_sheet_communication.xml, MenuHelper.kt, ProfileActivity.kt, MainActivity.kt, LoginActivity.kt: Neue Kategorie 'System & Updates -> App-Updates' (switch_app_updates / notify_app_updates) mit Europe/Berlin-Zeitstempel und Direkt-Button 'Jetzt nach App-Updates suchen'.\n- webapp.html 1:1 in WebToolFK, WebToolFKWindowsApp & WebAppFKWindowsApp synchronisiert (#s-notif mit App-Updates-Schalter steuert #waUpdateBanner). Gradle :app:compileDebugKotlin BUILD SUCCESSFUL."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2035",
     "title": "Bericht 18.12.2026 · Echte Health-Connect-Vitalwerte & CrownBot 3-Modi-Anbindung",
     "source": "github_report",
