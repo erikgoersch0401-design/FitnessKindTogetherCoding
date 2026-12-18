@@ -27,6 +27,19 @@ jobs:
       - name: Build NSIS Windows Setup
         run: npm run build:win
 
+      - name: Verify build-meta.json inside app.asar
+        shell: pwsh
+        run: |
+          $meta = Get-Content build-meta.json -Raw | ConvertFrom-Json
+          if (-not $meta.commit -or $meta.commit.Length -lt 7) { throw "build-meta.json hat keinen gueltigen Commit-SHA!" }
+          $asar = "dist\win-unpacked\resources\app.asar"
+          if (-not (Test-Path $asar)) { throw "app.asar nicht gefunden: $asar" }
+          $bytes = [System.IO.File]::ReadAllBytes($asar)
+          $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+          if ($text -notmatch "build-meta\.json") { throw "build-meta.json fehlt in app.asar!" }
+          if ($text -notmatch [Regex]::Escape($meta.commit)) { throw "Commit-SHA $($meta.commit) fehlt in app.asar!" }
+          Write-Host "OK: build-meta.json ($($meta.shortCommit)) ist sicher in app.asar verpackt."
+
       - name: Upload Windows Setup Artifact
         uses: actions/upload-artifact@v4
         with:

@@ -6,7 +6,7 @@ const os = require("os");
 const http = require("http");
 const { execFile, spawn } = require("child_process");
 
-const APP_STAND = "18.12.2026 18:45 Uhr MEZ";
+const APP_STAND = "18.12.2026 19:00 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -225,14 +225,21 @@ function execAsync(cmd, args, opts = {}) {
 
 function parseReadmeSummary(markdown) {
   const text = String(markdown || "");
-  const goalMatch = text.match(/Goal erreicht[^\n]*/i);
-  const dateMatch = text.match(/(\d{2}\.\d{2}\.\d{4}(?:[^\n]{0,30}\d{2}:\d{2}[^\n]{0,15})?)/);
+  const goalMatches = text.match(/Goal erreicht[^\n]*/gi) || [];
+  const goalLine = goalMatches.length ? goalMatches[goalMatches.length - 1].trim() : "";
+
+  // 1) Bevorzugt aktuelles Banner oben: "Zuletzt am **18. Dezember 2026 um 18:45 Uhr (MEZ)**"
+  const bannerMatch = text.match(/Zuletzt am\s+\*{0,2}([^*\n]+?(?:Uhr[^\n*]*)?)\*{0,2}\s+auf GitHub/i);
+  // 2) Alle numerischen Zeitstempel (TT.MM.JJJJ ... HH:MM oder YYYY-MM-DD HH:MM) -> immer den LETZTEN (neuesten!) nehmen
+  const numMatches = text.match(/(?:\d{2}\.\d{2}\.\d{4}|\d{4}-\d{2}-\d{2})(?:[^\n]{0,25}\d{2}:\d{2}(?:\s*Uhr(?:\s*MEZ)?)?)?/g) || [];
+  const latestNumeric = numMatches.length ? numMatches[numMatches.length - 1].trim() : "";
+
   const headingMatch = text.match(/^#\s+(.+)$/m);
   return {
     title: headingMatch ? headingMatch[1].trim() : "",
-    goalLine: goalMatch ? goalMatch[0].trim() : "",
-    hasGoalReached: Boolean(goalMatch),
-    latestTimestamp: dateMatch ? dateMatch[1].trim() : ""
+    goalLine,
+    hasGoalReached: goalMatches.length > 0,
+    latestTimestamp: (bannerMatch && bannerMatch[1].trim()) || latestNumeric
   };
 }
 
@@ -364,10 +371,11 @@ function resolveRendererIndexPath() {
   const liveStyle = path.join(liveDir, "style.css");
   if (
     live &&
+    live.updatedAtIso &&
     fs.existsSync(liveIndex) &&
     fs.existsSync(liveApp) &&
     fs.existsSync(liveStyle) &&
-    (!bundled.builtAt || !live.updatedAtIso || live.updatedAtIso >= bundled.builtAt)
+    (!bundled.builtAt || live.updatedAtIso >= bundled.builtAt)
   ) {
     return liveIndex;
   }
@@ -377,7 +385,7 @@ function resolveRendererIndexPath() {
 function readEffectiveBuildMeta() {
   const bundled = readBundledBuildMeta();
   const live = readLiveRendererMeta();
-  if (live && live.commit && (!bundled.builtAt || !live.updatedAtIso || live.updatedAtIso >= bundled.builtAt)) {
+  if (live && live.commit && live.updatedAtIso && (!bundled.builtAt || live.updatedAtIso >= bundled.builtAt)) {
     return {
       version: bundled.version || app.getVersion(),
       commit: live.commit,
@@ -578,26 +586,30 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
   const owner = cfg.githubOwner || DEFAULT_OWNER;
   const checkedAt = formatBerlinNow();
 
-  // Einmal vorab pruefen, ob gh ueberhaupt verfuegbar/angemeldet ist (statt 5x nacheinander zu haengen!)
+  // Einmal vorab pruefen, ob gh ueberhaupt verfuegbar/angemeldet ist
   const ghState = await checkGhAuthCached(false);
 
-  // Alle 5 Repos PARALLEL abfragen (statt 5x sequenziell!)
+  // Alle 5 Repos PARALLEL abfragen (echter Commit-SHA + README)
   const results = await Promise.all(
     MANAGED_TOOLS.map(async (tool) => {
       const localPath = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
         || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
       const localExists = fs.existsSync(localPath);
       let localHead = "";
+      let localFullHead = "";
       let localDirty = false;
       let localReadme = null;
 
       const localTask = localExists
         ? (async () => {
             const [headRes, dirtyRes] = await Promise.all([
-              execAsync("git", ["-C", localPath, "rev-parse", "--short", "HEAD"], { timeout: 4000 }),
+              execAsync("git", ["-C", localPath, "rev-parse", "HEAD"], { timeout: 4000 }),
               execAsync("git", ["-C", localPath, "status", "--porcelain"], { timeout: 5000 })
             ]);
-            if (headRes.ok) localHead = headRes.stdout;
+            if (headRes.ok && headRes.stdout) {
+              localFullHead = headRes.stdout.trim();
+              localHead = localFullHead.slice(0, 7);
+            }
             if (dirtyRes.ok) localDirty = dirtyRes.stdout.length > 0;
             const rPath = path.join(localPath, "README.md");
             try {
@@ -608,38 +620,72 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
         : Promise.resolve();
 
       let remoteReadme = null;
+      let remoteFullHead = "";
+      let remoteHead = "";
+      let remoteCommitMessage = "";
       let remoteError = "";
       const remoteSource = `GitHub ${owner}/${tool.repo} (${tool.branch})`;
 
       const remoteTask = ghState.ok
         ? (async () => {
-            const apiRes = await execAsync(
-              "gh",
-              [
-                "api",
-                `repos/${owner}/${tool.repo}/readme?ref=${tool.branch}`,
-                "-H",
-                "Accept: application/vnd.github.raw+json"
-              ],
-              { timeout: 8000 }
-            );
-            if (apiRes.ok && apiRes.stdout) {
-              remoteReadme = parseReadmeSummary(apiRes.stdout);
-            } else {
-              remoteError = apiRes.stderr || "GitHub-Abruf fehlgeschlagen.";
+            const [commitRes, readmeRes] = await Promise.all([
+              execAsync(
+                "gh",
+                ["api", `repos/${owner}/${tool.repo}/commits/${tool.branch}`, "-H", "Cache-Control: no-cache"],
+                { timeout: 8000 }
+              ),
+              execAsync(
+                "gh",
+                [
+                  "api",
+                  `repos/${owner}/${tool.repo}/readme?ref=${tool.branch}`,
+                  "-H",
+                  "Accept: application/vnd.github.raw+json",
+                  "-H",
+                  "Cache-Control: no-cache"
+                ],
+                { timeout: 8000 }
+              )
+            ]);
+            if (commitRes.ok && commitRes.stdout) {
+              try {
+                const c = JSON.parse(commitRes.stdout);
+                remoteFullHead = String(c.sha || "").trim();
+                remoteHead = remoteFullHead.slice(0, 7);
+                remoteCommitMessage = String(c.commit?.message || "").split("\n")[0].trim();
+              } catch (_) {}
+            }
+            if (readmeRes.ok && readmeRes.stdout) {
+              remoteReadme = parseReadmeSummary(readmeRes.stdout);
+            } else if (!remoteFullHead) {
+              remoteError = readmeRes.stderr || commitRes.stderr || "GitHub-Abruf fehlgeschlagen.";
             }
           })()
-        : Promise.resolve().then(() => {
-            remoteError = "Bereit — fuer GitHub-Live-Abruf einmalig 'gh auth login --web' ausfuehren.";
+        : Promise.resolve().then(async () => {
+            // Fallback ueber git ls-remote (echter Commit-SHA auch ohne gh CLI!)
+            const ls = await execAsync(
+              "git",
+              ["ls-remote", `https://github.com/${owner}/${tool.repo}.git`, `refs/heads/${tool.branch}`],
+              { timeout: 6000 }
+            );
+            if (ls.ok && ls.stdout) {
+              remoteFullHead = ls.stdout.split(/\s+/)[0] || "";
+              remoteHead = remoteFullHead.slice(0, 7);
+            } else {
+              remoteError = "Bereit — fuer GitHub-Live-Abruf einmalig 'gh auth login --web' ausfuehren.";
+            }
           });
 
       await Promise.all([localTask, remoteTask]);
 
-      const updateAvailable = Boolean(
+      // Primaere Wahrheit: kryptographischer Git-Commit-SHA! Sekundaer: neuester README-Zeitstempel.
+      const shaDiffers = Boolean(remoteFullHead && (!localExists || !localFullHead || localFullHead !== remoteFullHead));
+      const readmeDiffers = Boolean(
         remoteReadme &&
         remoteReadme.latestTimestamp &&
         (!localExists || !localReadme || localReadme.latestTimestamp !== remoteReadme.latestTimestamp)
       );
+      const updateAvailable = shaDiffers || readmeDiffers;
 
       return {
         ...tool,
@@ -647,8 +693,12 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
         localPath,
         localExists,
         localHead,
+        localFullHead,
         localDirty,
         localReadme,
+        remoteHead,
+        remoteFullHead,
+        remoteCommitMessage,
         remoteReadme,
         remoteSource,
         remoteError,
@@ -931,7 +981,7 @@ ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
 
   // Fuer Together Coding selbst direkt den In-App-Updater ausfuehren
   if (tool.id === "FitnessKindTogetherCoding") {
-    const check = await checkSelfUpdateCore();
+    const check = await checkSelfUpdateCore({ forceFresh: true });
     if (check.ok && !check.hasUpdate) {
       return {
         ok: true,
@@ -1079,21 +1129,26 @@ ipcMain.handle("tc:openExternal", async (_ev, url) => {
   return { ok: true };
 });
 
-async function checkSelfUpdateCore() {
+async function checkSelfUpdateCore(opts = {}) {
+  const forceFresh = Boolean(opts && opts.forceFresh);
   const cfg = readConfig();
   const owner = cfg.githubOwner || DEFAULT_OWNER;
   const slug = `${owner}/${SELF_REPO_NAME}`;
   const current = readEffectiveBuildMeta();
   const checkedAt = formatBerlinNow();
 
-  const gh = await checkGhAuthCached(false);
+  const gh = await checkGhAuthCached(forceFresh);
   let remoteCommit = "";
   let remoteMessage = "";
   let remoteDate = "";
   let changedFiles = [];
 
   if (gh.ok) {
-    const cRes = await execAsync("gh", ["api", `repos/${slug}/commits/main`], { timeout: 8000 });
+    const cRes = await execAsync(
+      "gh",
+      ["api", `repos/${slug}/commits/main`, "-H", "Cache-Control: no-cache"],
+      { timeout: 8000 }
+    );
     if (cRes.ok && cRes.stdout) {
       try {
         const cData = JSON.parse(cRes.stdout);
@@ -1103,7 +1158,11 @@ async function checkSelfUpdateCore() {
       } catch (_) {}
     }
     if (remoteCommit && current.commit && remoteCommit !== current.commit) {
-      const cmp = await execAsync("gh", ["api", `repos/${slug}/compare/${current.commit}...${remoteCommit}`], { timeout: 8000 });
+      const cmp = await execAsync(
+        "gh",
+        ["api", `repos/${slug}/compare/${current.commit}...${remoteCommit}`, "-H", "Cache-Control: no-cache"],
+        { timeout: 8000 }
+      );
       if (cmp.ok && cmp.stdout) {
         try {
           const cmpData = JSON.parse(cmp.stdout);
@@ -1112,7 +1171,6 @@ async function checkSelfUpdateCore() {
       }
     }
   } else {
-    // Fallback ueber git ls-remote (funktioniert wenn Git-Credentials vorhanden sind)
     const ls = await execAsync("git", ["ls-remote", `https://github.com/${slug}.git`, "refs/heads/main"], { timeout: 8000 });
     if (ls.ok && ls.stdout) {
       remoteCommit = ls.stdout.split(/\s+/)[0] || "";
@@ -1122,27 +1180,31 @@ async function checkSelfUpdateCore() {
   if (!remoteCommit) {
     return {
       ok: false,
-      currentCommit: current.shortCommit,
-      currentFullCommit: current.commit,
+      currentCommit: current.shortCommit || "unbekannt",
+      currentFullCommit: current.commit || "",
+      buildSource: current.source || "unbekannt",
       hasUpdate: false,
       checkedAt,
       error: "GitHub-Update-Pruefung benoetigt einmalig 'gh auth login --web' (oder Git-Zugang)."
     };
   }
 
-  const hasUpdate = Boolean(current.commit ? remoteCommit !== current.commit : false);
-  const coreChanged = changedFiles.some((f) => /^(main\.js|preload\.js|package\.json)$/i.test(f));
-  const rendererChanged = changedFiles.some((f) => /^renderer\//i.test(f));
+  // SICHERHEITSREGEL: Wenn lokale Build-ID (current.commit) fehlt/unbekannt ist, NIEMALS 'aktuell' behaupten!
+  const localCommitMissing = !current.commit || current.commit.length < 7;
+  const hasUpdate = localCommitMissing ? true : (remoteCommit !== current.commit);
+  const coreChanged = localCommitMissing || changedFiles.some((f) => /^(main\.js|preload\.js|package\.json)$/i.test(f));
   const updateMode = !hasUpdate
     ? "up_to_date"
-    : (coreChanged ? "installer" : (rendererChanged || !changedFiles.length ? "live_renderer" : "live_renderer"));
+    : (coreChanged ? "installer" : "live_renderer");
 
   return {
     ok: true,
     repo: slug,
     currentVersion: current.version,
-    currentCommit: current.shortCommit,
-    currentFullCommit: current.commit,
+    currentCommit: current.shortCommit || "unbekannt",
+    currentFullCommit: current.commit || "",
+    buildSource: current.source || "unbekannt",
+    localCommitMissing,
     remoteCommit,
     remoteShortCommit: remoteCommit.slice(0, 7),
     remoteMessage,
@@ -1155,31 +1217,33 @@ async function checkSelfUpdateCore() {
   };
 }
 
-ipcMain.handle("tc:checkSelfUpdate", async () => {
-  return await checkSelfUpdateCore();
+ipcMain.handle("tc:checkSelfUpdate", async (_ev, opts) => {
+  return await checkSelfUpdateCore(opts || { forceFresh: true });
 });
 
-ipcMain.handle("tc:installSelfUpdate", async () => {
+ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
+  const forceReinstall = Boolean(opts && opts.force);
   emitSelfUpdateProgress({ percent: 10, message: "Pruefe neuesten Stand auf GitHub..." });
-  const check = await checkSelfUpdateCore();
+  const check = await checkSelfUpdateCore({ forceFresh: true });
   if (!check.ok) {
     emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: check.error });
     return { ok: false, error: check.error };
   }
-  if (!check.hasUpdate) {
-    emitSelfUpdateProgress({ percent: 100, done: true, message: "Du nutzt bereits die aktuellste Version." });
+  if (!check.hasUpdate && !forceReinstall) {
+    emitSelfUpdateProgress({ percent: 100, done: true, message: `Bereits exakt auf Commit ${check.currentCommit}.` });
     return { ok: true, alreadyCurrent: true, currentCommit: check.currentCommit, checkedAt: check.checkedAt };
   }
 
-  const gh = await checkGhAuthCached(false);
+  const gh = await checkGhAuthCached(true);
   if (!gh.ok) {
     const err = "Fuer das automatische In-App-Update bitte einmalig 'gh auth login --web' ausfuehren.";
     emitSelfUpdateProgress({ percent: 0, done: true, error: true, message: err });
     return { ok: false, error: err };
   }
 
-  // Weg A: Sofortiges Live-UI-Update (laedt renderer/* nach userData/live-renderer/ — KEINE Neuinstallation noetig!)
-  if (check.updateMode === "live_renderer") {
+  // Weg A: Sofortiges Live-UI-Update (nur wenn NICHT force-installer und kein Kern geaendert)
+  const effectiveMode = forceReinstall ? "installer" : check.updateMode;
+  if (effectiveMode === "live_renderer") {
     const liveDir = getLiveRendererDir();
     await fsp.mkdir(liveDir, { recursive: true });
     const filesToPull = ["index.html", "app.js", "style.css"];
@@ -1192,7 +1256,7 @@ ipcMain.handle("tc:installSelfUpdate", async () => {
       });
       const res = await execAsync(
         "gh",
-        ["api", `repos/${check.repo}/contents/renderer/${fName}?ref=main`, "-H", "Accept: application/vnd.github.raw+json"],
+        ["api", `repos/${check.repo}/contents/renderer/${fName}?ref=main`, "-H", "Accept: application/vnd.github.raw+json", "-H", "Cache-Control: no-cache"],
         { timeout: 15000 }
       );
       if (!res.ok || !res.stdout) {
@@ -1228,18 +1292,25 @@ ipcMain.handle("tc:installSelfUpdate", async () => {
     };
   }
 
-  // Weg B: Voll-Update (main.js/Electron-Kern geaendert) -> neuestes Setup .exe von GitHub Actions laden & starten
+  // Weg B: Voll-Update -> neuestes Setup .exe von GitHub Actions laden & starten (prueft passenden Commit!)
   emitSelfUpdateProgress({ percent: 30, message: "Suche neuesten Windows-Installer in GitHub Actions..." });
   const runsRes = await execAsync(
     "gh",
-    ["run", "list", "--repo", check.repo, "--branch", "main", "--status", "success", "--limit", "1", "--json", "databaseId,headSha"],
+    ["run", "list", "--repo", check.repo, "--branch", "main", "--status", "success", "--limit", "5", "--json", "databaseId,headSha"],
     { timeout: 10000 }
   );
   let runId = "";
+  let matchedRunSha = "";
   if (runsRes.ok && runsRes.stdout) {
     try {
       const arr = JSON.parse(runsRes.stdout);
-      if (Array.isArray(arr) && arr[0] && arr[0].databaseId) runId = String(arr[0].databaseId);
+      if (Array.isArray(arr) && arr.length) {
+        const exact = arr.find((r) => r && r.headSha === check.remoteCommit) || arr[0];
+        if (exact && exact.databaseId) {
+          runId = String(exact.databaseId);
+          matchedRunSha = String(exact.headSha || "").slice(0, 7);
+        }
+      }
     } catch (_) {}
   }
   if (!runId) {
@@ -1250,7 +1321,7 @@ ipcMain.handle("tc:installSelfUpdate", async () => {
 
   const dlDir = path.join(os.tmpdir(), `fk-together-update-${Date.now()}`);
   await fsp.mkdir(dlDir, { recursive: true });
-  emitSelfUpdateProgress({ percent: 55, message: `Lade Windows-Setup (Build #${runId}) herunter...` });
+  emitSelfUpdateProgress({ percent: 55, message: `Lade Windows-Setup (Build #${runId} · ${matchedRunSha || check.remoteShortCommit}) herunter...` });
   const dlRes = await execAsync("gh", ["run", "download", runId, "--repo", check.repo, "--dir", dlDir], { timeout: 180000 });
   if (!dlRes.ok) {
     const err = `Installer-Download fehlgeschlagen: ${dlRes.stderr || dlRes.stdout}`;
@@ -1258,7 +1329,6 @@ ipcMain.handle("tc:installSelfUpdate", async () => {
     return { ok: false, error: err };
   }
 
-  // Finde heruntergeladene .exe
   let exePath = "";
   const findExe = async (dir) => {
     const items = await fsp.readdir(dir, { withFileTypes: true });
@@ -1279,5 +1349,5 @@ ipcMain.handle("tc:installSelfUpdate", async () => {
   const child = spawn(exePath, [], { detached: true, stdio: "ignore", windowsHide: false });
   child.unref();
   setTimeout(() => app.quit(), 900);
-  return { ok: true, mode: "installer", exePath, newCommit: check.remoteShortCommit };
+  return { ok: true, mode: "installer", exePath, newCommit: matchedRunSha || check.remoteShortCommit };
 });

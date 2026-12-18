@@ -13,6 +13,12 @@ try {
 } catch (_) {
   commit = "";
 }
+if (!commit && process.env.GITHUB_SHA) {
+  commit = String(process.env.GITHUB_SHA).trim();
+}
+if (!/^[0-9a-f]{7,40}$/i.test(commit) && process.env.CI) {
+  throw new Error("build-meta.json konnte ohne gueltigen Git-Commit-SHA in CI nicht erzeugt werden.");
+}
 
 const meta = {
   version: pkg.version || "1.0.0",

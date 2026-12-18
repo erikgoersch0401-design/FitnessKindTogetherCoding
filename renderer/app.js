@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 18:45 Uhr MEZ";
+  const APP_STAND = "18.12.2026 19:00 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
   const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
@@ -635,9 +635,11 @@
     $("tcToolsGrid").innerHTML = tools.map((t) => {
       const badgeClass = t.updateAvailable ? "warn" : (t.localExists ? "ok" : "neutral");
       const badgeText = t.updateAvailable ? "Update verfuegbar" : (t.localExists ? "Lokal aktuell" : "Noch nicht geladen");
-      const remoteStand = t.remoteReadme
-        ? `${t.remoteReadme.latestTimestamp || "README gelesen"}${t.remoteReadme.hasGoalReached ? " · Goal erreicht" : ""}`
-        : (t.remoteError || "Wird im Hintergrund geprueft...");
+      const remoteStand = t.remoteHead
+        ? `Commit ${t.remoteHead}${t.remoteReadme && t.remoteReadme.latestTimestamp ? " · " + t.remoteReadme.latestTimestamp : ""}${t.remoteReadme && t.remoteReadme.hasGoalReached ? " · Goal erreicht" : ""}`
+        : (t.remoteReadme
+          ? `${t.remoteReadme.latestTimestamp || "README gelesen"}${t.remoteReadme.hasGoalReached ? " · Goal erreicht" : ""}`
+          : (t.remoteError || "Wird im Hintergrund geprueft..."));
       const localStand = t.localExists
         ? `Commit ${t.localHead || "-"}${t.localDirty ? " · Ungesicherte lokale Aenderungen" : " · Sauber"}`
         : "Noch nicht auf diesem PC";
@@ -1263,7 +1265,7 @@
     const btn = $("tcBtnSelfUpdate");
     if (!silent) setButtonBusy(btn, true, "Pruefe Update...");
     try {
-      const res = await window.FKTogetherDesktop.checkSelfUpdate();
+      const res = await window.FKTogetherDesktop.checkSelfUpdate({ forceFresh: !silent });
       lastSelfUpdateInfo = res;
       if (badge) {
         if (res && res.ok && res.hasUpdate) {
@@ -1290,7 +1292,7 @@
       openModal(
         "Together Coding aktualisieren",
         `<div class="tc-banner warn">${esc(info?.error || "Update-Pruefung derzeit nicht moeglich.")}</div>
-         <p class="tc-muted">Aktueller Stand: Commit <code>${esc(info?.currentCommit || state.env?.currentCommit || "-")}</code> · Geprueft: ${esc(info?.checkedAt || formatBerlinNow())}</p>
+         <p class="tc-muted">Installierter Stand: Commit <code>${esc(info?.currentCommit || state.env?.currentCommit || "unbekannt")}</code> · Geprueft: ${esc(info?.checkedAt || formatBerlinNow())}</p>
          <p>Fuehre einmalig <code>gh auth login --web</code> in PowerShell aus, damit Together Coding Updates direkt ueber GitHub laden kann.</p>`
       );
       return;
@@ -1299,9 +1301,21 @@
     if (!info.hasUpdate) {
       openModal(
         "Together Coding ist aktuell",
-        `<div class="tc-banner ok">Du nutzt bereits die aktuellste Version (Commit <code>${esc(info.remoteShortCommit)}</code>).</div>
-         <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} (Branch <code>main</code>) · Geprueft: ${esc(info.checkedAt)}</p>
-         ${info.remoteMessage ? `<p><strong>Letzte Aenderung:</strong> ${esc(info.remoteMessage)}</p>` : ""}`
+        `<div class="tc-banner ok">Installierter Commit und GitHub-Commit sind identisch.</div>
+         <p><strong>Installierter Stand:</strong> Commit <code>${esc(info.currentCommit)}</code> (Quelle: ${esc(info.buildSource || "build-meta.json")})</p>
+         <p><strong>GitHub-Stand (<code>main</code>):</strong> Commit <code>${esc(info.remoteShortCommit)}</code></p>
+         ${info.remoteMessage ? `<p><strong>Letzte Aenderung:</strong> ${esc(info.remoteMessage)}</p>` : ""}
+         <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprueft: ${esc(info.checkedAt)}</p>
+         <div id="tcSelfUpdateProgressWrap" class="tc-hidden" style="margin-top:12px;">
+           <div style="background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;">
+             <div id="tcSelfUpdateProgressBar" style="background:#dc2626;height:100%;width:0%;transition:width .2s;"></div>
+           </div>
+           <div id="tcSelfUpdateProgressText" class="tc-muted" style="margin-top:6px;">Starte Neuinstallation...</div>
+         </div>`,
+        [
+          { label: "Trotzdem neu installieren", primary: false, onClick: () => runSelfUpdateInstall(true) },
+          { label: "Schliessen", primary: true, onClick: closeModal }
+        ]
       );
       return;
     }
@@ -1309,10 +1323,16 @@
     const modeDesc = info.updateMode === "live_renderer"
       ? "Schnelles Live-Update der Oberflaeche (~2 Sekunden, keine Neuinstallation noetig!)."
       : "Vollstaendiges App-Update (laedt den neuesten Windows-Installer automatisch und startet ihn).";
+    const missingHint = info.localCommitMissing
+      ? `<div class="tc-banner warn">Hinweis: Die lokale Build-ID war unbekannt — ein vollstaendiges Update wird empfohlen, damit künftige Pruefungen exakt vergleichen koennen.</div>`
+      : "";
 
     openModal(
       "Neues Update fuer Together Coding verfuegbar",
-      `<div class="tc-banner warn"><strong>Neue Version verfuegbar:</strong> <code>${esc(info.currentCommit || "alt")}</code> -> <code>${esc(info.remoteShortCommit)}</code></div>
+      `<div class="tc-banner warn"><strong>Neue Version verfuegbar:</strong> <code>${esc(info.currentCommit || "unbekannt")}</code> -> <code>${esc(info.remoteShortCommit)}</code></div>
+       ${missingHint}
+       <p><strong>Installierter Stand:</strong> Commit <code>${esc(info.currentCommit || "unbekannt")}</code> (Quelle: ${esc(info.buildSource || "-")})</p>
+       <p><strong>GitHub-Stand (<code>main</code>):</strong> Commit <code>${esc(info.remoteShortCommit)}</code></p>
        <p><strong>Aenderung:</strong> ${esc(info.remoteMessage || "Aktueller Stand auf GitHub")}</p>
        <p><strong>Update-Modus:</strong> ${esc(modeDesc)}</p>
        <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprueft: ${esc(info.checkedAt)}</p>
@@ -1324,12 +1344,12 @@
        </div>`,
       [
         { label: "Spaeter", primary: false, onClick: closeModal },
-        { label: "Jetzt automatisch aktualisieren", primary: true, onClick: runSelfUpdateInstall }
+        { label: "Jetzt automatisch aktualisieren", primary: true, onClick: () => runSelfUpdateInstall(false) }
       ]
     );
   }
 
-  async function runSelfUpdateInstall() {
+  async function runSelfUpdateInstall(force) {
     if (selfUpdateBusy || !state.isDesktop) return;
     selfUpdateBusy = true;
     const wrap = $("tcSelfUpdateProgressWrap");
@@ -1337,10 +1357,13 @@
     const txt = $("tcSelfUpdateProgressText");
     if (wrap) wrap.classList.remove("tc-hidden");
     if (bar) bar.style.width = "10%";
-    if (txt) txt.textContent = "Update wird gestartet...";
+    if (txt) {
+      txt.style.color = "#475569";
+      txt.textContent = force ? "Erzwinge frischen Download des Installers..." : "Update wird gestartet...";
+    }
 
     try {
-      const res = await window.FKTogetherDesktop.installSelfUpdate();
+      const res = await window.FKTogetherDesktop.installSelfUpdate({ force: Boolean(force) });
       if (!res || !res.ok) {
         if (txt) {
           txt.textContent = res?.error || "Update fehlgeschlagen.";

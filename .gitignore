@@ -7,4 +7,3 @@ renderer/cloud-config.local.js
 *.log
 .DS_Store
 Thumbs.db
-build-meta.json
