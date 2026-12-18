@@ -1,5 +1,36 @@
 [
   {
+    "id": "ag_2026_12_18_2220",
+    "title": "Bericht 18.12.2026 · Fix TOOL_DEFS, Download-Abbruch bei Fehlern & Together-Coding-Selbst-Erkennung",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 22:20:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T21:20:00.000Z",
+    "summary": "ReferenceError 'TOOL_DEFS is not defined' in tc:installSelfUpdate behoben (MANAGED_TOOLS / SELF_APP_DEF + getToolDir), sofortigen Download-Abbruch bei jedem Fehler inkl. Prozess-Abbruch, atomarem Staging-Cleanup und Abbrechen-Button implementiert sowie FitnessKindTogetherCoding fest im Code als Hauptanwendung (SELF_APP_DEF / isSelfAppTool / isSelfApp) erkannt und aus der Liste verwalteter Systeme entfernt.",
+    "repos": [
+      "FitnessKindTogetherCoding"
+    ],
+    "commits": [
+      "3444258"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2220.pdf",
+    "pdfSizeBytes": 4280,
+    "driveFileId": "1pKwMgYLycvjaX4gpFUQ4JbeDGBB8coJV",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 22:11 Uhr (Europe/Berlin)",
+        "text": "Fehler 'ReferenceError: TOOL_DEFS is not defined' in tc:installSelfUpdate klaeren & beheben, Logik bei Fehlern bricht Download sofort ab, und Together Coding fest im Code als sich selbst erkennen und nicht mehr als separates System in der Projektliste anzeigen."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 22:20 Uhr (Europe/Berlin)",
+        "text": "Umgesetzt, geprueft & auf GitHub main gepusht (Commit 3444258, Goal erreicht):\n- main.js: TOOL_DEFS durch MANAGED_TOOLS/SELF_APP_DEF ersetzt, getToolDir() definiert, tc:installSelfUpdate mit vollem try/catch, atomarem Staging-Ordner, .exe-Groessenpruefung und tc:abortActiveDownload abgesichert.\n- preload.js & renderer/app.js: 'Download abbrechen'-Button + rote Abbruch-Anzeige im Update-Screen.\n- Selbst-Erkennung: SELF_APP_DEF / isSelfAppTool / isSelfApp schliessen FitnessKindTogetherCoding fest aus der 4-Systeme-Projektliste und Sammel-Warteschlange aus.\n- Windows Setup CI Build #50390639945 fuer Release v1.0.0 gestartet."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2205",
     "title": "Bericht 18.12.2026 · Together Coding Update-Screen mit Haken (Jetzt starten, Desktop, Startleiste)",
     "source": "github_report",
