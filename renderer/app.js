@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 22:18 Uhr MEZ";
+  const APP_STAND = "18.12.2026 22:48 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const SELF_APP_ID = "FitnessKindTogetherCoding";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
@@ -757,17 +757,26 @@
       const isBusy = isActive || isQueued || state.activeToolDownloads.has(t.id);
       const disabled = isBusy || !canDownload || (t.localExists && !canUpdate && !upToDate);
 
-      let openLabel = "Oeffnen (aktualisiert)";
+      const pInfo = t.platformInfo || (
+        t.kind === "android"
+          ? { platformKey: "android_mobile", runnableOnWindows: false, isMobileOnly: true, platformBadge: "Nur Handy (Android)", platformLabel: "Handy-App (Android — nur Smartphone / Android Studio)", platformSource: "Projekt-Katalog", openLabelHint: "In Android Studio oeffnen" }
+          : t.kind === "windows-electron"
+            ? { platformKey: "windows_desktop", runnableOnWindows: true, isMobileOnly: false, platformBadge: "Windows-App", platformLabel: "Windows Desktop-App", platformSource: "Projekt-Katalog", openLabelHint: "Oeffnen" }
+            : { platformKey: "browser_web", runnableOnWindows: true, isMobileOnly: false, platformBadge: "Browser-App", platformLabel: "Browser-Anwendung (Windows & Web)", platformSource: "Projekt-Katalog", openLabelHint: "Im Browser oeffnen" }
+      );
+      const platBadgeCls = pInfo.isMobileOnly ? "warn" : "ok";
+
+      let openLabel = pInfo.isMobileOnly
+        ? "Aktualisieren & in Android Studio oeffnen"
+        : (pInfo.platformKey === "browser_web" ? "Im Browser oeffnen (aktualisiert)" : "Oeffnen (aktualisiert)");
       let openBtnClass = "tc-btn primary";
       if (isActive) {
         openLabel = state.activeQueueItem.mode === "update_and_open" ? "Aktualisiere & oeffne..." : "Wird aktualisiert...";
       } else if (isQueued) {
         openLabel = `In Warteschlange (#${queueIdx + 1})`;
       } else if (upToDate) {
-        openLabel = "Oeffnen";
+        openLabel = pInfo.openLabelHint || "Oeffnen";
         openBtnClass = "tc-btn ok";
-      } else if (t.id === "FitnessKindTogetherCoding") {
-        openLabel = "Aktualisieren & neu laden";
       }
 
       let secondaryLabel = t.localExists ? "Nur aktualisieren" : "Herunterladen";
@@ -795,10 +804,14 @@
 
       return `
         <div class="tc-card" style="margin-bottom:0;">
-          <div class="tc-row" style="justify-content:space-between; margin-bottom:6px;">
+          <div class="tc-row" style="justify-content:space-between; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
             <strong>${esc(t.name)}</strong>
-            <span class="tc-badge ${badgeClass}">${esc(badgeText)}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <span class="tc-badge ${platBadgeCls}">${esc(pInfo.platformBadge || "Windows")}</span>
+              <span class="tc-badge ${badgeClass}">${esc(badgeText)}</span>
+            </div>
           </div>
+          <div class="tc-muted"><strong>Plattform:</strong> ${esc(pInfo.platformLabel)} <span style="opacity:.8;">(Quelle: ${esc(pInfo.platformSource || "Code-Analyse")})</span></div>
           <div class="tc-muted"><strong>Repo / Branch:</strong> ${esc(t.owner || state.config.githubOwner)}/${esc(t.repo)} · <code>${esc(t.branch)}</code></div>
           <div class="tc-muted"><strong>GitHub / Cloud-Stand:</strong> ${esc(remoteStand)}</div>
           <div class="tc-muted"><strong>Lokaler Stand:</strong> ${esc(localStand)}</div>

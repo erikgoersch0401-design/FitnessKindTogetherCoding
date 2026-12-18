@@ -12,7 +12,7 @@ if (process.platform === "win32") {
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 22:18 Uhr MEZ";
+const APP_STAND = "18.12.2026 22:48 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -816,6 +816,7 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
             (!effectiveLocalExists || !localReadme || localReadme.latestTimestamp !== remoteReadme.latestTimestamp)
           );
       const updateAvailable = shaDiffers || readmeDiffers;
+      const platformInfo = detectToolPlatformFromCode(localPath, tool);
 
       return {
         ...tool,
@@ -833,6 +834,7 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
         remoteSource,
         remoteError,
         updateAvailable,
+        platformInfo,
         checkedAt
       };
     })
@@ -842,18 +844,185 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
   return { ok: true, tools: results, checkedAt, notificationInfo };
 });
 
-let webToolPreviewServer = null;
-let webToolPreviewRoot = "";
-let webToolPreviewPort = 0;
+function findWindowsAppExecutable(targetDir, tool) {
+  const localAppData = process.env.LOCALAPPDATA || "";
+  const progFiles = process.env.ProgramFiles || "";
+  const progFiles86 = process.env["ProgramFiles(x86)"] || "";
+  const isStudio = tool && tool.id === "WebToolFKWindowsApp";
+  const isMember = tool && tool.id === "WebAppFKWindowsApp";
 
-function ensureWebToolPreviewServer(appDir) {
-  return new Promise((resolve, reject) => {
-    if (webToolPreviewServer && webToolPreviewRoot === appDir && webToolPreviewPort > 0) {
-      return resolve(`http://127.0.0.1:${webToolPreviewPort}/index.html`);
+  const displayNames = isStudio
+    ? ["FitnessKind Studio Manager", "FitnessKind WebTool"]
+    : isMember
+      ? ["FitnessKind Member App", "FitnessKind App"]
+      : [tool && tool.name ? tool.name : ""].filter(Boolean);
+
+  // Versuche zusaetzlich productName direkt aus package.json zu lesen (Code-basiert!)
+  if (targetDir && fs.existsSync(path.join(targetDir, "package.json"))) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(path.join(targetDir, "package.json"), "utf8"));
+      const prod = pkg && pkg.build && pkg.build.productName ? String(pkg.build.productName).trim() : "";
+      if (prod && !displayNames.includes(prod)) displayNames.unshift(prod);
+    } catch (_) {}
+  }
+
+  const exeCandidates = [];
+  for (const name of displayNames) {
+    if (!name) continue;
+    if (localAppData) exeCandidates.push(path.join(localAppData, "Programs", name, `${name}.exe`));
+    if (progFiles) exeCandidates.push(path.join(progFiles, name, `${name}.exe`));
+    if (progFiles86) exeCandidates.push(path.join(progFiles86, name, `${name}.exe`));
+    if (targetDir) exeCandidates.push(path.join(targetDir, "dist", "win-unpacked", `${name}.exe`));
+  }
+
+  const installedExe = exeCandidates.find((p) => {
+    try { return Boolean(p && fs.existsSync(p)); } catch (_) { return false; }
+  }) || "";
+
+  let localElectronExe = "";
+  if (targetDir) {
+    const elecCandidates = process.platform === "win32"
+      ? [path.join(targetDir, "node_modules", "electron", "dist", "electron.exe")]
+      : [path.join(targetDir, "node_modules", "electron", "dist", "electron")];
+    localElectronExe = elecCandidates.find((p) => {
+      try { return Boolean(p && fs.existsSync(p)); } catch (_) { return false; }
+    }) || "";
+  }
+
+  let rendererDir = "";
+  let rendererEntry = "";
+  if (targetDir) {
+    const rDir = path.join(targetDir, "renderer");
+    const preferredEntry = isMember ? "webapp.html" : "index.html";
+    if (fs.existsSync(path.join(rDir, preferredEntry))) {
+      rendererDir = rDir;
+      rendererEntry = preferredEntry;
+    } else if (fs.existsSync(path.join(rDir, "index.html"))) {
+      rendererDir = rDir;
+      rendererEntry = "index.html";
+    } else if (fs.existsSync(path.join(rDir, "webapp.html"))) {
+      rendererDir = rDir;
+      rendererEntry = "webapp.html";
     }
-    if (webToolPreviewServer) {
-      try { webToolPreviewServer.close(); } catch (_) {}
-      webToolPreviewServer = null;
+  }
+
+  return { installedExe, localElectronExe, rendererDir, rendererEntry };
+}
+
+function detectToolPlatformFromCode(targetDir, tool) {
+  const dirExists = Boolean(targetDir && fs.existsSync(targetDir));
+  if (dirExists) {
+    // 1. Windows Desktop-App (Electron) im Code erkennen (package.json + electron + main.js)
+    const pkgPath = path.join(targetDir, "package.json");
+    if (fs.existsSync(pkgPath)) {
+      try {
+        const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+        const deps = Object.assign({}, pkg.dependencies || {}, pkg.devDependencies || {});
+        const hasElectron = Boolean(deps.electron || deps["electron-builder"] || (pkg.build && pkg.build.win));
+        const hasMainJs = fs.existsSync(path.join(targetDir, pkg.main || "main.js"));
+        if (hasElectron && hasMainJs) {
+          const exeInfo = findWindowsAppExecutable(targetDir, tool);
+          return {
+            platformKey: "windows_desktop",
+            runnableOnWindows: true,
+            isMobileOnly: false,
+            platformLabel: exeInfo.installedExe
+              ? "Windows Desktop-App (installierte .exe bereit)"
+              : (exeInfo.localElectronExe
+                ? "Windows Desktop-App (lokales Electron bereit)"
+                : "Windows Desktop-App (Direktstart ueber Browser-Fallback bereit)"),
+            platformBadge: "Windows-App",
+            platformSource: "Code-Analyse (package.json / Electron)",
+            openLabelHint: "Oeffnen",
+            hasInstalledExe: Boolean(exeInfo.installedExe),
+            hasLocalElectron: Boolean(exeInfo.localElectronExe)
+          };
+        }
+      } catch (_) {}
+    }
+
+    // 2. Browser-WebApp im Code erkennen (app/index.html oder index.html)
+    const webAppDir = fs.existsSync(path.join(targetDir, "app", "index.html"))
+      ? path.join(targetDir, "app")
+      : (fs.existsSync(path.join(targetDir, "index.html")) ? targetDir : "");
+    if (webAppDir) {
+      return {
+        platformKey: "browser_web",
+        runnableOnWindows: true,
+        isMobileOnly: false,
+        platformLabel: "Browser-Anwendung (direkt unter Windows im Browser startbar)",
+        platformBadge: "Browser-App",
+        platformSource: "Code-Analyse (HTML / WebApp)",
+        openLabelHint: "Im Browser oeffnen"
+      };
+    }
+
+    // 3. Reine Android / Handy-App im Code erkennen (AndroidManifest.xml / build.gradle — ohne Windows/Browser-Entry)
+    const hasAndroidManifest = fs.existsSync(path.join(targetDir, "app", "src", "main", "AndroidManifest.xml"));
+    const hasAndroidGradle = fs.existsSync(path.join(targetDir, "app", "build.gradle.kts"))
+      || fs.existsSync(path.join(targetDir, "app", "build.gradle"));
+    if (hasAndroidManifest || hasAndroidGradle) {
+      const debugApk = path.join(targetDir, "app", "build", "outputs", "apk", "debug", "app-debug.apk");
+      return {
+        platformKey: "android_mobile",
+        runnableOnWindows: false,
+        isMobileOnly: true,
+        platformLabel: "Handy-App (Android — nur Smartphone / Android Studio)",
+        platformBadge: "Nur Handy (Android)",
+        platformSource: "Code-Analyse (AndroidManifest / Gradle)",
+        openLabelHint: "In Android Studio oeffnen",
+        hasDebugApk: fs.existsSync(debugApk),
+        debugApkPath: fs.existsSync(debugApk) ? debugApk : ""
+      };
+    }
+  }
+
+  // Fallback solange der lokale Ordner noch nicht geklont wurde
+  const kind = (tool && tool.kind) || "";
+  if (kind === "android") {
+    return {
+      platformKey: "android_mobile",
+      runnableOnWindows: false,
+      isMobileOnly: true,
+      platformLabel: "Handy-App (Android — nur Smartphone / Android Studio)",
+      platformBadge: "Nur Handy (Android)",
+      platformSource: "Projekt-Katalog",
+      openLabelHint: "In Android Studio oeffnen"
+    };
+  }
+  if (kind === "windows-electron") {
+    const exeInfo = findWindowsAppExecutable("", tool);
+    return {
+      platformKey: "windows_desktop",
+      runnableOnWindows: true,
+      isMobileOnly: false,
+      platformLabel: exeInfo.installedExe ? "Windows Desktop-App (installierte .exe bereit)" : "Windows Desktop-App",
+      platformBadge: "Windows-App",
+      platformSource: "Projekt-Katalog",
+      openLabelHint: "Oeffnen",
+      hasInstalledExe: Boolean(exeInfo.installedExe)
+    };
+  }
+  return {
+    platformKey: "browser_web",
+    runnableOnWindows: true,
+    isMobileOnly: false,
+    platformLabel: "Browser-Anwendung (direkt unter Windows im Browser startbar)",
+    platformBadge: "Browser-App",
+    platformSource: "Projekt-Katalog",
+    openLabelHint: "Im Browser oeffnen"
+  };
+}
+
+const previewServersByRoot = new Map();
+
+function ensureWebToolPreviewServer(appDir, entryFile = "index.html") {
+  const absRoot = path.resolve(appDir);
+  const safeEntry = String(entryFile || "index.html").replace(/^\/+/, "");
+  return new Promise((resolve, reject) => {
+    const existing = previewServersByRoot.get(absRoot);
+    if (existing && existing.port > 0) {
+      return resolve(`http://127.0.0.1:${existing.port}/${safeEntry}`);
     }
     const MIME = {
       ".html": "text/html; charset=utf-8",
@@ -872,9 +1041,9 @@ function ensureWebToolPreviewServer(appDir) {
     };
     const srv = http.createServer((req, res) => {
       const clean = (req.url || "/").split("?")[0];
-      const rel = clean === "/" ? "index.html" : clean.replace(/^\/+/, "");
-      const filePath = path.resolve(appDir, rel);
-      if (!filePath.startsWith(path.resolve(appDir))) {
+      const rel = clean === "/" ? safeEntry : clean.replace(/^\/+/, "");
+      const filePath = path.resolve(absRoot, rel);
+      if (!filePath.startsWith(absRoot)) {
         res.writeHead(403);
         res.end("Forbidden");
         return;
@@ -896,10 +1065,8 @@ function ensureWebToolPreviewServer(appDir) {
     srv.on("error", reject);
     srv.listen(0, "127.0.0.1", () => {
       const addr = srv.address();
-      webToolPreviewServer = srv;
-      webToolPreviewRoot = appDir;
-      webToolPreviewPort = addr.port;
-      resolve(`http://127.0.0.1:${addr.port}/index.html`);
+      previewServersByRoot.set(absRoot, { server: srv, port: addr.port });
+      resolve(`http://127.0.0.1:${addr.port}/${safeEntry}`);
     });
   });
 }
@@ -1313,71 +1480,139 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
 }
 
 async function launchToolCore(tool, targetDir, cfg) {
-  const localAppData = process.env.LOCALAPPDATA || "";
+  const platformInfo = detectToolPlatformFromCode(targetDir, tool);
 
-  if (tool.id === "FitnessKindV6") {
+  if (isSelfAppTool(tool)) {
+    return {
+      ok: true,
+      launchMode: "self_running",
+      launchTarget: targetDir,
+      platformInfo,
+      message: "FitnessKind Together Coding laeuft bereits aktuell."
+    };
+  }
+
+  // 1. Mobile-only (Android / Handy-App erkannt ueber AndroidManifest / Gradle)
+  if (platformInfo.platformKey === "android_mobile" || platformInfo.isMobileOnly) {
     const studioExe = resolveAndroidStudioExe(cfg);
     if (studioExe) {
       const child = spawn(studioExe, [targetDir], { detached: true, stdio: "ignore", windowsHide: false });
       child.unref();
-      return { ok: true, launchMode: "android_studio", launchTarget: studioExe, message: `Android Studio gestartet mit ${targetDir}.` };
+      return {
+        ok: true,
+        launchMode: "android_studio",
+        launchTarget: studioExe,
+        platformInfo,
+        message: `Handy-App (Android) im Code erkannt — nicht direkt unter Windows ausfuehrbar, Projekt in Android Studio geoeffnet.`
+      };
     }
-    await shell.openPath(targetDir);
-    return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, message: `Projektordner geoeffnet (Android-Studio-Pfad unter 'PC-Suche & Pfade' hinterlegen fuer Direktstart).` };
+    const openTarget = platformInfo.hasDebugApk ? path.dirname(platformInfo.debugApkPath) : targetDir;
+    await shell.openPath(openTarget);
+    return {
+      ok: true,
+      launchMode: "mobile_only_folder",
+      launchTarget: openTarget,
+      platformInfo,
+      message: `Handy-App (Android) im Code erkannt — laeuft nur auf Android-Smartphone oder im Emulator (Ordner geoeffnet; fuer Direktstart Android Studio unter 'PC-Suche & Pfade' hinterlegen).`
+    };
   }
 
-  if (tool.id === "WebToolFK") {
-    const appDir = path.join(targetDir, "app");
-    const indexHtml = path.join(appDir, "index.html");
-    if (fs.existsSync(indexHtml)) {
+  // 2. Browser-Anwendung (direkt im Standard-Browser ueber internen HTTP-Server — KEIN CMD-Fenster!)
+  if (platformInfo.platformKey === "browser_web") {
+    const appDir = fs.existsSync(path.join(targetDir, "app", "index.html"))
+      ? path.join(targetDir, "app")
+      : (fs.existsSync(path.join(targetDir, "index.html")) ? targetDir : "");
+    if (appDir) {
       try {
-        const url = await ensureWebToolPreviewServer(appDir);
+        const url = await ensureWebToolPreviewServer(appDir, "index.html");
         await shell.openExternal(url);
-        return { ok: true, launchMode: "local_browser_server", launchTarget: url, message: `WebToolFK aktuell im Browser geoeffnet (${url}).` };
+        return {
+          ok: true,
+          launchMode: "local_browser_server",
+          launchTarget: url,
+          platformInfo,
+          message: `${tool.name} direkt im Browser geoeffnet (${url}) — ohne CMD.`
+        };
       } catch (_) {
+        const indexHtml = path.join(appDir, "index.html");
         await shell.openPath(indexHtml);
-        return { ok: true, launchMode: "file_open", launchTarget: indexHtml, message: `WebToolFK geoeffnet (${indexHtml}).` };
+        return {
+          ok: true,
+          launchMode: "file_open",
+          launchTarget: indexHtml,
+          platformInfo,
+          message: `${tool.name} direkt im Browser geoeffnet (${indexHtml}).`
+        };
       }
     }
     await shell.openPath(targetDir);
-    return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, message: `Ordner geoeffnet (${targetDir}).` };
+    return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, platformInfo, message: `Ordner geoeffnet (${targetDir}).` };
   }
 
-  if (tool.id === "WebToolFKWindowsApp" || tool.id === "WebAppFKWindowsApp") {
-    const isStudio = tool.id === "WebToolFKWindowsApp";
-    const startCmd = path.join(targetDir, isStudio ? "Start-WebTool-Windows.cmd" : "Start-FitnessKind-App-Windows.cmd");
-    const installedExe = path.join(
-      localAppData,
-      "Programs",
-      isStudio ? "FitnessKind Studio Manager" : "FitnessKind Member App",
-      isStudio ? "FitnessKind Studio Manager.exe" : "FitnessKind Member App.exe"
-    );
+  // 3. Windows Desktop-App (Electron): KEIN CMD-Fenster! Direkt installierte .exe -> lokales electron.exe -> Browser-Fallback
+  if (platformInfo.platformKey === "windows_desktop") {
+    const exeInfo = findWindowsAppExecutable(targetDir, tool);
 
-    // Frischen renderer/-Stand nach Update direkt ueber das Start-CMD starten (falls Repo vorhanden), sonst installierte EXE
-    if (process.platform === "win32" && fs.existsSync(startCmd)) {
-      const child = spawn("cmd.exe", ["/c", "start", "", "/D", targetDir, startCmd], {
+    if (exeInfo.installedExe) {
+      const child = spawn(exeInfo.installedExe, [], {
+        cwd: path.dirname(exeInfo.installedExe),
+        detached: true,
+        stdio: "ignore",
+        windowsHide: false
+      });
+      child.unref();
+      return {
+        ok: true,
+        launchMode: "installed_exe",
+        launchTarget: exeInfo.installedExe,
+        platformInfo,
+        message: `${tool.name} direkt als Windows-Anwendung gestartet (ohne CMD).`
+      };
+    }
+
+    if (exeInfo.localElectronExe && fs.existsSync(targetDir)) {
+      const child = spawn(exeInfo.localElectronExe, [targetDir], {
+        cwd: targetDir,
         detached: true,
         stdio: "ignore",
         windowsHide: true
       });
       child.unref();
-      return { ok: true, launchMode: "start_cmd", launchTarget: startCmd, message: `${tool.name} mit aktualisiertem Stand gestartet.` };
+      return {
+        ok: true,
+        launchMode: "local_electron_direct",
+        launchTarget: exeInfo.localElectronExe,
+        platformInfo,
+        message: `${tool.name} direkt ueber lokales Electron gestartet (ohne CMD).`
+      };
     }
-    if (fs.existsSync(installedExe)) {
-      const child = spawn(installedExe, [], { detached: true, stdio: "ignore", windowsHide: false });
-      child.unref();
-      return { ok: true, launchMode: "installed_exe", launchTarget: installedExe, message: `${tool.name} direkt gestartet.` };
-    }
-    await shell.openPath(targetDir);
-    return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, message: `Ordner geoeffnet (${targetDir}).` };
-  }
 
-  if (tool.id === "FitnessKindTogetherCoding") {
-    return { ok: true, launchMode: "self_running", launchTarget: targetDir, message: "FitnessKind Together Coding laeuft bereits aktuell." };
+    if (exeInfo.rendererDir && exeInfo.rendererEntry) {
+      try {
+        const url = await ensureWebToolPreviewServer(exeInfo.rendererDir, exeInfo.rendererEntry);
+        await shell.openExternal(url);
+        return {
+          ok: true,
+          launchMode: "windows_browser_fallback",
+          launchTarget: url,
+          platformInfo,
+          message: `${tool.name} direkt im Browser gestartet (${url}) — installierte Windows-.exe wurde auf diesem PC noch nicht gefunden.`
+        };
+      } catch (_) {}
+    }
+
+    await shell.openPath(targetDir);
+    return {
+      ok: true,
+      launchMode: "folder_fallback",
+      launchTarget: targetDir,
+      platformInfo,
+      message: `Ordner geoeffnet (${targetDir}) — bitte einmalig die Windows-Setup-.exe installieren.`
+    };
   }
 
   await shell.openPath(targetDir);
-  return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, message: `Ordner geoeffnet (${targetDir}).` };
+  return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, platformInfo, message: `Ordner geoeffnet (${targetDir}).` };
 }
 
 ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
