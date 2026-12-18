@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 22:48 Uhr MEZ";
+  const APP_STAND = "18.12.2026 22:55 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const SELF_APP_ID = "FitnessKindTogetherCoding";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
@@ -374,9 +374,17 @@
       permissions: user.permissions || ["only_download"],
       loggedInAt: formatBerlinNow()
     };
-    sessionStorage.setItem(LS_SESSION_KEY, JSON.stringify(state.session));
+    persistSession(state.session);
     appendAudit("coding_user_login", `Coding-Nutzer ${user.email} angemeldet.`);
     enterMainApp();
+  }
+
+  function persistSession(sess) {
+    try { localStorage.setItem(LS_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
+    try { sessionStorage.setItem(LS_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
+    if (state.isDesktop && window.FKTogetherDesktop && typeof window.FKTogetherDesktop.saveSession === "function") {
+      try { window.FKTogetherDesktop.saveSession(sess); } catch (_) {}
+    }
   }
 
   async function loginAdmin() {
@@ -385,13 +393,13 @@
     const out = $("tcAdminLoginStatus");
 
     if (!email || !email.includes("@")) {
-      out.textContent = "Bitte gueltige Admin-E-Mail eingeben.";
+      out.textContent = "Bitte gültige Admin-E-Mail eingeben.";
       out.style.color = "#991b1b";
       return;
     }
     const pwCheck = validatePassword(pw);
     if (!pwCheck.valid) {
-      out.textContent = "Admin-Passwort erfuellt die Mindestregel nicht: " + pwCheck.errors.join(", ") + ".";
+      out.textContent = "Admin-Passwort erfüllt die Mindestregel nicht: " + pwCheck.errors.join(", ") + ".";
       out.style.color = "#991b1b";
       return;
     }
@@ -407,7 +415,7 @@
       cloudVerified: hasCloud,
       loggedInAt: formatBerlinNow()
     };
-    sessionStorage.setItem(LS_SESSION_KEY, JSON.stringify(state.session));
+    persistSession(state.session);
     appendAudit(
       "admin_login",
       `Admin ${email} angemeldet (${hasCloud ? "Firebase Cloud konfiguriert" : "Lokaler Verwaltungsmodus — Live-Cloud braucht Einrichtung"}).`
@@ -418,7 +426,11 @@
   function logout() {
     appendAudit("logout", "Sitzung abgemeldet.");
     state.session = null;
-    sessionStorage.removeItem(LS_SESSION_KEY);
+    try { localStorage.removeItem(LS_SESSION_KEY); } catch (_) {}
+    try { sessionStorage.removeItem(LS_SESSION_KEY); } catch (_) {}
+    if (state.isDesktop && window.FKTogetherDesktop && typeof window.FKTogetherDesktop.clearSession === "function") {
+      try { window.FKTogetherDesktop.clearSession(); } catch (_) {}
+    }
     if (state.watcherTimer) {
       clearInterval(state.watcherTimer);
       state.watcherTimer = null;
@@ -2048,28 +2060,28 @@
     }
 
     const modeDesc = info.updateMode === "live_renderer"
-      ? "Schnelles Live-Update der Oberflaeche (~2 Sekunden, ohne Neustart!)."
-      : "Vollstaendiges App-Update (laedt den neuesten Windows-Installer automatisch und startet ihn).";
+      ? "Schnelles Live-Update der Oberfläche (~2 Sekunden, ohne Neustart — deine Anmeldung bleibt erhalten)."
+      : "Nahtloses 1-Klick-Update (lädt das neue Setup, installiert still im Hintergrund und öffnet Together Coding automatisch wieder — ohne Setup-Assistent und ohne Neuanmeldung!).";
     const missingHint = info.localCommitMissing
-      ? `<div class="tc-banner warn">Hinweis: Die lokale Build-ID war unbekannt — ein vollstaendiges Update wird empfohlen, damit kuenftige Pruefungen exakt vergleichen koennen.</div>`
+      ? `<div class="tc-banner warn">Hinweis: Die lokale Build-ID war unbekannt — ein vollständiges Update wird empfohlen, damit künftige Prüfungen exakt vergleichen können.</div>`
       : "";
     const ghPreHint = info.canHotUpdate === false
-      ? buildGhAuthHelpHtml("Du bist aktuell noch nicht ueber GitHub CLI angemeldet — melde dich unten mit 1 Klick an, damit Together Coding das Update direkt laden kann.")
+      ? buildGhAuthHelpHtml("Du bist aktuell noch nicht über GitHub CLI angemeldet — melde dich unten mit 1 Klick an, damit Together Coding das Update direkt laden kann.")
       : "";
 
     openModal(
-      "Neues Update fuer Together Coding verfuegbar",
-      `<div class="tc-banner warn"><strong>Neue Version verfuegbar:</strong> <code>${esc(info.currentCommit || "unbekannt")}</code> -> <code>${esc(info.remoteShortCommit)}</code></div>
+      "Neues Update für Together Coding verfügbar",
+      `<div class="tc-banner warn"><strong>Neue Version verfügbar:</strong> <code>${esc(info.currentCommit || "unbekannt")}</code> -> <code>${esc(info.remoteShortCommit)}</code></div>
        ${missingHint}
        <p><strong>Installierter Stand:</strong> Commit <code>${esc(info.currentCommit || "unbekannt")}</code> (Quelle: ${esc(info.buildSource || "-")})</p>
        <p><strong>GitHub-Stand (<code>main</code>):</strong> Commit <code>${esc(info.remoteShortCommit)}</code></p>
-       <p><strong>Aenderung:</strong> ${esc(info.remoteMessage || "Aktueller Stand auf GitHub")}</p>
+       <p><strong>Änderung:</strong> ${esc(info.remoteMessage || "Aktueller Stand auf GitHub")}</p>
        <p><strong>Update-Modus:</strong> ${esc(modeDesc)}</p>
-       <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprueft: ${esc(info.checkedAt)}</p>
+       <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprüft: ${esc(info.checkedAt)}</p>
        ${buildPostUpdateOptionsHtml()}
        <div id="tcSelfUpdateProgressWrap" class="tc-hidden" style="margin-top:12px;">
          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-           <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;">Update laeuft...</div>
+           <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;">Update läuft...</div>
            <button type="button" id="tcBtnAbortSelfUpdate" class="tc-btn tc-hidden" style="padding:4px 10px;font-size:12px;border-color:#dc2626;color:#991b1b;">Download abbrechen</button>
          </div>
          <div style="background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;">
@@ -2081,12 +2093,12 @@
        <div id="tcSelfUpdateGhHelpWrap">${ghPreHint}</div>`,
       info.canHotUpdate === false
         ? [
-            { label: "Spaeter", primary: false, onClick: closeModal },
-            { label: "Verbindung pruefen & Update fortsetzen", primary: true, onClick: () => runSelfUpdateInstall(false) }
+            { label: "Später", primary: false, onClick: closeModal },
+            { label: "Verbindung prüfen & Update fortsetzen", primary: true, onClick: () => runSelfUpdateInstall(false) }
           ]
         : [
-            { label: "Spaeter", primary: false, onClick: closeModal },
-            { label: "Jetzt automatisch aktualisieren", primary: true, onClick: () => runSelfUpdateInstall(false) }
+            { label: "Später", primary: false, onClick: closeModal },
+            { label: "Jetzt automatisch aktualisieren (1 Klick)", primary: true, onClick: () => runSelfUpdateInstall(false) }
           ]
     );
     bindPostUpdateCheckboxes();
@@ -2602,14 +2614,43 @@
       }
     });
 
-    // Restore session if present
-    try {
-      const s = JSON.parse(sessionStorage.getItem(LS_SESSION_KEY) || "null");
-      if (s && s.id) {
-        state.session = s;
-        enterMainApp();
-      }
-    } catch (_) {}
+    // Persistente Sitzung wiederherstellen (bleibt nach jedem Live- oder Setup-Update ohne Neuanmeldung erhalten!)
+    let restoredSession = null;
+    if (state.isDesktop && window.FKTogetherDesktop && typeof window.FKTogetherDesktop.getSavedSession === "function") {
+      try {
+        const sr = await window.FKTogetherDesktop.getSavedSession();
+        if (sr && sr.ok && sr.session && sr.session.id) restoredSession = sr.session;
+      } catch (_) {}
+    }
+    if (!restoredSession) {
+      try {
+        const ls = JSON.parse(localStorage.getItem(LS_SESSION_KEY) || "null");
+        if (ls && ls.id) restoredSession = ls;
+      } catch (_) {}
+    }
+    if (!restoredSession) {
+      try {
+        const ss = JSON.parse(sessionStorage.getItem(LS_SESSION_KEY) || "null");
+        if (ss && ss.id) restoredSession = ss;
+      } catch (_) {}
+    }
+    if (restoredSession) {
+      state.session = restoredSession;
+      persistSession(restoredSession);
+      enterMainApp();
+    }
+
+    // Falls gerade ein Update abgeschlossen wurde, sofort klar bestaetigen
+    if (state.isDesktop && window.FKTogetherDesktop && typeof window.FKTogetherDesktop.consumeJustUpdated === "function") {
+      try {
+        const upd = await window.FKTogetherDesktop.consumeJustUpdated();
+        if (upd && upd.ok && upd.info && upd.info.toCommit) {
+          const msg = `Update erfolgreich abgeschlossen: Stand ${upd.info.toCommit} ist jetzt aktiv (Anmeldung automatisch beibehalten).`;
+          showToolsLaunchStatus(msg, false);
+          appendAudit("self_update_verified_after_restart", msg);
+        }
+      } catch (_) {}
+    }
   }
 
   window.FKTogetherCoding = {

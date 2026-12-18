@@ -3,8 +3,20 @@ name: Build Windows Setup
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+    paths:
+      - "main.js"
+      - "preload.js"
+      - "package.json"
+      - "build/**"
+      - "renderer/**"
     tags:
       - "v*"
+
+concurrency:
+  group: together-coding-win-setup
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -55,7 +67,7 @@ jobs:
           if (-not $exe) { throw "Kein Windows-Setup (.exe) in dist gefunden." }
           $exists = gh release view v1.0.0 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload v1.0.0 $exe.FullName --clobber
+            gh release upload v1.0.0 $exe.FullName build-meta.json --clobber
           } else {
-            gh release create v1.0.0 $exe.FullName --target main --title "FitnessKind Together Coding v1.0.0" --notes "Offizielles Windows-Setup fuer FitnessKind Together Coding."
+            gh release create v1.0.0 $exe.FullName build-meta.json --target main --title "FitnessKind Together Coding v1.0.0" --notes "Offizielles Windows-Setup fuer FitnessKind Together Coding."
           }

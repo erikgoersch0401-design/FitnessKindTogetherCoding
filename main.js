@@ -12,7 +12,7 @@ if (process.platform === "win32") {
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 22:48 Uhr MEZ";
+const APP_STAND = "18.12.2026 22:55 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -363,6 +363,14 @@ function getLiveRendererDir() {
   return path.join(app.getPath("userData"), "live-renderer");
 }
 
+function getSavedSessionPath() {
+  return path.join(app.getPath("userData"), "session.local.json");
+}
+
+function getJustUpdatedPath() {
+  return path.join(app.getPath("userData"), "last-update.local.json");
+}
+
 function readBundledBuildMeta() {
   try {
     const raw = fs.readFileSync(path.join(__dirname, "build-meta.json"), "utf8");
@@ -383,6 +391,18 @@ function readLiveRendererMeta() {
   }
 }
 
+function isLiveRendererValidForBundled(live, bundled) {
+  if (!live || !live.commit || !live.updatedAtIso) return false;
+  // Wenn ein neueres Setup (.exe) installiert wurde, hat es einen anderen baseBundledCommit oder neueres builtAt -> altes live-renderer verwerfen!
+  if (bundled && bundled.commit && live.baseBundledCommit && live.baseBundledCommit !== bundled.commit) {
+    return false;
+  }
+  if (bundled && bundled.builtAt && live.updatedAtIso < bundled.builtAt) {
+    return false;
+  }
+  return true;
+}
+
 function resolveRendererIndexPath() {
   const bundled = readBundledBuildMeta();
   const live = readLiveRendererMeta();
@@ -391,14 +411,16 @@ function resolveRendererIndexPath() {
   const liveApp = path.join(liveDir, "app.js");
   const liveStyle = path.join(liveDir, "style.css");
   if (
-    live &&
-    live.updatedAtIso &&
+    isLiveRendererValidForBundled(live, bundled) &&
     fs.existsSync(liveIndex) &&
     fs.existsSync(liveApp) &&
-    fs.existsSync(liveStyle) &&
-    (!bundled.builtAt || live.updatedAtIso >= bundled.builtAt)
+    fs.existsSync(liveStyle)
   ) {
     return liveIndex;
+  }
+  // Veralteten live-renderer sauber entfernen, damit ein neues .exe-Setup niemals ueberdeckt wird
+  if (live && fs.existsSync(liveDir)) {
+    try { fs.rmSync(liveDir, { recursive: true, force: true }); } catch (_) {}
   }
   return path.join(__dirname, "renderer", "index.html");
 }
@@ -406,7 +428,7 @@ function resolveRendererIndexPath() {
 function readEffectiveBuildMeta() {
   const bundled = readBundledBuildMeta();
   const live = readLiveRendererMeta();
-  if (live && live.commit && live.updatedAtIso && (!bundled.builtAt || live.updatedAtIso >= bundled.builtAt)) {
+  if (isLiveRendererValidForBundled(live, bundled)) {
     return {
       version: bundled.version || app.getVersion(),
       commit: live.commit,
@@ -1791,6 +1813,60 @@ ipcMain.handle("tc:sendWindowsNotification", async (_ev, payload) => {
   });
 });
 
+ipcMain.handle("tc:getSavedSession", async () => {
+  try {
+    const p = getSavedSessionPath();
+    if (!fs.existsSync(p)) return { ok: true, session: null };
+    const parsed = JSON.parse(await fsp.readFile(p, "utf8"));
+    return { ok: true, session: parsed && parsed.email ? parsed : null };
+  } catch (_) {
+    return { ok: true, session: null };
+  }
+});
+
+ipcMain.handle("tc:saveSession", async (_ev, sessionObj) => {
+  try {
+    if (!sessionObj || typeof sessionObj !== "object" || !sessionObj.email) {
+      return { ok: false, error: "Ungültige Sitzung." };
+    }
+    const p = getSavedSessionPath();
+    await fsp.mkdir(path.dirname(p), { recursive: true });
+    await fsp.writeFile(p, JSON.stringify({ ...sessionObj, savedAtIso: new Date().toISOString() }, null, 2), "utf8");
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : String(err) };
+  }
+});
+
+ipcMain.handle("tc:clearSession", async () => {
+  try {
+    const p = getSavedSessionPath();
+    if (fs.existsSync(p)) await fsp.rm(p, { force: true });
+    return { ok: true };
+  } catch (_) {
+    return { ok: true };
+  }
+});
+
+ipcMain.handle("tc:consumeJustUpdated", async () => {
+  try {
+    const p = getJustUpdatedPath();
+    if (!fs.existsSync(p)) return { ok: true, info: null };
+    const info = JSON.parse(await fsp.readFile(p, "utf8"));
+    try { await fsp.rm(p, { force: true }); } catch (_) {}
+    return { ok: true, info };
+  } catch (_) {
+    return { ok: true, info: null };
+  }
+});
+
+function isAppCodeFile(filePath) {
+  const f = String(filePath || "").replace(/\\/g, "/");
+  if (!f) return false;
+  if (/^(agent-history\/|README\.md$|GEMINI\.md$|\.gitignore$|\.github\/)/i.test(f)) return false;
+  return /^(main\.js|preload\.js|package\.json|renderer\/|build\/)/i.test(f);
+}
+
 async function checkSelfUpdateCore(opts = {}) {
   const forceFresh = Boolean(opts && opts.forceFresh);
   const cfg = readConfig();
@@ -1847,17 +1923,35 @@ async function checkSelfUpdateCore(opts = {}) {
       buildSource: current.source || "unbekannt",
       hasUpdate: false,
       checkedAt,
-      error: "GitHub-Update-Pruefung benoetigt einmalig 'gh auth login --web' (oder Git-Zugang)."
+      error: "GitHub-Update-Prüfung benötigt einmalig 'gh auth login --web' (oder Git-Zugang)."
     };
   }
 
   // SICHERHEITSREGEL: Wenn lokale Build-ID (current.commit) fehlt/unbekannt ist, NIEMALS 'aktuell' behaupten!
   const localCommitMissing = !current.commit || current.commit.length < 7;
-  const hasUpdate = localCommitMissing ? true : (remoteCommit !== current.commit);
-  const coreChanged = localCommitMissing || changedFiles.some((f) => /^(main\.js|preload\.js|package\.json)$/i.test(f));
+  const appCodeChangedFiles = changedFiles.filter(isAppCodeFile);
+  const onlyNonCodeChanges = !localCommitMissing && changedFiles.length > 0 && appCodeChangedFiles.length === 0;
+  const hasUpdate = localCommitMissing
+    ? true
+    : (remoteCommit !== current.commit && !onlyNonCodeChanges);
+  const coreChanged = localCommitMissing || appCodeChangedFiles.some((f) => /^(main\.js|preload\.js|package\.json|build\/)/i.test(f));
   const updateMode = !hasUpdate
     ? "up_to_date"
     : (coreChanged ? "installer" : "live_renderer");
+
+  // Windows-Benachrichtigung pro neuem App-Code-Commit-SHA auch fuer Together Coding selbst!
+  if (hasUpdate && cfg.windowsNotificationsEnabled !== false && remoteCommit) {
+    if (lastNotifiedCommits.get(SELF_REPO_NAME) !== remoteCommit) {
+      lastNotifiedCommits.set(SELF_REPO_NAME, remoteCommit);
+      showWindowsNotification({
+        title: "Together Coding Update verfügbar",
+        body: `Neuer Stand ${remoteCommit.slice(0, 7)} bereit (${updateMode === "live_renderer" ? "2-Sek. Live-Update" : "1-Klick-Setup"}). Klicken zum Öffnen.`,
+        focusTab: "tools"
+      });
+    }
+  } else if (!hasUpdate) {
+    lastNotifiedCommits.delete(SELF_REPO_NAME);
+  }
 
   return {
     ok: true,
@@ -1873,7 +1967,7 @@ async function checkSelfUpdateCore(opts = {}) {
     remoteDate,
     hasUpdate,
     updateMode,
-    changedFiles,
+    changedFiles: appCodeChangedFiles,
     canHotUpdate: gh.ok,
     checkedAt
   };
@@ -2201,19 +2295,29 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
         return await abortSelfUpdate("Download wurde abgebrochen.", "Download abgebrochen");
       }
 
-      // Erst wenn ALLE 4 Dateien vollstaendig & valide im Staging liegen, atomar in liveDir uebernehmen
-      emitSelfUpdateProgress({ percent: 80, message: "Pruefe Dateien und uebernehme Live-Update..." });
+      // Erst wenn ALLE 4 Dateien vollständig & valide im Staging liegen, atomar in liveDir übernehmen
+      emitSelfUpdateProgress({ percent: 80, message: "Prüfe Dateien und übernehme Live-Update..." });
       await fsp.mkdir(liveDir, { recursive: true });
       for (const fName of filesToPull) {
         await fsp.copyFile(path.join(stagingDir, fName), path.join(liveDir, fName));
       }
+      const bundledMeta = readBundledBuildMeta();
       const metaObj = {
         commit: check.remoteCommit,
         shortCommit: check.remoteShortCommit,
+        baseBundledCommit: bundledMeta.commit || "",
         updatedAtIso: new Date().toISOString(),
         updatedAt: formatBerlinNow()
       };
       await fsp.writeFile(path.join(liveDir, "meta.json"), JSON.stringify(metaObj, null, 2), "utf8");
+      try {
+        await fsp.writeFile(getJustUpdatedPath(), JSON.stringify({
+          fromCommit: check.currentCommit || "",
+          toCommit: check.remoteShortCommit,
+          mode: "live_renderer",
+          updatedAt: metaObj.updatedAt
+        }, null, 2), "utf8");
+      } catch (_) {}
       try { await fsp.rm(stagingDir, { recursive: true, force: true }); } catch (_) {}
       stagingDir = "";
 
@@ -2228,7 +2332,7 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
       });
 
       if (launchNow && mainWindow && !mainWindow.isDestroyed()) {
-        emitSelfUpdateProgress({ percent: 95, message: "Starte aktualisierte Oberflaeche sofort..." });
+        emitSelfUpdateProgress({ percent: 95, message: "Starte aktualisierte Oberfläche sofort..." });
         try {
           await mainWindow.webContents.session.clearCache();
         } catch (_) {}
@@ -2274,40 +2378,108 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
       };
     }
 
-    // Weg B: Voll-Update -> neuestes Setup .exe von GitHub Actions laden & starten (prueft passenden Commit & Dateigroesse!)
-    emitSelfUpdateProgress({ percent: 30, message: "Suche neuesten Windows-Installer in GitHub Actions..." });
+    // Weg B: Nahtloses 1-Klick-Voll-Update (.exe) — lädt NIEMALS einen alten Build herunter!
+    emitSelfUpdateProgress({ percent: 25, message: "Prüfe fertigen Windows-Build auf GitHub..." });
     const runsRes = await execAsyncCancellable(
       "gh",
-      ["run", "list", "--repo", check.repo, "--branch", "main", "--status", "success", "--limit", "5", "--json", "databaseId,headSha"],
+      ["run", "list", "--repo", check.repo, "--branch", "main", "--limit", "8", "--json", "databaseId,headSha,status,conclusion,workflowName"],
       { timeout: 15000 }
     );
     if (!runsRes.ok || runsRes.aborted || downloadAbortRequested) {
-      return await abortSelfUpdate(runsRes.stderr || "GitHub Actions Abfrage fehlgeschlagen.");
+      return await abortSelfUpdate(runsRes.stderr || "GitHub-Actions-Abfrage fehlgeschlagen.");
     }
-    let runId = "";
+
+    let matchedRunId = "";
     let matchedRunSha = "";
+    let buildStillRunning = false;
+    let runningSha = "";
     if (runsRes.stdout) {
       try {
         const arr = JSON.parse(runsRes.stdout);
         if (Array.isArray(arr) && arr.length) {
-          const exact = arr.find((r) => r && r.headSha === check.remoteCommit) || arr[0];
-          if (exact && exact.databaseId) {
-            runId = String(exact.databaseId);
-            matchedRunSha = String(exact.headSha || "").slice(0, 7);
+          const setupRuns = arr.filter((r) => !r.workflowName || /build windows setup/i.test(r.workflowName));
+          const inProg = setupRuns.find((r) => r.status === "in_progress" || r.status === "queued" || r.status === "waiting");
+          if (inProg) {
+            buildStillRunning = true;
+            runningSha = String(inProg.headSha || "").slice(0, 7);
+          }
+          // Bevorzugt exakter Treffer auf remoteCommit; alternativ neuester erfolgreicher Build, sofern neuer als aktuell installiert!
+          const exactSuccess = setupRuns.find((r) => r.status === "completed" && r.conclusion === "success" && r.headSha === check.remoteCommit);
+          const latestSuccess = setupRuns.find((r) => r.status === "completed" && r.conclusion === "success");
+          if (exactSuccess) {
+            matchedRunId = String(exactSuccess.databaseId);
+            matchedRunSha = String(exactSuccess.headSha || "").slice(0, 7);
+          } else if (latestSuccess && !buildStillRunning && (forceReinstall || latestSuccess.headSha !== check.currentFullCommit)) {
+            // Pruefen, ob zwischen latestSuccess.headSha und remoteCommit ueberhaupt App-Code geaendert wurde (z.B. wenn danach nur ein PDF-Bericht kam)
+            let codeDiffAfterBuild = true;
+            try {
+              const cmpAfter = await execAsyncCancellable(
+                "gh",
+                ["api", `repos/${check.repo}/compare/${latestSuccess.headSha}...${check.remoteCommit}`, "-H", "Cache-Control: no-cache"],
+                { timeout: 8000 }
+              );
+              if (cmpAfter.ok && cmpAfter.stdout) {
+                const cmpObj = JSON.parse(cmpAfter.stdout);
+                const appDiff = (cmpObj.files || []).map((f) => String(f.filename || "")).filter(isAppCodeFile);
+                codeDiffAfterBuild = appDiff.length > 0;
+              }
+            } catch (_) {}
+            if (!codeDiffAfterBuild || forceReinstall) {
+              matchedRunId = String(latestSuccess.databaseId);
+              matchedRunSha = String(latestSuccess.headSha || "").slice(0, 7);
+            }
           }
         }
       } catch (_) {}
     }
-    if (!runId) {
-      return await abortSelfUpdate("Kein fertiger Windows-Setup-Build in GitHub Actions gefunden. Bitte in 2 Minuten erneut klicken.");
+
+    if (!matchedRunId) {
+      if (buildStillRunning) {
+        return await abortSelfUpdate(
+          `Das neue Windows-Setup (${runningSha || check.remoteShortCommit}) wird gerade noch auf GitHub gebaut (dauert ca. 1–2 Minuten). Bitte gleich erneut klicken — kein alter Stand wird geladen.`
+        );
+      }
+      return await abortSelfUpdate(
+        `Für Commit ${check.remoteShortCommit} liegt noch kein fertiger Windows-Setup-Build auf GitHub vor. Bitte kurz warten und erneut klicken.`
+      );
     }
 
     dlDir = path.join(os.tmpdir(), `fk-together-update-${Date.now()}`);
     await fsp.mkdir(dlDir, { recursive: true });
-    emitSelfUpdateProgress({ percent: 55, message: `Lade Windows-Setup (Build #${runId} · ${matchedRunSha || check.remoteShortCommit}) herunter...` });
-    const dlRes = await execAsyncCancellable("gh", ["run", "download", runId, "--repo", check.repo, "--dir", dlDir], { timeout: 180000 });
-    if (!dlRes.ok || dlRes.aborted || downloadAbortRequested) {
-      return await abortSelfUpdate(dlRes.stderr || dlRes.stdout || "Installer-Download fehlgeschlagen.");
+    emitSelfUpdateProgress({ percent: 50, message: `Lade Windows-Setup (Stand ${matchedRunSha || check.remoteShortCommit}) herunter...` });
+
+    // Bevorzugt direkter Download aus Release v1.0.0 (schneller & zuverlaessiger), Fallback auf exakten Actions-Run
+    let dlOk = false;
+    const relMetaRes = await execAsyncCancellable(
+      "gh",
+      ["release", "download", "v1.0.0", "--repo", check.repo, "--pattern", "build-meta.json", "--dir", dlDir, "--clobber"],
+      { timeout: 15000 }
+    );
+    let releaseMatchesBuild = false;
+    if (relMetaRes.ok && fs.existsSync(path.join(dlDir, "build-meta.json"))) {
+      try {
+        const rm = JSON.parse(await fsp.readFile(path.join(dlDir, "build-meta.json"), "utf8"));
+        if (rm && rm.shortCommit && rm.shortCommit === matchedRunSha) {
+          releaseMatchesBuild = true;
+        }
+      } catch (_) {}
+    }
+    if (releaseMatchesBuild) {
+      const relExeRes = await execAsyncCancellable(
+        "gh",
+        ["release", "download", "v1.0.0", "--repo", check.repo, "--pattern", "*.exe", "--dir", dlDir, "--clobber"],
+        { timeout: 180000 }
+      );
+      dlOk = Boolean(relExeRes.ok && !relExeRes.aborted && !downloadAbortRequested);
+    }
+    if (!dlOk) {
+      if (downloadAbortRequested) {
+        return await abortSelfUpdate("Download wurde abgebrochen.", "Download abgebrochen");
+      }
+      const dlRes = await execAsyncCancellable("gh", ["run", "download", matchedRunId, "--repo", check.repo, "--dir", dlDir], { timeout: 180000 });
+      if (!dlRes.ok || dlRes.aborted || downloadAbortRequested) {
+        return await abortSelfUpdate(dlRes.stderr || dlRes.stdout || "Installer-Download fehlgeschlagen.");
+      }
     }
 
     let exePath = "";
@@ -2324,19 +2496,74 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
       return await abortSelfUpdate("Keine .exe-Setup-Datei im heruntergeladenen Build gefunden.");
     }
     const exeStat = await fsp.stat(exePath);
-    if (!exeStat || exeStat.size < 100 * 1024) {
-      return await abortSelfUpdate(`Heruntergeladene Setup-Datei ist unvollstaendig (${exeStat ? exeStat.size : 0} Bytes).`);
+    if (!exeStat || exeStat.size < 500 * 1024) {
+      return await abortSelfUpdate(`Heruntergeladene Setup-Datei ist unvollständig (${exeStat ? exeStat.size : 0} Bytes).`);
     }
 
-    const installerArgs = [];
+    // Veralteten live-renderer sofort entfernen, damit das neue Setup sauber mit seinem neuen Stand startet!
+    try { await fsp.rm(getLiveRendererDir(), { recursive: true, force: true }); } catch (_) {}
+
+    // Nach dem automatischen Wiederöffnen zeigt die App direkt die Erfolgsbestätigung (Anmeldung bleibt in session.local.json erhalten!)
+    try {
+      await fsp.writeFile(getJustUpdatedPath(), JSON.stringify({
+        fromCommit: check.currentCommit || "",
+        toCommit: matchedRunSha || check.remoteShortCommit,
+        mode: "installer",
+        updatedAt: formatBerlinNow()
+      }, null, 2), "utf8");
+    } catch (_) {}
+
+    const installerArgs = ["/S"];
     if (!pinDesktop) installerArgs.push("/NO_DESKTOP=1");
     if (pinTaskbar) installerArgs.push("/PIN_TASKBAR=1");
-    if (!launchNow) installerArgs.push("/NO_RUN=1");
 
-    emitSelfUpdateProgress({ percent: 95, message: "Starte Windows-Setup mit gewaehlten Optionen..." });
-    const child = spawn(exePath, installerArgs, { detached: true, stdio: "ignore", windowsHide: false });
-    child.unref();
-    setTimeout(() => app.quit(), 900);
+    emitSelfUpdateProgress({
+      percent: 95,
+      message: launchNow
+        ? "Installiere Update still im Hintergrund und starte Together Coding automatisch neu..."
+        : "Installiere Update still im Hintergrund..."
+    });
+
+    if (process.platform === "win32") {
+      const localAppData = process.env.LOCALAPPDATA || "";
+      const installedExeDefault = localAppData
+        ? path.join(localAppData, "Programs", "FitnessKind Together Coding", "FitnessKind Together Coding.exe")
+        : "";
+      const relaunchExe = app.isPackaged ? process.execPath : installedExeDefault;
+      const escPs = (v) => String(v || "").replace(/'/g, "''");
+      const psArgsArr = installerArgs.map((a) => `'${escPs(a)}'`).join(",");
+      const psHelperPath = path.join(os.tmpdir(), `fk-tc-silent-update-${Date.now()}.ps1`);
+      const psScript = [
+        "$ErrorActionPreference = 'SilentlyContinue'",
+        "Start-Sleep -Milliseconds 1200",
+        `$exe = '${escPs(exePath)}'`,
+        `$dlDir = '${escPs(dlDir)}'`,
+        `$relaunch = '${escPs(relaunchExe)}'`,
+        `$fallbackExe = '${escPs(installedExeDefault)}'`,
+        `$launchNow = ${launchNow ? "$true" : "$false"}`,
+        `$p = Start-Process -FilePath $exe -ArgumentList @(${psArgsArr}) -PassThru -Wait`,
+        "Start-Sleep -Milliseconds 600",
+        "if ($launchNow) {",
+        "  if ($relaunch -and (Test-Path $relaunch)) { Start-Process -FilePath $relaunch }",
+        "  elseif ($fallbackExe -and (Test-Path $fallbackExe)) { Start-Process -FilePath $fallbackExe }",
+        "}",
+        "Start-Sleep -Milliseconds 1500",
+        "Remove-Item -LiteralPath $dlDir -Recurse -Force -ErrorAction SilentlyContinue",
+        "Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force -ErrorAction SilentlyContinue"
+      ].join("\r\n");
+      await fsp.writeFile(psHelperPath, psScript, "utf8");
+      const helper = spawn(
+        "powershell.exe",
+        ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-File", psHelperPath],
+        { detached: true, stdio: "ignore", windowsHide: true }
+      );
+      helper.unref();
+    } else {
+      const child = spawn(exePath, installerArgs, { detached: true, stdio: "ignore", windowsHide: false });
+      child.unref();
+    }
+
+    setTimeout(() => app.quit(), 450);
     return {
       ok: true,
       mode: "installer",
