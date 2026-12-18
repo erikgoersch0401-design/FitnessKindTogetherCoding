@@ -1,5 +1,42 @@
 [
   {
+    "id": "ag_2026_12_18_2035",
+    "title": "Bericht 18.12.2026 · Echte Health-Connect-Vitalwerte & CrownBot 3-Modi-Anbindung",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 20:35:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T19:35:00.000Z",
+    "summary": "Vitalwerte nach Health-Connect-Verbindung komplett auf echte Messwerte umgestellt (Simulationen wie 85kg/90kg und Fake-Geraet Pixel 8 Pro entfernt; fehlende Werte ausgeblendet; lueckenlose Darstellung + ehrlicher Leerzustand). CrownBot direkt angebunden mit 3 Modi (InternCloud, Cloud via API-Keys lokal & maskiert fuer Gemini/OpenAI/Anthropic/Custom, Lokal nur auf diesem Geraet) sowie Lebensstil-Erklaerungen und Tipps zu jedem vorhandenen Wert ueber alle 4 App-Repos.",
+    "repos": [
+      "FitnessKindV6",
+      "WebToolFK",
+      "WebToolFKWindowsApp",
+      "WebAppFKWindowsApp"
+    ],
+    "commits": [
+      "5156e2d",
+      "dcbe3d8",
+      "aacde63",
+      "161b188"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2035.pdf",
+    "pdfSizeBytes": 89166,
+    "driveFileId": "1lCv0wMqyE0mL6OmYItCParZojJ51H9lc",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 20:19 Uhr (Europe/Berlin)",
+        "text": "In app pruefe und verbessere Vitalwerte Anzeige nach connection mit Health. Sollen echte Werte sein keine Simulationen mehr. Nur Werte anzeigen die vorliegen. Rest raus. Connection zum Agent CrownBot bauen (InternCloud, Cloud via API-Keys, Lokal). CrownBot liefert Tipps und erklaert, was die Werte fuer einen gesunden Lebensstil bedeuten."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 20:35 Uhr (Europe/Berlin)",
+        "text": "Umgesetzt & verifiziert (Goal erreicht):\n- HealthConnectManager.kt & VitalwerteActivity.kt: Alle Simulationen entfernt (85kg/90kg, Pixel 8 Pro), nur real vorhandene Health-Connect-Werte inkl. Ruhepuls, SpO2 & Distanz mit Quelle/Zeitstempel angezeigt, fehlende Metriken ausgeblendet, Kalorien-Berechtigungsbug behoben.\n- CrownBot 3-Modi-Anbindung (CrownBotConnectionConfig.kt, CrownBotConnectionDialogHelper.kt, CrownbotClient.kt, KiCoachFragment.kt): InternCloud (FitnessKind), Cloud via API-Keys (Gemini, OpenAI, Anthropic, Custom – nur lokal gespeichert & maskiert + Testbutton) und Lokal (100 % Geraet, 0 Cloud-Writes).\n- CrownBotVitalAdvisor.kt & webapp.html (1:1 in WebToolFK, WebToolFKWindowsApp, WebAppFKWindowsApp): Lebensstil-Erklaerungen + konkrete Tipps pro vorhandenem realem Wert + Direkt-Chat mit CrownBot. Gradle :app:compileDebugKotlin BUILD SUCCESSFUL, JS-Check & SHA-256 bestanden."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2030",
     "title": "Gesamtbericht 18.12.2026 · Together Coding Vollausbau, Coding-Agent & Agent-Historie PDF",
     "source": "github_report",
