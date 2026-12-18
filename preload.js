@@ -16,10 +16,23 @@ contextBridge.exposeInMainWorld("FKTogetherDesktop", {
   openExternal: (url) => ipcRenderer.invoke("tc:openExternal", url),
   checkSelfUpdate: (opts) => ipcRenderer.invoke("tc:checkSelfUpdate", opts),
   installSelfUpdate: (opts) => ipcRenderer.invoke("tc:installSelfUpdate", opts),
+  sendWindowsNotification: (payload) => ipcRenderer.invoke("tc:sendWindowsNotification", payload),
   onSelfUpdateProgress: (cb) => {
     if (typeof cb !== "function") return () => {};
     const handler = (_ev, data) => cb(data);
     ipcRenderer.on("tc:self-update-progress", handler);
     return () => ipcRenderer.removeListener("tc:self-update-progress", handler);
+  },
+  onFocusTab: (cb) => {
+    if (typeof cb !== "function") return () => {};
+    const handler = (_ev, tab) => cb(tab);
+    ipcRenderer.on("tc:focus-tab", handler);
+    return () => ipcRenderer.removeListener("tc:focus-tab", handler);
+  },
+  onLiveUpdated: (cb) => {
+    if (typeof cb !== "function") return () => {};
+    const handler = (_ev, info) => cb(info);
+    ipcRenderer.on("tc:live-updated", handler);
+    return () => ipcRenderer.removeListener("tc:live-updated", handler);
   }
 });

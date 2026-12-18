@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, shell, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const fsp = fs.promises;
@@ -6,7 +6,13 @@ const os = require("os");
 const http = require("http");
 const { execFile, spawn } = require("child_process");
 
-const APP_STAND = "18.12.2026 19:00 Uhr MEZ";
+if (process.platform === "win32") {
+  try {
+    app.setAppUserModelId("de.fitnesskind.togethercoding.desktop");
+  } catch (_) {}
+}
+
+const APP_STAND = "18.12.2026 19:45 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -49,13 +55,14 @@ const MANAGED_TOOLS = [
     repo: "FitnessKindTogetherCoding",
     branch: "main",
     kind: "together-coding",
-    restartHint: "Nach dem Update Together Coding einmal neu starten, damit alle Hauptprozess-Aenderungen aktiv sind."
+    restartHint: "UI-Updates werden sofort live ohne Neustart uebernommen; nur bei Electron-Kern-Updates startet der Installer neu."
   }
 ];
 
 let mainWindow = null;
 let cachedConfig = null;
 let cachedGhCheck = { at: 0, ok: false, message: "" };
+const lastNotifiedCommits = new Map();
 
 // Einmaliger Formatter (spart Windows-ICU-Overhead bei jedem Klick)
 let berlinFormatter = null;
@@ -120,6 +127,7 @@ function readConfig() {
     githubOwner: DEFAULT_OWNER,
     workspaceRoot: defaultBase,
     checkIntervalMinutes: 10,
+    windowsNotificationsEnabled: true,
     scanConsentGiven: false,
     approvedScanRoots: [],
     toolPaths: {
@@ -409,6 +417,77 @@ function emitSelfUpdateProgress(payload) {
   }
 }
 
+function showWindowsNotification(opts = {}) {
+  try {
+    if (!Notification || !Notification.isSupported()) {
+      return { ok: false, supported: false, error: "System-Benachrichtigungen werden auf diesem System nicht unterstuetzt." };
+    }
+    const title = String(opts.title || "FitnessKind Together Coding").trim();
+    const body = String(opts.body || "").trim();
+    const iconPath = path.join(__dirname, "build", "icon.png");
+    const n = new Notification({
+      title,
+      body,
+      icon: fs.existsSync(iconPath) ? iconPath : undefined,
+      silent: Boolean(opts.silent)
+    });
+    n.on("click", () => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.show();
+        mainWindow.focus();
+        if (opts.focusTab) {
+          mainWindow.webContents.send("tc:focus-tab", String(opts.focusTab));
+        }
+      }
+    });
+    n.show();
+    return { ok: true, supported: true, shownAt: formatBerlinNow() };
+  } catch (err) {
+    return { ok: false, supported: false, error: err && err.message ? err.message : String(err) };
+  }
+}
+
+function maybeNotifyWindowsUpdates(toolsList, opts = {}) {
+  const cfg = readConfig();
+  if (cfg.windowsNotificationsEnabled === false && !opts.force) {
+    return { notified: false, reason: "disabled" };
+  }
+  const list = Array.isArray(toolsList) ? toolsList : [];
+  const outdated = list.filter((t) => t && t.updateAvailable && (t.remoteHead || t.remoteFullHead));
+
+  // Erledigte Tools aus dem Deduplizierungs-Speicher entfernen, damit spaetere neue Commits wieder gemeldet werden
+  const outdatedIds = new Set(outdated.map((t) => t.id));
+  for (const id of Array.from(lastNotifiedCommits.keys())) {
+    if (!outdatedIds.has(id)) lastNotifiedCommits.delete(id);
+  }
+
+  if (!outdated.length) {
+    return { notified: false, reason: "all_up_to_date" };
+  }
+
+  const newlyFound = outdated.filter((t) => {
+    const key = t.remoteFullHead || t.remoteHead || "";
+    return Boolean(opts.force) || lastNotifiedCommits.get(t.id) !== key;
+  });
+
+  if (!newlyFound.length) {
+    return { notified: false, reason: "already_notified" };
+  }
+
+  outdated.forEach((t) => {
+    lastNotifiedCommits.set(t.id, t.remoteFullHead || t.remoteHead || "");
+  });
+
+  const summary = outdated.map((t) => `${t.repo} (${t.remoteHead || "neu"})`).join(", ");
+  const title = outdated.length === 1
+    ? `FitnessKind Update verfuegbar: ${outdated[0].repo}`
+    : `FitnessKind Updates verfuegbar (${outdated.length})`;
+  const body = `Aktuell neues Update fuer: ${summary}. Klicken zum Oeffnen & Aktualisieren.`;
+  const res = showWindowsNotification({ title, body, focusTab: "tools" });
+  return { notified: Boolean(res.ok), count: outdated.length, tools: outdated.map((t) => t.repo), result: res };
+}
+
 app.whenReady().then(() => {
   if (!gotLock) return;
   createWindow();
@@ -434,6 +513,8 @@ ipcMain.handle("tc:getEnv", async () => {
   const cfg = readConfig();
   const cloud = readLocalCloudConfig();
   const buildMeta = readEffectiveBuildMeta();
+  let notificationsSupported = false;
+  try { notificationsSupported = Boolean(Notification && Notification.isSupported()); } catch (_) {}
   return {
     isDesktop: true,
     appVersion: app.getVersion(),
@@ -441,6 +522,7 @@ ipcMain.handle("tc:getEnv", async () => {
     currentCommit: buildMeta.shortCommit || "",
     currentFullCommit: buildMeta.commit || "",
     buildSource: buildMeta.source || "bundled",
+    notificationsSupported,
     platform: process.platform,
     nodeVersion: process.versions.node,
     electronVersion: process.versions.electron,
@@ -678,22 +760,41 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
 
       await Promise.all([localTask, remoteTask]);
 
+      // Fuer Together Coding selbst immer den tatsaechlich laufenden App-Stand (build-meta / live-renderer) als Wahrheit nutzen,
+      // damit nach einem Live-Update ohne Neustart sofort 'aktuell' & 'Oeffnen' angezeigt wird!
+      let effectiveLocalExists = localExists;
+      let effectiveLocalHead = localHead;
+      let effectiveLocalFullHead = localFullHead;
+      if (tool.id === "FitnessKindTogetherCoding") {
+        const selfMeta = readEffectiveBuildMeta();
+        effectiveLocalExists = true;
+        if (selfMeta && selfMeta.commit) {
+          effectiveLocalFullHead = selfMeta.commit;
+          effectiveLocalHead = selfMeta.shortCommit || selfMeta.commit.slice(0, 7);
+        }
+      }
+
       // Primaere Wahrheit: kryptographischer Git-Commit-SHA! Sekundaer: neuester README-Zeitstempel.
-      const shaDiffers = Boolean(remoteFullHead && (!localExists || !localFullHead || localFullHead !== remoteFullHead));
-      const readmeDiffers = Boolean(
-        remoteReadme &&
-        remoteReadme.latestTimestamp &&
-        (!localExists || !localReadme || localReadme.latestTimestamp !== remoteReadme.latestTimestamp)
+      const shaDiffers = Boolean(
+        remoteFullHead &&
+        (!effectiveLocalExists || !effectiveLocalFullHead || effectiveLocalFullHead !== remoteFullHead)
       );
+      const readmeDiffers = tool.id === "FitnessKindTogetherCoding"
+        ? false
+        : Boolean(
+            remoteReadme &&
+            remoteReadme.latestTimestamp &&
+            (!effectiveLocalExists || !localReadme || localReadme.latestTimestamp !== remoteReadme.latestTimestamp)
+          );
       const updateAvailable = shaDiffers || readmeDiffers;
 
       return {
         ...tool,
         owner,
         localPath,
-        localExists,
-        localHead,
-        localFullHead,
+        localExists: effectiveLocalExists,
+        localHead: effectiveLocalHead,
+        localFullHead: effectiveLocalFullHead,
         localDirty,
         localReadme,
         remoteHead,
@@ -708,7 +809,8 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
     })
   );
 
-  return { ok: true, tools: results, checkedAt };
+  const notificationInfo = maybeNotifyWindowsUpdates(results);
+  return { ok: true, tools: results, checkedAt, notificationInfo };
 });
 
 let webToolPreviewServer = null;
@@ -1129,6 +1231,16 @@ ipcMain.handle("tc:openExternal", async (_ev, url) => {
   return { ok: true };
 });
 
+ipcMain.handle("tc:sendWindowsNotification", async (_ev, payload) => {
+  const p = payload || {};
+  return showWindowsNotification({
+    title: p.title || "FitnessKind Together Coding",
+    body: p.body || "Windows-Benachrichtigungen sind aktiv.",
+    focusTab: p.focusTab || "tools",
+    silent: Boolean(p.silent)
+  });
+});
+
 async function checkSelfUpdateCore(opts = {}) {
   const forceFresh = Boolean(opts && opts.forceFresh);
   const cfg = readConfig();
@@ -1274,16 +1386,38 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
       updatedAt: formatBerlinNow()
     };
     await fsp.writeFile(path.join(liveDir, "meta.json"), JSON.stringify(metaObj, null, 2), "utf8");
-    emitSelfUpdateProgress({ percent: 95, message: "Starte aktualisierte Oberflaeche neu..." });
+    cachedGhCheck = { at: 0, ok: false, message: "" };
+    lastNotifiedCommits.delete("FitnessKindTogetherCoding");
+    emitSelfUpdateProgress({ percent: 95, message: "Uebernehme aktualisierte Oberflaeche live (ohne Neustart)..." });
 
     if (mainWindow && !mainWindow.isDestroyed()) {
+      try {
+        await mainWindow.webContents.session.clearCache();
+      } catch (_) {}
       setTimeout(() => {
         if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.once("did-finish-load", () => {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents.send("tc:live-updated", {
+                commit: check.remoteShortCommit,
+                fullCommit: check.remoteCommit,
+                updatedAt: metaObj.updatedAt
+              });
+            }
+          });
           mainWindow.loadFile(path.join(liveDir, "index.html"));
         }
-      }, 350);
+      }, 250);
     }
-    emitSelfUpdateProgress({ percent: 100, done: true, message: `Live-Update auf ${check.remoteShortCommit} abgeschlossen!` });
+    const cfgNow = readConfig();
+    if (cfgNow.windowsNotificationsEnabled !== false) {
+      showWindowsNotification({
+        title: "Together Coding live aktualisiert",
+        body: `Neuer Stand ${check.remoteShortCommit} wurde ohne Neustart uebernommen.`,
+        focusTab: "tools"
+      });
+    }
+    emitSelfUpdateProgress({ percent: 100, done: true, message: `Live-Update auf ${check.remoteShortCommit} ohne Neustart abgeschlossen!` });
     return {
       ok: true,
       mode: "live_renderer",

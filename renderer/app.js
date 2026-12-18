@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 19:35 Uhr MEZ";
+  const APP_STAND = "18.12.2026 19:45 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
   const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
@@ -48,7 +48,7 @@
       repo: "FitnessKindTogetherCoding",
       branch: "main",
       kind: "together-coding",
-      restartHint: "Nach dem Update Together Coding neu starten."
+      restartHint: "UI-Updates werden sofort live ohne Neustart uebernommen; nur bei Electron-Kern-Updates startet der Installer neu."
     }
   ];
 
@@ -78,6 +78,7 @@
       githubOwner: "erikgoersch0401-design",
       workspaceRoot: "",
       checkIntervalMinutes: 10,
+      windowsNotificationsEnabled: true,
       approvedScanRoots: [],
       toolPaths: { androidStudio: "", git: "", node: "", repos: {} },
       packageStore: { provider: "local", localDir: "", googleDriveFolderUrl: "", oneDriveFolderUrl: "" }
@@ -96,7 +97,8 @@
     queueHistory: [],
     queueRunning: false,
     queueTotalCount: 0,
-    queueDoneCount: 0
+    queueDoneCount: 0,
+    lastFocusRefreshAt: 0
   };
 
   function $(id) { return document.getElementById(id); }
@@ -518,8 +520,37 @@
       repoWrap.appendChild(div);
     });
 
+    if ($("tcToggleWinNotify")) {
+      $("tcToggleWinNotify").checked = state.config.windowsNotificationsEnabled !== false;
+    }
+
     const sel = $("tcPkgToolSelect");
     sel.innerHTML = DEFAULT_TOOLS.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
+  }
+
+  async function syncAllStateLive(reason) {
+    if (state.isDesktop && window.FKTogetherDesktop && typeof window.FKTogetherDesktop.getEnv === "function") {
+      try {
+        const freshEnv = await window.FKTogetherDesktop.getEnv();
+        if (freshEnv) {
+          state.env = freshEnv;
+          if (freshEnv.config) state.config = freshEnv.config;
+          const shaTag = state.env?.currentCommit ? ` · ${state.env.currentCommit}` : "";
+          $("tcStandBar").textContent = `Stand: ${APP_STAND || state.env?.appStand} · v${state.env?.appVersion || APP_VERSION}${shaTag} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
+          if ($("tcToggleWinNotify")) {
+            $("tcToggleWinNotify").checked = state.config.windowsNotificationsEnabled !== false;
+          }
+        }
+      } catch (_) {}
+    }
+    await Promise.all([
+      checkReadmesNow(),
+      state.isDesktop ? checkSelfUpdate(true) : Promise.resolve()
+    ]);
+    renderToolsDashboard();
+    if (reason === "live_update") {
+      showToolsLaunchStatus("Together Coding wurde ohne Neustart live aktualisiert — alle Staende sind sofort auf dem neuesten Stand.", false);
+    }
   }
 
   async function checkReadmesNow() {
@@ -981,8 +1012,22 @@
     }
 
     if (anyChanged) {
-      await checkReadmesNow();
+      await syncAllStateLive("queue_finished");
+    } else {
+      renderToolsDashboard();
     }
+
+    // Native Windows-Abschlussmeldung nach Sammel-Update
+    const updatedOk = state.queueHistory.filter((h) => h.status === "ok");
+    if (updatedOk.length > 0 && state.isDesktop && state.config.windowsNotificationsEnabled !== false && typeof window.FKTogetherDesktop.sendWindowsNotification === "function") {
+      const names = updatedOk.map((h) => h.repo || h.toolId).join(", ");
+      window.FKTogetherDesktop.sendWindowsNotification({
+        title: `FitnessKind Updates abgeschlossen (${updatedOk.length})`,
+        body: `Erfolgreich aktualisiert: ${names}. Ansicht wurde ohne Neustart aktualisiert.`,
+        focusTab: "tools"
+      }).catch(() => {});
+    }
+
     if (deferredSelfUpdate) {
       checkSelfUpdate(false);
     }
@@ -1847,7 +1892,52 @@
     if ($("tcBtnUpdateAll")) {
       $("tcBtnUpdateAll").addEventListener("click", handleUpdateAllTools);
     }
-    $("tcBtnCheckNow").addEventListener("click", checkReadmesNow);
+    if ($("tcToggleWinNotify")) {
+      $("tcToggleWinNotify").addEventListener("change", async (ev) => {
+        const enabled = Boolean(ev.target.checked);
+        await saveConfigPatch({ windowsNotificationsEnabled: enabled });
+        showToolsLaunchStatus(
+          enabled
+            ? "Windows-Benachrichtigungen aktiviert: Neue Updates werden automatisch gemeldet."
+            : "Windows-Benachrichtigungen deaktiviert.",
+          false
+        );
+      });
+    }
+    if ($("tcBtnTestWinNotify")) {
+      $("tcBtnTestWinNotify").addEventListener("click", async () => {
+        const tools = state.tools.length ? state.tools : DEFAULT_TOOLS;
+        const outdated = tools.filter((t) => !isToolVerifiedUpToDate(t));
+        const bodyText = outdated.length
+          ? `Aktuell neues Update fuer: ${outdated.map((t) => `${t.repo}${t.remoteHead ? " (" + t.remoteHead + ")" : ""}`).join(", ")}.`
+          : "Alle 5 FitnessKind-Programme sind aktuell. Neue Updates werden hier automatisch gemeldet.";
+        if (state.isDesktop && window.FKTogetherDesktop && typeof window.FKTogetherDesktop.sendWindowsNotification === "function") {
+          const res = await window.FKTogetherDesktop.sendWindowsNotification({
+            title: "FitnessKind Together Coding · Update-Meldung",
+            body: bodyText,
+            focusTab: "tools"
+          });
+          if (res && res.ok) {
+            showToolsLaunchStatus("Windows-Test-Benachrichtigung gesendet.", false);
+          } else {
+            showToolsLaunchStatus(`Benachrichtigung nicht moeglich: ${res?.error || "Windows-Fokusassistent pruefen."}`, true);
+          }
+        } else if (typeof window.Notification !== "undefined") {
+          try {
+            const perm = await window.Notification.requestPermission();
+            if (perm === "granted") {
+              new window.Notification("FitnessKind Together Coding · Update-Meldung", { body: bodyText });
+              showToolsLaunchStatus("Browser-Test-Benachrichtigung gesendet.", false);
+            } else {
+              showToolsLaunchStatus("Browser-Benachrichtigungen wurden abgelehnt.", true);
+            }
+          } catch (err) {
+            showToolsLaunchStatus("Benachrichtigung fehlgeschlagen: " + (err?.message || err), true);
+          }
+        }
+      });
+    }
+    $("tcBtnCheckNow").addEventListener("click", () => syncAllStateLive("manual"));
     $("tcBtnShowHowTo").addEventListener("click", showHowToStart);
     $("tcBtnRunScan").addEventListener("click", runOptInScan);
     $("tcBtnSavePaths").addEventListener("click", saveEditedPaths);
@@ -2003,6 +2093,20 @@
           }
         });
       }
+      if (typeof window.FKTogetherDesktop.onFocusTab === "function") {
+        window.FKTogetherDesktop.onFocusTab((tab) => {
+          if (state.session && tab) switchTab(tab);
+        });
+      }
+      if (typeof window.FKTogetherDesktop.onLiveUpdated === "function") {
+        window.FKTogetherDesktop.onLiveUpdated((info) => {
+          if (state.session) {
+            syncAllStateLive("live_update");
+          } else if (info && info.commit) {
+            showGlobalError("");
+          }
+        });
+      }
       try {
         state.env = await window.FKTogetherDesktop.getEnv();
         if (state.env && state.env.config) state.config = state.env.config;
@@ -2024,6 +2128,16 @@
       $("tcStandBar").textContent = `Stand: ${APP_STAND} · v${APP_VERSION} · Browser-Modus`;
     }
 
+    // Automatischer Live-Abgleich beim Zurueckwechseln ins Fenster (max. 1x pro 60s, ohne Neustart)
+    window.addEventListener("focus", () => {
+      if (!state.session || state.queueRunning || state.checkingReadmes) return;
+      const nowMs = Date.now();
+      if (nowMs - state.lastFocusRefreshAt >= 60000) {
+        state.lastFocusRefreshAt = nowMs;
+        syncAllStateLive("focus");
+      }
+    });
+
     // Restore session if present
     try {
       const s = JSON.parse(sessionStorage.getItem(LS_SESSION_KEY) || "null");
@@ -2041,6 +2155,7 @@
     decideCodingUserRequest,
     isToolVerifiedUpToDate,
     enqueueToolTask,
+    syncAllStateLive,
     DEFAULT_TOOLS
   };
 
