@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 23:06 Uhr MEZ";
+  const APP_STAND = "18.12.2026 23:36 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const SELF_APP_ID = "FitnessKindTogetherCoding";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
@@ -36,7 +36,7 @@
       repo: "WebToolFK",
       branch: "master",
       kind: "web",
-      restartHint: "Nach dem Update im Browser Strg+F5 druecken; bei Mail-Dienst-Aenderung den Mail-Dienst neu starten."
+      restartHint: "Nach dem Update im Browser Strg+F5 drücken; bei Mail-Dienst-Änderung den Mail-Dienst neu starten."
     },
     {
       id: "WebToolFKWindowsApp",
@@ -44,7 +44,7 @@
       repo: "WebToolFKWindowsApp",
       branch: "main",
       kind: "windows-electron",
-      restartHint: "Nach dem Update die Windows-App schliessen und neu starten."
+      restartHint: "Nach dem Update die Windows-App schließen und neu starten."
     },
     {
       id: "WebAppFKWindowsApp",
@@ -52,7 +52,7 @@
       repo: "WebAppFKWindowsApp",
       branch: "main",
       kind: "windows-electron",
-      restartHint: "Nach dem Update die Member-App schliessen und neu starten."
+      restartHint: "Nach dem Update die Member-App schließen und neu starten."
     }
   ];
 
@@ -141,8 +141,8 @@
     }
   }
 
-  // Strikte Passwort-Pruefung laut Vorgabe:
-  // >= 6 Zeichen, Grossbuchstabe, Kleinbuchstabe, Zahl ODER Sonderzeichen, Wiederholung identisch.
+  // Strikte Passwort-Prüfung laut Vorgabe:
+  // >= 6 Zeichen, Großbuchstabe, Kleinbuchstabe, Zahl ODER Sonderzeichen, Wiederholung identisch.
   function validatePassword(pw, repeatPw) {
     const s = String(pw || "");
     const errors = [];
@@ -150,7 +150,7 @@
     if (!/[A-ZÄÖÜ]/.test(s)) errors.push("mindestens 1 Grossbuchstabe");
     if (!/[a-zäöüß]/.test(s)) errors.push("mindestens 1 Kleinbuchstabe");
     if (!/[0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(s)) errors.push("mindestens 1 Zahl oder Sonderzeichen");
-    if (repeatPw !== undefined && s !== String(repeatPw || "")) errors.push("Passwort-Wiederholung stimmt nicht ueberein");
+    if (repeatPw !== undefined && s !== String(repeatPw || "")) errors.push("Passwort-Wiederholung stimmt nicht überein");
     return { valid: errors.length === 0, errors };
   }
 
@@ -238,7 +238,7 @@
     footer.innerHTML = "";
     const btns = Array.isArray(footerButtons) && footerButtons.length
       ? footerButtons
-      : [{ label: "Schliessen", primary: true, onClick: closeModal }];
+      : [{ label: "Schließen", primary: true, onClick: closeModal }];
     btns.forEach((b) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -276,12 +276,12 @@
     const res = validatePassword(pw, rep);
     const hint = $("tcRegRuleHint");
     if (!pw && !rep) {
-      hint.textContent = "Status: Passwort noch nicht geprueft.";
+      hint.textContent = "Status: Passwort noch nicht geprüft.";
       hint.style.color = "#475569";
       return;
     }
     if (res.valid) {
-      hint.textContent = "Passwort-Regel erfuellt (Gross-/Kleinbuchstaben, Zahl oder Sonderzeichen, mind. 6 Zeichen, Wiederholung identisch).";
+      hint.textContent = "Passwort-Regel erfüllt (Groß-/Kleinbuchstaben, Zahl oder Sonderzeichen, mind. 6 Zeichen, Wiederholung identisch).";
       hint.style.color = "#166534";
     } else {
       hint.textContent = "Fehlt noch: " + res.errors.join(", ") + ".";
@@ -297,13 +297,13 @@
     const out = $("tcRegStatus");
 
     if (!name || !email || !email.includes("@")) {
-      out.textContent = "Bitte gueltigen Anzeigenamen und E-Mail eingeben.";
+      out.textContent = "Bitte gültigen Anzeigenamen und E-Mail eingeben.";
       out.style.color = "#991b1b";
       return;
     }
     const check = validatePassword(pw, rep);
     if (!check.valid) {
-      out.textContent = "Passwort ungueltig: " + check.errors.join(", ") + ".";
+      out.textContent = "Passwort ungültig: " + check.errors.join(", ") + ".";
       out.style.color = "#991b1b";
       return;
     }
@@ -457,7 +457,7 @@
     updatePendingBadge();
     refreshCloudStatus();
 
-    // Hintergrundabfragen entkoppelt nach dem ersten Paint ausfuehren
+    // Hintergrundabfragen entkoppelt nach dem ersten Paint ausführen
     setTimeout(() => {
       checkReadmesNow();
       refreshPackages();
@@ -564,7 +564,7 @@
           state.env = freshEnv;
           if (freshEnv.config) state.config = freshEnv.config;
           const shaTag = state.env?.currentCommit ? ` · ${state.env.currentCommit}` : "";
-          $("tcStandBar").textContent = `Stand: ${APP_STAND || state.env?.appStand} · v${state.env?.appVersion || APP_VERSION}${shaTag} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
+          $("tcStandBar").textContent = `Zuletzt aktualisiert: ${APP_STAND || state.env?.appStand} · v${state.env?.appVersion || APP_VERSION}${shaTag} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
           if ($("tcToggleWinNotify")) {
             $("tcToggleWinNotify").checked = state.config.windowsNotificationsEnabled !== false;
           }
@@ -585,10 +585,10 @@
     if (state.checkingReadmes) return;
     state.checkingReadmes = true;
     const btn = $("tcBtnCheckNow");
-    setButtonBusy(btn, true, "Pruefe 5 Repos...");
+    setButtonBusy(btn, true, "Prüfe 5 Repos...");
     showGlobalError("");
     const meta = $("tcReadmeSourceMeta");
-    if (meta) meta.textContent = "Pruefe lokale Staende & GitHub READMEs parallel...";
+    if (meta) meta.textContent = "Prüfe lokale Staende & GitHub READMEs parallel...";
 
     try {
       const now = formatBerlinNow();
@@ -598,7 +598,7 @@
           state.tools = (res.tools || []).filter((t) => !isSelfApp(t));
           state.lastReadmeCheckAt = res.checkedAt || now;
         } else {
-          showGlobalError("README-Pruefung fehlgeschlagen.");
+          showGlobalError("README-Prüfung fehlgeschlagen.");
         }
       } else {
         // Browser mode: alle verwalteten Repos PARALLEL abfragen mit 5s Timeout
@@ -624,7 +624,7 @@
                   latestTimestamp: dateMatch ? dateMatch[1].trim() : ""
                 };
               } else {
-                remoteError = `HTTP ${r.status} (Privates Repo — fuer direkten Abruf Windows-Desktop-App mit gh auth login nutzen).`;
+                remoteError = `HTTP ${r.status} (Privates Repo — für direkten Abruf Windows-Desktop-App mit gh auth login nutzen).`;
               }
             } catch (err) {
               remoteError = "Direktabruf im Browser blockiert oder Timeout (" + (err.message || "Netzwerk") + ").";
@@ -647,7 +647,7 @@
         state.lastReadmeCheckAt = now;
       }
     } catch (err) {
-      showGlobalError("Fehler bei der README-Pruefung: " + (err && err.message ? err.message : String(err)));
+      showGlobalError("Fehler bei der README-Prüfung: " + (err && err.message ? err.message : String(err)));
     } finally {
       state.checkingReadmes = false;
       setButtonBusy(btn, false);
@@ -707,14 +707,14 @@
       </div>
       <div class="tc-kpi">
         <div class="tc-kpi-val">${dirtyCount}</div>
-        <div><strong>Ordner mit lokalen Aenderungen</strong></div>
+        <div><strong>Ordner mit lokalen Änderungen</strong></div>
         <div class="tc-kpi-meta">Quelle: git status · Stand: ${esc(stamp)}</div>
       </div>
     `;
 
     const banner = $("tcUpdateBanner");
     if (updatesCount > 0) {
-      banner.innerHTML = `<strong>Update verfuegbar (${updatesCount} Tool(s)):</strong> In GitHub/Cloud liegt ein neuerer Stand vor. Ueber <strong>Alle aktualisieren</strong> werden alle ausstehenden Programme geordnet ueber die Warteschlange mit automatischem Backup aktualisiert.`;
+      banner.innerHTML = `<strong>Update verfügbar (${updatesCount} Tool(s)):</strong> In GitHub/Cloud liegt ein neuerer Stand vor. Über <strong>Alle aktualisieren</strong> werden alle ausstehenden Programme geordnet über die Warteschlange mit automatischem Backup aktualisiert.`;
       banner.classList.remove("tc-hidden");
     } else {
       banner.classList.add("tc-hidden");
@@ -728,7 +728,7 @@
     if (updateAllBtn) {
       const remainingInQueue = (state.activeQueueItem ? 1 : 0) + state.updateQueue.length;
       if (state.queueRunning && remainingInQueue > 0) {
-        updateAllBtn.textContent = `Warteschlange laeuft (${remainingInQueue} offen)...`;
+        updateAllBtn.textContent = `Warteschlange läuft (${remainingInQueue} offen)...`;
         updateAllBtn.disabled = true;
       } else if (!canDownload && !canUpdate) {
         updateAllBtn.textContent = "Alle aktualisieren";
@@ -751,16 +751,16 @@
       const badgeClass = upToDate ? "ok" : (needsUpdate && t.localExists ? "warn" : "neutral");
       const badgeText = upToDate
         ? "Cloud: Bereits aktuell"
-        : (needsUpdate && t.localExists ? "Update verfuegbar" : (t.localExists ? "Lokal vorhanden" : "Noch nicht geladen"));
+        : (needsUpdate && t.localExists ? "Update verfügbar" : (t.localExists ? "Lokal vorhanden" : "Noch nicht geladen"));
       const remoteStand = t.remoteHead
         ? `Commit ${t.remoteHead}${t.remoteReadme && t.remoteReadme.latestTimestamp ? " · " + t.remoteReadme.latestTimestamp : ""}${t.remoteReadme && t.remoteReadme.hasGoalReached ? " · Goal erreicht" : ""}`
         : (t.remoteReadme
           ? `${t.remoteReadme.latestTimestamp || "README gelesen"}${t.remoteReadme.hasGoalReached ? " · Goal erreicht" : ""}`
-          : (t.remoteError || "Wird im Hintergrund geprueft..."));
+          : (t.remoteError || "Wird im Hintergrund geprüft..."));
       const localStand = t.id === "FitnessKindTogetherCoding" && lastSelfUpdateInfo && lastSelfUpdateInfo.ok
         ? `Installiert: Commit ${lastSelfUpdateInfo.currentCommit || "-"} (${lastSelfUpdateInfo.buildSource || "build-meta.json"})`
         : (t.localExists
-          ? `Commit ${t.localHead || "-"}${t.localDirty ? " · Ungesicherte lokale Aenderungen" : " · Sauber"}`
+          ? `Commit ${t.localHead || "-"}${t.localDirty ? " · Ungesicherte lokale Änderungen" : " · Sauber"}`
           : "Noch nicht auf diesem PC");
 
       const isActive = Boolean(state.activeQueueItem && state.activeQueueItem.toolId === t.id);
@@ -771,34 +771,48 @@
 
       const pInfo = t.platformInfo || (
         t.kind === "android"
-          ? { platformKey: "android_mobile", runnableOnWindows: false, isMobileOnly: true, platformBadge: "Nur Handy (Android)", platformLabel: "Handy-App (Android — nur Smartphone / Android Studio)", platformSource: "Projekt-Katalog", openLabelHint: "In Android Studio oeffnen" }
+          ? { platformKey: "android_mobile", runnableOnWindows: false, isMobileOnly: true, platformBadge: "Nur Handy (Android)", platformLabel: "Handy-App (Android — nur Smartphone / Android Studio)", platformSource: "Projekt-Katalog", openLabelHint: "In Android Studio öffnen" }
           : t.kind === "windows-electron"
-            ? { platformKey: "windows_desktop", runnableOnWindows: true, isMobileOnly: false, platformBadge: "Windows-App", platformLabel: "Windows Desktop-App", platformSource: "Projekt-Katalog", openLabelHint: "Oeffnen" }
-            : { platformKey: "browser_web", runnableOnWindows: true, isMobileOnly: false, platformBadge: "Browser-App", platformLabel: "Browser-Anwendung (Windows & Web)", platformSource: "Projekt-Katalog", openLabelHint: "Im Browser oeffnen" }
+            ? { platformKey: "windows_desktop", runnableOnWindows: true, isMobileOnly: false, platformBadge: "Windows-App", platformLabel: "Windows Desktop-App", platformSource: "Projekt-Katalog", openLabelHint: "Öffnen" }
+            : { platformKey: "browser_web", runnableOnWindows: true, isMobileOnly: false, platformBadge: "Browser-App", platformLabel: "Browser-Anwendung (Windows & Web)", platformSource: "Projekt-Katalog", openLabelHint: "Im Browser öffnen" }
       );
       const platBadgeCls = pInfo.isMobileOnly ? "warn" : "ok";
+      const asState = t.androidStudioState || null;
+      const isProjectOpenInStudio = Boolean(pInfo.isMobileOnly && asState && asState.projectOpen);
+      const isOtherProjectInStudio = Boolean(pInfo.isMobileOnly && asState && asState.studioRunning && !asState.projectOpen);
 
       let openLabel = pInfo.isMobileOnly
-        ? "Aktualisieren & in Android Studio oeffnen"
-        : (pInfo.platformKey === "browser_web" ? "Im Browser oeffnen (aktualisiert)" : "Oeffnen (aktualisiert)");
+        ? (isProjectOpenInStudio ? "Aktualisieren & in Android Studio anzeigen" : "Aktualisieren & in Android Studio öffnen")
+        : (pInfo.platformKey === "browser_web" ? "Im Browser öffnen (aktualisiert)" : "Öffnen (aktualisiert)");
       let openBtnClass = "tc-btn primary";
       if (isActive) {
-        openLabel = state.activeQueueItem.mode === "update_and_open" ? "Aktualisiere & oeffne..." : "Wird aktualisiert...";
+        openLabel = state.activeQueueItem.mode === "update_and_open" ? "Aktualisiere & öffne..." : "Wird aktualisiert...";
       } else if (isQueued) {
         openLabel = `In Warteschlange (#${queueIdx + 1})`;
       } else if (upToDate) {
-        openLabel = pInfo.openLabelHint || "Oeffnen";
+        openLabel = isProjectOpenInStudio
+          ? "In Android Studio anzeigen"
+          : (pInfo.openLabelHint || "Öffnen");
         openBtnClass = "tc-btn ok";
       }
 
       let secondaryLabel = t.localExists ? "Nur aktualisieren" : "Herunterladen";
       if (isActive) {
-        secondaryLabel = "Laeuft...";
+        secondaryLabel = "Läuft...";
       } else if (isQueued) {
         secondaryLabel = `Wartend (#${queueIdx + 1})`;
       } else if (upToDate) {
-        secondaryLabel = "Erneut pruefen";
+        secondaryLabel = "Erneut prüfen";
       }
+
+      const studioStatusBadgeHtml = isProjectOpenInStudio
+        ? `<span class="tc-badge ok">In Android Studio geöffnet</span>`
+        : "";
+      const studioStatusLineHtml = isProjectOpenInStudio
+        ? `<div class="tc-muted" style="color:#4ade80;"><strong>Android Studio:</strong> Bereits geöffnet (${esc(asState.matchedTitle || t.repo)}) — Klick holt das Fenster nach vorn (kein Doppelstart).</div>`
+        : (isOtherProjectInStudio
+          ? `<div class="tc-muted"><strong>Android Studio:</strong> Läuft mit anderem Projekt${asState.otherTitles && asState.otherTitles.length ? " (" + esc(asState.otherTitles.slice(0, 2).join(", ")) + ")" : ""} — ${esc(t.repo)} noch nicht geöffnet.</div>`
+          : "");
 
       const prog = state.toolProgress[t.id] || (isActive ? { percent: 5, message: "Starte Aktualisierung...", error: false, done: false } : null);
       const progPct = prog ? Math.max(0, Math.min(100, Math.round(Number(prog.percent || 0)))) : 0;
@@ -820,10 +834,12 @@
             <strong>${esc(t.name)}</strong>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               <span class="tc-badge ${platBadgeCls}">${esc(pInfo.platformBadge || "Windows")}</span>
+              ${studioStatusBadgeHtml}
               <span class="tc-badge ${badgeClass}">${esc(badgeText)}</span>
             </div>
           </div>
           <div class="tc-muted"><strong>Plattform:</strong> ${esc(pInfo.platformLabel)} <span style="opacity:.8;">(Quelle: ${esc(pInfo.platformSource || "Code-Analyse")})</span></div>
+          ${studioStatusLineHtml}
           <div class="tc-muted"><strong>Repo / Branch:</strong> ${esc(t.owner || state.config.githubOwner)}/${esc(t.repo)} · <code>${esc(t.branch)}</code></div>
           <div class="tc-muted"><strong>GitHub / Cloud-Stand:</strong> ${esc(remoteStand)}</div>
           <div class="tc-muted"><strong>Lokaler Stand:</strong> ${esc(localStand)}</div>
@@ -910,7 +926,7 @@
     const rows = [];
     if (hasActive) {
       const tool = DEFAULT_TOOLS.find((t) => t.id === state.activeQueueItem.toolId);
-      const modeText = state.activeQueueItem.mode === "update_and_open" ? "Aktualisieren & Oeffnen" : "Aktualisieren";
+      const modeText = state.activeQueueItem.mode === "update_and_open" ? "Aktualisieren & Öffnen" : "Aktualisieren";
       rows.push(`
         <div class="tc-queue-item">
           <div>
@@ -918,14 +934,14 @@
             <strong>${esc(tool ? tool.name : state.activeQueueItem.toolId)}</strong>
             <span class="tc-muted"> · ${esc(modeText)}</span>
           </div>
-          <span class="tc-muted">Laeuft gerade...</span>
+          <span class="tc-muted">Läuft gerade...</span>
         </div>
       `);
     }
 
     state.updateQueue.forEach((item, idx) => {
       const tool = DEFAULT_TOOLS.find((t) => t.id === item.toolId);
-      const modeText = item.mode === "update_and_open" ? "Aktualisieren & Oeffnen" : "Aktualisieren";
+      const modeText = item.mode === "update_and_open" ? "Aktualisieren & Öffnen" : "Aktualisieren";
       rows.push(`
         <div class="tc-queue-item">
           <div>
@@ -943,7 +959,7 @@
       const bTxt = h.status === "error"
         ? "Fehler"
         : (h.status === "needs_backup"
-          ? "Backup noetig"
+          ? "Backup nötig"
           : (h.status === "already_up_to_date" ? "Bereits aktuell" : "Erledigt"));
       const retryBtn = h.status === "needs_backup"
         ? `<button class="tc-btn primary" type="button" data-retry-backup-tool="${esc(h.toolId)}" data-retry-mode="${esc(h.mode || "update_only")}">Backup &amp; aktualisieren</button>`
@@ -965,7 +981,7 @@
       headerActions.push(`<button id="tcBtnClearQueue" class="tc-btn" type="button">Wartende entfernen (${waitingCount})</button>`);
     }
     if (!hasActive && waitingCount === 0 && historyCount > 0) {
-      headerActions.push(`<button id="tcBtnDismissQueue" class="tc-btn" type="button">Protokoll schliessen</button>`);
+      headerActions.push(`<button id="tcBtnDismissQueue" class="tc-btn" type="button">Protokoll schließen</button>`);
     }
 
     panel.innerHTML = `
@@ -1077,7 +1093,7 @@
         setToolProgress({
           toolId: task.toolId,
           percent: 5,
-          message: task.mode === "update_and_open" ? "Starte Aktualisierung & Oeffnen..." : "Starte Aktualisierung...",
+          message: task.mode === "update_and_open" ? "Starte Aktualisierung & Öffnen..." : "Starte Aktualisierung...",
           error: false,
           done: false
         });
@@ -1199,10 +1215,10 @@
       const zipUrl = `https://github.com/${owner}/${tool.repo}/archive/refs/heads/${tool.branch}.zip`;
       openModal(
         `Browser-Download: ${tool.repo}`,
-        `<p>Im reinen Browser-Modus erfolgt der Download direkt ueber deine angemeldete GitHub-Sitzung:</p>
+        `<p>Im reinen Browser-Modus erfolgt der Download direkt über deine angemeldete GitHub-Sitzung:</p>
          <p><a href="${esc(zipUrl)}" target="_blank" rel="noopener">${esc(zipUrl)}</a></p>
          <div class="tc-banner info"><strong>Neustart-Hinweis:</strong> ${esc(tool.restartHint)}</div>
-         <p class="tc-muted">Fuer automatische Backups, Git-Pull und lokale Ordnerpruefung starte Together Coding als Windows-Desktop-App.</p>`
+         <p class="tc-muted">Für automatische Backups, Git-Pull und lokale Ordnerpruefung starte Together Coding als Windows-Desktop-App.</p>`
       );
       return;
     }
@@ -1213,7 +1229,7 @@
     const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
     if (!tool) return { status: "error", message: "Unbekanntes Tool." };
 
-    showToolsLaunchStatus(`Pruefe & oeffne ${tool.name}...`, false);
+    showToolsLaunchStatus(`Prüfe & öffne ${tool.name}...`, false);
     let res = null;
     try {
       res = await window.FKTogetherDesktop.updateAndOpenTool({ toolId, allowWithBackup });
@@ -1238,15 +1254,15 @@
       if (!isBatch) {
         const filesHtml = (res.dirtyFiles || []).map((f) => `<li><code>${esc(f)}</code></li>`).join("");
         openModal(
-          `Lokale Aenderungen sichern & oeffnen: ${tool.repo}`,
+          `Lokale Änderungen sichern & öffnen: ${tool.repo}`,
           `<div class="tc-banner warn">${esc(res.message)}</div>
            <p><strong>Betroffene Dateien:</strong></p>
            <ul>${filesHtml}</ul>
-           <p class="tc-muted">Nach deiner Bestaetigung wird zuerst ein vollstaendiges Backup angelegt, danach aktualisiert und <strong>${esc(tool.name)}</strong> direkt geoeffnet.</p>`,
+           <p class="tc-muted">Nach deiner Bestätigung wird zuerst ein vollständiges Backup angelegt, danach aktualisiert und <strong>${esc(tool.name)}</strong> direkt geöffnet.</p>`,
           [
             { label: "Abbrechen", primary: false, onClick: closeModal },
             {
-              label: "Backup erstellen, aktualisieren & oeffnen",
+              label: "Backup erstellen, aktualisieren & öffnen",
               primary: true,
               onClick: () => {
                 closeModal();
@@ -1258,17 +1274,17 @@
       }
       return {
         status: "needs_backup",
-        message: "Lokale Aenderungen gefunden — Backup-Bestaetigung erforderlich.",
+        message: "Lokale Änderungen gefunden — Backup-Bestätigung erforderlich.",
         dirtyFiles: res.dirtyFiles || []
       };
     }
 
     if (!res || !res.ok) {
       const errMsg = res?.error || "Unbekannter Fehler";
-      showToolsLaunchStatus(`Oeffnen von ${tool.repo} fehlgeschlagen: ${errMsg}`, true);
+      showToolsLaunchStatus(`Öffnen von ${tool.repo} fehlgeschlagen: ${errMsg}`, true);
       if (!isBatch) {
         openModal(
-          `Fehler beim Aktualisieren & Oeffnen: ${tool.repo}`,
+          `Fehler beim Aktualisieren & Öffnen: ${tool.repo}`,
           `<div class="tc-banner err">${esc(errMsg)}</div>`
         );
       }
@@ -1308,7 +1324,7 @@
         status: "ok",
         changed: false,
         triggerSelfUpdate: isBatch,
-        message: "Self-Update fuer Together Coding bereit."
+        message: "Self-Update für Together Coding bereit."
       };
     }
 
@@ -1323,11 +1339,11 @@
       if (!isBatch) {
         const filesHtml = (res.dirtyFiles || []).map((f) => `<li><code>${esc(f)}</code></li>`).join("");
         openModal(
-          `Lokale Aenderungen sichern: ${tool.repo}`,
+          `Lokale Änderungen sichern: ${tool.repo}`,
           `<div class="tc-banner warn">${esc(res.message)}</div>
            <p><strong>Betroffene Dateien:</strong></p>
            <ul>${filesHtml}</ul>
-           <p class="tc-muted">Bei Bestaetigung legt Together Coding zuerst ein vollstaendiges Backup an, sichert deine Aenderungen im Git-Stash und holt danach den neuesten Stand von <code>${esc(tool.branch)}</code>.</p>`,
+           <p class="tc-muted">Bei Bestätigung legt Together Coding zuerst ein vollständiges Backup an, sichert deine Änderungen im Git-Stash und holt danach den neuesten Stand von <code>${esc(tool.branch)}</code>.</p>`,
           [
             { label: "Abbrechen", primary: false, onClick: closeModal },
             {
@@ -1343,7 +1359,7 @@
       }
       return {
         status: "needs_backup",
-        message: "Lokale Aenderungen gefunden — bitte 'Backup & aktualisieren' klicken.",
+        message: "Lokale Änderungen gefunden — bitte 'Backup & aktualisieren' klicken.",
         dirtyFiles: res.dirtyFiles || []
       };
     }
@@ -1374,9 +1390,9 @@
          <div class="tc-banner warn" style="margin-top:10px;"><strong>Wichtiger Neustart-Hinweis:</strong> ${esc(res.restartHint)}</div>
          <div class="tc-pre">${esc(res.output || "")}</div>`,
         [
-          { label: "Schliessen", primary: false, onClick: closeModal },
+          { label: "Schließen", primary: false, onClick: closeModal },
           {
-            label: "Auswahl ausfuehren (Starten / Anheften)",
+            label: "Auswahl ausführen (Starten / Anheften)",
             primary: true,
             onClick: async () => {
               const opts = readPostUpdateOptionsFromDom();
@@ -1415,25 +1431,25 @@
     if (state.scanningPaths) return;
     const out = $("tcScanResultStatus");
     if (!$("tcScanConsentCheckbox").checked) {
-      out.textContent = "Bitte zuerst die ausdrueckliche Freigabe-Checkbox aktivieren. Keine heimliche Suche!";
+      out.textContent = "Bitte zuerst die ausdrückliche Freigabe-Checkbox aktivieren. Keine heimliche Suche!";
       out.style.color = "#991b1b";
       return;
     }
     const roots = $("tcApprovedRoots").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     if (!roots.length) {
-      out.textContent = "Bitte mindestens einen Ordner fuer die Suche angeben.";
+      out.textContent = "Bitte mindestens einen Ordner für die Suche angeben.";
       out.style.color = "#991b1b";
       return;
     }
     if (!state.isDesktop) {
-      out.textContent = "Im Browser-Modus koennen lokale PC-Ordner aus Sicherheitsgruenden nicht automatisch durchsucht werden. Bitte Pfade manuell eintragen oder die Windows-Desktop-App verwenden.";
+      out.textContent = "Im Browser-Modus können lokale PC-Ordner aus Sicherheitsgruenden nicht automatisch durchsucht werden. Bitte Pfade manuell eintragen oder die Windows-Desktop-App verwenden.";
       out.style.color = "#92400e";
       return;
     }
     state.scanningPaths = true;
     const btn = $("tcBtnRunScan");
-    setButtonBusy(btn, true, "Suche laeuft...");
-    out.textContent = "Durchsuche ausschliesslich freigegebene Ordner...";
+    setButtonBusy(btn, true, "Suche läuft...");
+    out.textContent = "Durchsuche ausschließlich freigegebene Ordner...";
     out.style.color = "#475569";
     try {
       const res = await window.FKTogetherDesktop.scanApprovedPaths({
@@ -1492,14 +1508,14 @@
     const box = $("tcGhStatusBox");
     if (!state.isDesktop) {
       box.className = "tc-banner warn";
-      box.textContent = `Browser-Modus: Bereit, Live-Verbindung fuer private Repos braucht GitHub-Desktop-Login (gh auth login) · Geprueft: ${formatBerlinNow()}`;
+      box.textContent = `Browser-Modus: Bereit, Live-Verbindung für private Repos braucht GitHub-Desktop-Login (gh auth login) · Geprueft: ${formatBerlinNow()}`;
       return;
     }
     state.checkingGh = true;
     const btn = $("tcBtnCheckGh");
-    setButtonBusy(btn, true, "Pruefe...");
+    setButtonBusy(btn, true, "Prüfe...");
     box.className = "tc-banner info";
-    box.textContent = "Pruefe GitHub CLI, Git und Node.js...";
+    box.textContent = "Prüfe GitHub CLI, Git und Node.js...";
     try {
       const res = await window.FKTogetherDesktop.checkGitHubCli();
       if (res && res.ghAuthenticated) {
@@ -1507,7 +1523,7 @@
         box.textContent = `GitHub verbunden (${res.gitVersion}, ${res.nodeVersion}) · Stand: ${res.checkedAt}`;
       } else {
         box.className = "tc-banner warn";
-        box.textContent = `Bereit, Live-Verbindung braucht Einrichtung: ${res?.ghMessage || "gh auth login ausfuehren"} · Stand: ${res?.checkedAt || formatBerlinNow()}`;
+        box.textContent = `Bereit, Live-Verbindung braucht Einrichtung: ${res?.ghMessage || "gh auth login ausführen"} · Stand: ${res?.checkedAt || formatBerlinNow()}`;
       }
     } finally {
       state.checkingGh = false;
@@ -1554,11 +1570,11 @@
         }
         out.textContent = `Lokal gespeichert (ausserhalb Repo in AppData) am ${res.savedAt}.`;
       } else {
-        out.textContent = `Fuer diese Browser-Sitzung uebernommen (${formatBerlinNow()}). Keine Schluessel im Repo gespeichert.`;
+        out.textContent = `Für diese Browser-Sitzung übernommen (${formatBerlinNow()}). Keine Schlüssel im Repo gespeichert.`;
       }
       out.style.color = "#166534";
       refreshCloudStatus();
-      appendAudit("cloud_config_updated", `Firebase-Projekt ${cfgObj.projectId} lokal konfiguriert (Schluessel maskiert).`);
+      appendAudit("cloud_config_updated", `Firebase-Projekt ${cfgObj.projectId} lokal konfiguriert (Schlüssel maskiert).`);
     } finally {
       setButtonBusy(btn, false);
     }
@@ -1581,7 +1597,7 @@
   function renderPackagesTable() {
     const wrap = $("tcPkgTableWrap");
     if (!state.packages.length) {
-      wrap.innerHTML = `<div class="tc-muted">Noch keine Pakete im Speicher (0 Eintraege · Stand: ${esc(formatBerlinNow())}).</div>`;
+      wrap.innerHTML = `<div class="tc-muted">Noch keine Pakete im Speicher (0 Einträge · Stand: ${esc(formatBerlinNow())}).</div>`;
       return;
     }
     const rows = state.packages.map((p) => `
@@ -1610,7 +1626,7 @@
   async function createPackage() {
     const out = $("tcPkgActionStatus");
     if (!hasPermission("upload_packages")) {
-      out.textContent = "Fehlende Berechtigung: Fuer Paket-Upload wird das Recht 'upload_packages' benoetigt.";
+      out.textContent = "Fehlende Berechtigung: Für Paket-Upload wird das Recht 'upload_packages' benötigt.";
       out.style.color = "#991b1b";
       return;
     }
@@ -1634,7 +1650,7 @@
         state.packages = res.packages || [];
         out.textContent = `Paket ${res.entry.id} erfolgreich im Paket-Speicher abgelegt (${res.entry.createdAt}).`;
         out.style.color = "#166534";
-        appendAudit("package_uploaded", `Paket ${res.entry.id} fuer ${toolId} erstellt.`);
+        appendAudit("package_uploaded", `Paket ${res.entry.id} für ${toolId} erstellt.`);
       } else {
         const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
         const entry = {
@@ -1648,7 +1664,7 @@
         };
         state.packages.unshift(entry);
         localStorage.setItem(LS_BROWSER_PKGS_KEY, JSON.stringify(state.packages.slice(0, 50)));
-        out.textContent = `Paket-Eintrag ${entry.id} vorgemerkt. Fuer Datei-Archivierung Desktop-Modus oder Google Drive/OneDrive-Link nutzen.`;
+        out.textContent = `Paket-Eintrag ${entry.id} vorgemerkt. Für Datei-Archivierung Desktop-Modus oder Google Drive/OneDrive-Link nutzen.`;
         out.style.color = "#166534";
         appendAudit("package_manifest_created", `Browser-Paket-Eintrag ${entry.id} erstellt.`);
       }
@@ -1661,7 +1677,7 @@
   async function restorePackage(pkgId, triggerBtn) {
     const out = $("tcPkgActionStatus");
     if (!state.isDesktop) {
-      out.textContent = "Wiederherstellen auf lokale Festplatte ist im Desktop-Modus verfuegbar.";
+      out.textContent = "Wiederherstellen auf lokale Festplatte ist im Desktop-Modus verfügbar.";
       out.style.color = "#92400e";
       return;
     }
@@ -1804,10 +1820,10 @@
     const audit = loadAudit();
     const auditWrap = $("tcAuditLogWrap");
     if (!audit.length) {
-      auditWrap.innerHTML = `<div class="tc-muted">Noch keine Audit-Eintraege.</div>`;
+      auditWrap.innerHTML = `<div class="tc-muted">Noch keine Audit-Einträge.</div>`;
     } else {
       auditWrap.innerHTML = `
-        <div class="tc-muted" style="margin-bottom:6px;">Eintraege: ${audit.length} · Quelle: together_coding_audit · Stand: ${esc(stamp)}</div>
+        <div class="tc-muted" style="margin-bottom:6px;">Einträge: ${audit.length} · Quelle: together_coding_audit · Stand: ${esc(stamp)}</div>
         <table class="tc-table">
           <thead><tr><th>Zeitpunkt</th><th>Aktion</th><th>Akteur</th><th>Detail</th></tr></thead>
           <tbody>
@@ -1834,15 +1850,15 @@
       if (!silent) {
         openModal(
           "App aktualisieren (Browser-Modus)",
-          `<p>Im Browser-Modus laedst du Updates einfach ueber <code>Strg+F5</code> (oder ziehst den neuesten Stand ueber Git).</p>
-           <p class="tc-muted">In der installierten Windows-Desktop-App prueft und installiert dieser Button Updates automatisch per 1 Klick.</p>`
+          `<p>Im Browser-Modus laedst du Updates einfach über <code>Strg+F5</code> (oder ziehst den neuesten Stand über Git).</p>
+           <p class="tc-muted">In der installierten Windows-Desktop-App prüft und installiert dieser Button Updates automatisch per 1 Klick.</p>`
         );
       }
       return null;
     }
 
     const btn = $("tcBtnSelfUpdate");
-    if (!silent) setButtonBusy(btn, true, "Pruefe Update...");
+    if (!silent) setButtonBusy(btn, true, "Prüfe Update...");
     try {
       const res = await window.FKTogetherDesktop.checkSelfUpdate({ forceFresh: !silent });
       lastSelfUpdateInfo = res;
@@ -1859,7 +1875,7 @@
       return res;
     } catch (err) {
       if (!silent) {
-        openModal("Update-Pruefung fehlgeschlagen", `<div class="tc-banner err">${esc(err?.message || String(err))}</div>`);
+        openModal("Update-Prüfung fehlgeschlagen", `<div class="tc-banner err">${esc(err?.message || String(err))}</div>`);
       }
       return null;
     } finally {
@@ -1906,7 +1922,7 @@
     const res = await window.FKTogetherDesktop.launchGhInstall();
     if (out) {
       out.style.color = res && res.ok ? "#166534" : "#991b1b";
-      out.textContent = res && res.ok ? res.message : (res?.error || "Bitte ueber https://cli.github.com/ installieren.");
+      out.textContent = res && res.ok ? res.message : (res?.error || "Bitte über https://cli.github.com/ installieren.");
     }
     return res;
   }
@@ -1918,14 +1934,14 @@
         ${extraNote ? `<div style="margin-top:4px;">${esc(extraNote)}</div>` : ""}
       </div>
       <ol style="margin:6px 0 10px 18px; padding:0; font-size:13px;">
-        <li>Klicke unten auf <strong>GitHub-Anmeldung starten (gh auth login --web)</strong> — es oeffnet sich automatisch ein PowerShell-Fenster.</li>
+        <li>Klicke unten auf <strong>GitHub-Anmeldung starten (gh auth login --web)</strong> — es öffnet sich automatisch ein PowerShell-Fenster.</li>
         <li>Falls dort noch <em>GitHub CLI fehlt</em> erscheint, klicke zuerst auf <strong>GitHub CLI installieren</strong> (oder lade sie auf <a href="#" data-ext-url="https://cli.github.com/">cli.github.com</a> herunter).</li>
-        <li>Kopiere im PowerShell-Fenster den 8-stelligen Einmal-Code, druecke <strong>Enter</strong> (oder oeffne direkt <a href="#" data-ext-url="https://github.com/login/device">github.com/login/device</a>) und bestaetige mit deinem GitHub-Konto.</li>
-        <li>Klicke danach hier auf <strong>Verbindung pruefen &amp; Update fortsetzen</strong>.</li>
+        <li>Kopiere im PowerShell-Fenster den 8-stelligen Einmal-Code, druecke <strong>Enter</strong> (oder öffne direkt <a href="#" data-ext-url="https://github.com/login/device">github.com/login/device</a>) und bestätige mit deinem GitHub-Konto.</li>
+        <li>Klicke danach hier auf <strong>Verbindung prüfen &amp; Update fortsetzen</strong>.</li>
       </ol>
       <div class="tc-row" style="margin-bottom:8px;">
         <button class="tc-btn primary" type="button" data-modal-action="launch_gh_auth">GitHub-Anmeldung starten (gh auth login --web)</button>
-        <button class="tc-btn" type="button" data-ext-url="https://github.com/login/device">github.com/login/device oeffnen</button>
+        <button class="tc-btn" type="button" data-ext-url="https://github.com/login/device">github.com/login/device öffnen</button>
         <button class="tc-btn" type="button" data-modal-action="launch_gh_install">GitHub CLI installieren (winget)</button>
         <button class="tc-btn" type="button" data-ext-url="https://cli.github.com/">cli.github.com</button>
         <button class="tc-btn" type="button" data-modal-action="go_connections">Zum Reiter Verbindungen</button>
@@ -1971,14 +1987,14 @@
     const p = loadPostUpdatePrefs();
     return `
       <div id="tcPostUpdateOptionsBox" style="margin-top:12px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
-        <div style="font-weight:700;font-size:13px;color:#0f172a;margin-bottom:8px;">Optionen fuer den Abschluss (Update laeuft / danach ausfuehren)</div>
+        <div style="font-weight:700;font-size:13px;color:#0f172a;margin-bottom:8px;">Optionen für den Abschluss (Update läuft / danach ausführen)</div>
         <label style="display:flex;align-items:center;gap:9px;margin:6px 0;cursor:pointer;font-size:13px;color:#1e293b;">
           <input type="checkbox" id="tcOptLaunchNow" ${p.launchNow ? "checked" : ""} style="width:16px;height:16px;accent-color:#dc2626;">
           <span><strong>Jetzt starten</strong> — aktualisierte Anwendung direkt nach dem Update starten</span>
         </label>
         <label style="display:flex;align-items:center;gap:9px;margin:6px 0;cursor:pointer;font-size:13px;color:#1e293b;">
           <input type="checkbox" id="tcOptPinDesktop" ${p.pinDesktop ? "checked" : ""} style="width:16px;height:16px;accent-color:#dc2626;">
-          <span><strong>Auf Desktop anheften</strong> — Desktop-Verknuepfung mit FitnessKind-Icon anlegen</span>
+          <span><strong>Auf Desktop anheften</strong> — Desktop-Verknüpfung mit FitnessKind-Icon anlegen</span>
         </label>
         <label style="display:flex;align-items:center;gap:9px;margin:6px 0;cursor:pointer;font-size:13px;color:#1e293b;">
           <input type="checkbox" id="tcOptPinTaskbar" ${p.pinTaskbar ? "checked" : ""} style="width:16px;height:16px;accent-color:#dc2626;">
@@ -2002,12 +2018,12 @@
     if (!info || !info.ok) {
       openModal(
         "Together Coding aktualisieren — GitHub verbinden",
-        `<div class="tc-banner warn">${esc(info?.error || "Update-Pruefung benoetigt einmalig die GitHub-Anmeldung.")}</div>
+        `<div class="tc-banner warn">${esc(info?.error || "Update-Prüfung benötigt einmalig die GitHub-Anmeldung.")}</div>
          <p class="tc-muted">Installierter Stand: Commit <code>${esc(info?.currentCommit || state.env?.currentCommit || "unbekannt")}</code> · Geprueft: ${esc(info?.checkedAt || formatBerlinNow())}</p>
          ${buildGhAuthHelpHtml("")}`,
         [
-          { label: "Schliessen", primary: false, onClick: closeModal },
-          { label: "Verbindung pruefen & erneut versuchen", primary: true, onClick: () => { closeModal(); checkSelfUpdate(false); } }
+          { label: "Schließen", primary: false, onClick: closeModal },
+          { label: "Verbindung prüfen & erneut versuchen", primary: true, onClick: () => { closeModal(); checkSelfUpdate(false); } }
         ]
       );
       return;
@@ -2019,12 +2035,12 @@
         `<div class="tc-banner ok">Installierter Commit und GitHub-Commit sind identisch.</div>
          <p><strong>Installierter Stand:</strong> Commit <code>${esc(info.currentCommit)}</code> (Quelle: ${esc(info.buildSource || "build-meta.json")})</p>
          <p><strong>GitHub-Stand (<code>main</code>):</strong> Commit <code>${esc(info.remoteShortCommit)}</code></p>
-         ${info.remoteMessage ? `<p><strong>Letzte Aenderung:</strong> ${esc(info.remoteMessage)}</p>` : ""}
+         ${info.remoteMessage ? `<p><strong>Letzte Änderung:</strong> ${esc(info.remoteMessage)}</p>` : ""}
          <p class="tc-muted">Quelle: GitHub ${esc(info.repo)} · Geprueft: ${esc(info.checkedAt)}</p>
          ${buildPostUpdateOptionsHtml()}
          <div id="tcSelfUpdateProgressWrap" class="tc-hidden" style="margin-top:12px;">
            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-             <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;">Update laeuft...</div>
+             <div id="tcSelfUpdateRunningTitle" style="font-weight:700;font-size:13.5px;color:#0f172a;">Update läuft...</div>
              <button type="button" id="tcBtnAbortSelfUpdate" class="tc-btn tc-hidden" style="padding:4px 10px;font-size:12px;border-color:#dc2626;color:#991b1b;">Download abbrechen</button>
            </div>
            <div style="background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;">
@@ -2035,7 +2051,7 @@
          <div id="tcSelfUpdateGhHelpWrap"></div>`,
         [
           {
-            label: "Verknuepfungen jetzt anwenden",
+            label: "Verknüpfungen jetzt anwenden",
             primary: false,
             onClick: async () => {
               const opts = readPostUpdateOptionsFromDom();
@@ -2052,7 +2068,7 @@
             }
           },
           { label: "Trotzdem neu installieren", primary: false, onClick: () => runSelfUpdateInstall(true) },
-          { label: "Schliessen", primary: true, onClick: closeModal }
+          { label: "Schließen", primary: true, onClick: closeModal }
         ]
       );
       bindPostUpdateCheckboxes();
@@ -2119,7 +2135,7 @@
     if (wrap) wrap.classList.remove("tc-hidden");
     if (runTitle) {
       runTitle.style.color = "#0f172a";
-      runTitle.textContent = "Update laeuft (Update is running)...";
+      runTitle.textContent = "Update läuft (Update is running)...";
     }
     if (abortBtn) {
       abortBtn.classList.remove("tc-hidden");
@@ -2169,7 +2185,7 @@
           txt.style.color = "#991b1b";
         }
         if (ghWrap && /gh auth login/i.test(errText)) {
-          ghWrap.innerHTML = buildGhAuthHelpHtml("Fuehre einfach Schritt 1 bis 4 direkt hier aus — kein Neustart und kein Tippen noetig.");
+          ghWrap.innerHTML = buildGhAuthHelpHtml("Fuehre einfach Schritt 1 bis 4 direkt hier aus — kein Neustart und kein Tippen nötig.");
         }
         return;
       }
@@ -2206,7 +2222,7 @@
           ? (res.launchNow
               ? `Live-Update auf ${res.newCommit} abgeschlossen — Anwendung wird jetzt gestartet...`
               : `Live-Update auf ${res.newCommit} abgeschlossen. Setze oben die gewuenschten Haken und klicke auf 'Jetzt starten'.`)
-          : `Installer heruntergeladen (${res.newCommit}) und mit deinen gewaehlten Optionen gestartet...`;
+          : `Installer heruntergeladen (${res.newCommit}) und mit deinen gewählten Optionen gestartet...`;
       }
       if (res.mode === "live_renderer" && !res.launchNow && postAct) {
         postAct.classList.remove("tc-hidden");
@@ -2216,7 +2232,7 @@
           btn.onclick = async () => {
             const finalOpts = readPostUpdateOptionsFromDom();
             btn.disabled = true;
-            btn.textContent = "Wird ausgefuehrt...";
+            btn.textContent = "Wird ausgeführt...";
             await window.FKTogetherDesktop.applyPostUpdateOptions({
               toolId: "FitnessKindTogetherCoding",
               launchNow: finalOpts.launchNow,
@@ -2257,10 +2273,10 @@
   function showGitHubGuide() {
     openModal(
       "GitHub sicher verbinden (1-Klick-Assistent)",
-      `${buildGhAuthHelpHtml("Together Coding speichert niemals dein GitHub-Passwort — alles laeuft ueber den offiziellen GitHub OAuth Device Flow.")}
-       <div class="tc-banner ok">Sobald die Anmeldung abgeschlossen ist, funktionieren In-App-Updates, Live-Diffs und der Coding-Agent fuer alle 5 privaten Repositories automatisch.</div>`,
+      `${buildGhAuthHelpHtml("Together Coding speichert niemals dein GitHub-Passwort — alles läuft über den offiziellen GitHub OAuth Device Flow.")}
+       <div class="tc-banner ok">Sobald die Anmeldung abgeschlossen ist, funktionieren In-App-Updates, Live-Diffs und der Coding-Agent für alle 5 privaten Repositories automatisch.</div>`,
       [
-        { label: "Schliessen", primary: false, onClick: closeModal },
+        { label: "Schließen", primary: false, onClick: closeModal },
         { label: "Verbindung jetzt testen", primary: true, onClick: () => { closeModal(); switchTab("connections"); refreshGitHubStatus(); } }
       ]
     );
@@ -2271,14 +2287,14 @@
       "So startest du FitnessKind Together Coding",
       `<h3>Variante A: Windows-Desktop-App</h3>
        <ol>
-         <li>Installiertes Programm <strong>FitnessKind Together Coding</strong> ueber Desktop/Startmenue starten (oder Doppelklick auf <code>Start-Together-Coding.cmd</code>).</li>
-         <li>Im Reiter <strong>Verbindungen</strong> GitHub (<code>gh auth login --web</code>) und optional deine lokale Cloud-Konfiguration pruefen.</li>
+         <li>Installiertes Programm <strong>FitnessKind Together Coding</strong> über Desktop/Startmenue starten (oder Doppelklick auf <code>Start-Together-Coding.cmd</code>).</li>
+         <li>Im Reiter <strong>Verbindungen</strong> GitHub (<code>gh auth login --web</code>) und optional deine lokale Cloud-Konfiguration prüfen.</li>
          <li>Unter <strong>Tools &amp; Updates</strong> alle 5 FitnessKind-Projekte mit automatischem Backup herunterladen und aktuell halten.</li>
-         <li>Fuer Updates von Together Coding selbst einfach oben rechts auf <strong>App aktualisieren</strong> klicken.</li>
+         <li>Für Updates von Together Coding selbst einfach oben rechts auf <strong>App aktualisieren</strong> klicken.</li>
        </ol>
        <h3>Variante B: Direkt im Browser</h3>
        <ol>
-         <li>Starte <code>npm run serve:web</code> und oeffne <code>http://127.0.0.1:4179</code> (oder oeffne <code>renderer/index.html</code>).</li>
+         <li>Starte <code>npm run serve:web</code> und öffne <code>http://127.0.0.1:4179</code> (oder öffne <code>renderer/index.html</code>).</li>
          <li>Coding-Nutzer registrieren sich einmalig und warten auf Admin-Freischaltung.</li>
        </ol>`
     );
@@ -2326,7 +2342,7 @@
         const tools = state.tools.length ? state.tools : DEFAULT_TOOLS;
         const outdated = tools.filter((t) => !isToolVerifiedUpToDate(t));
         const bodyText = outdated.length
-          ? `Aktuell neues Update fuer: ${outdated.map((t) => `${t.repo}${t.remoteHead ? " (" + t.remoteHead + ")" : ""}`).join(", ")}.`
+          ? `Aktuell neues Update für: ${outdated.map((t) => `${t.repo}${t.remoteHead ? " (" + t.remoteHead + ")" : ""}`).join(", ")}.`
           : "Alle 5 FitnessKind-Programme sind aktuell. Neue Updates werden hier automatisch gemeldet.";
         if (state.isDesktop && window.FKTogetherDesktop && typeof window.FKTogetherDesktop.sendWindowsNotification === "function") {
           const res = await window.FKTogetherDesktop.sendWindowsNotification({
@@ -2337,7 +2353,7 @@
           if (res && res.ok) {
             showToolsLaunchStatus("Windows-Test-Benachrichtigung gesendet.", false);
           } else {
-            showToolsLaunchStatus(`Benachrichtigung nicht moeglich: ${res?.error || "Windows-Fokusassistent pruefen."}`, true);
+            showToolsLaunchStatus(`Benachrichtigung nicht möglich: ${res?.error || "Windows-Fokusassistent pruefen."}`, true);
           }
         } else if (typeof window.Notification !== "undefined") {
           try {
@@ -2403,7 +2419,7 @@
       btn.addEventListener("click", async () => {
         if (!state.isDesktop) return;
         const target = $(btn.getAttribute("data-pick-for"));
-        const res = await window.FKTogetherDesktop.pickFolder("Ordner auswaehlen");
+        const res = await window.FKTogetherDesktop.pickFolder("Ordner auswählen");
         if (res && !res.canceled && res.path && target) target.value = res.path;
       });
     });
@@ -2532,7 +2548,7 @@
     updatePendingBadge();
 
     if (state.isDesktop) {
-      $("tcStandBar").textContent = `Stand: ${APP_STAND} · v${APP_VERSION} · Windows Desktop`;
+      $("tcStandBar").textContent = `Zuletzt aktualisiert: ${APP_STAND} · v${APP_VERSION} · Windows Desktop`;
       if (typeof window.FKTogetherDesktop.onSelfUpdateProgress === "function") {
         window.FKTogetherDesktop.onSelfUpdateProgress((p) => {
           const wrap = $("tcSelfUpdateProgressWrap");
@@ -2590,9 +2606,9 @@
           window.FITNESSKIND_CLOUD_CONFIG = state.env.localCloudConfig;
         }
         const shaTag = state.env?.currentCommit ? ` · ${state.env.currentCommit}` : "";
-        $("tcStandBar").textContent = `Stand: ${APP_STAND || state.env?.appStand} · v${state.env?.appVersion || APP_VERSION}${shaTag} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
+        $("tcStandBar").textContent = `Zuletzt aktualisiert: ${APP_STAND || state.env?.appStand} · v${state.env?.appVersion || APP_VERSION}${shaTag} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
       } catch (err) {
-        showGlobalError("Desktop-Umgebung konnte nicht vollstaendig geladen werden: " + (err?.message || err));
+        showGlobalError("Desktop-Umgebung konnte nicht vollständig geladen werden: " + (err?.message || err));
       }
       // Automatische Hintergrund-Updatepruefung 2s nach Start
       setTimeout(() => { checkSelfUpdate(true); }, 2000);
@@ -2601,7 +2617,7 @@
         const saved = JSON.parse(localStorage.getItem(LS_BROWSER_CFG_KEY) || "null");
         if (saved) state.config = { ...state.config, ...saved };
       } catch (_) {}
-      $("tcStandBar").textContent = `Stand: ${APP_STAND} · v${APP_VERSION} · Browser-Modus`;
+      $("tcStandBar").textContent = `Zuletzt aktualisiert: ${APP_STAND} · v${APP_VERSION} · Browser-Modus`;
     }
 
     // Automatischer Live-Abgleich beim Zurueckwechseln ins Fenster (max. 1x pro 60s, ohne Neustart)

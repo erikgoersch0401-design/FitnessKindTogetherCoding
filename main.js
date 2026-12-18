@@ -12,7 +12,7 @@ if (process.platform === "win32") {
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 23:06 Uhr MEZ";
+const APP_STAND = "18.12.2026 23:36 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -23,7 +23,7 @@ const SELF_APP_DEF = {
   branch: "main",
   kind: "together-coding",
   isSelfApp: true,
-  restartHint: "UI-Updates werden sofort live ohne Neustart uebernommen; nur bei Electron-Kern-Updates startet der Installer neu."
+  restartHint: "UI-Updates werden sofort live ohne Neustart übernommen; nur bei Electron-Kern-Updates startet der Installer neu."
 };
 
 function isSelfAppTool(toolOrId) {
@@ -52,7 +52,7 @@ const MANAGED_TOOLS = [
     repo: "WebToolFK",
     branch: "master",
     kind: "web",
-    restartHint: "Nach dem Update im Browser Strg+F5 druecken. Bei Aenderungen am Mail-Dienst den Mail-Dienst neu starten."
+    restartHint: "Nach dem Update im Browser Strg+F5 drücken. Bei Änderungen am Mail-Dienst den Mail-Dienst neu starten."
   },
   {
     id: "WebToolFKWindowsApp",
@@ -60,7 +60,7 @@ const MANAGED_TOOLS = [
     repo: "WebToolFKWindowsApp",
     branch: "main",
     kind: "windows-electron",
-    restartHint: "Nach dem Update die Windows-App vollstaendig schliessen und neu starten (bei Setup-Aenderung npm run build:win)."
+    restartHint: "Nach dem Update die Windows-App vollständig schließen und neu starten (bei Setup-Änderung npm run build:win)."
   },
   {
     id: "WebAppFKWindowsApp",
@@ -68,7 +68,7 @@ const MANAGED_TOOLS = [
     repo: "WebAppFKWindowsApp",
     branch: "main",
     kind: "windows-electron",
-    restartHint: "Nach dem Update die Member-App vollstaendig schliessen und neu starten."
+    restartHint: "Nach dem Update die Member-App vollständig schließen und neu starten."
   }
 ];
 
@@ -470,7 +470,7 @@ function emitSelfUpdateProgress(payload) {
 function showWindowsNotification(opts = {}) {
   try {
     if (!Notification || !Notification.isSupported()) {
-      return { ok: false, supported: false, error: "System-Benachrichtigungen werden auf diesem System nicht unterstuetzt." };
+      return { ok: false, supported: false, error: "System-Benachrichtigungen werden auf diesem System nicht unterstützt." };
     }
     const title = String(opts.title || "FitnessKind Together Coding").trim();
     const body = String(opts.body || "").trim();
@@ -531,9 +531,9 @@ function maybeNotifyWindowsUpdates(toolsList, opts = {}) {
 
   const summary = outdated.map((t) => `${t.repo} (${t.remoteHead || "neu"})`).join(", ");
   const title = outdated.length === 1
-    ? `FitnessKind Update verfuegbar: ${outdated[0].repo}`
-    : `FitnessKind Updates verfuegbar (${outdated.length})`;
-  const body = `Aktuell neues Update fuer: ${summary}. Klicken zum Oeffnen & Aktualisieren.`;
+    ? `FitnessKind Update verfügbar: ${outdated[0].repo}`
+    : `FitnessKind Updates verfügbar (${outdated.length})`;
+  const body = `Aktuell neues Update für: ${summary}. Klicken zum Öffnen & Aktualisieren.`;
   const res = showWindowsNotification({ title, body, focusTab: "tools" });
   return { notified: Boolean(res.ok), count: outdated.length, tools: outdated.map((t) => t.repo), result: res };
 }
@@ -593,7 +593,7 @@ ipcMain.handle("tc:saveConfig", async (_ev, patch) => {
 
 ipcMain.handle("tc:pickFolder", async (_ev, title) => {
   const res = await dialog.showOpenDialog(mainWindow, {
-    title: title || "Ordner auswaehlen",
+    title: title || "Ordner auswählen",
     properties: ["openDirectory", "createDirectory"]
   });
   if (res.canceled || !res.filePaths || !res.filePaths.length) {
@@ -608,7 +608,7 @@ ipcMain.handle("tc:scanApprovedPaths", async (_ev, payload) => {
   if (consentConfirmed !== true) {
     return {
       ok: false,
-      error: "PC-Suche wurde ohne ausdrueckliche Zustimmung abgelehnt. Bitte zuerst freigegebene Ordner bestaetigen."
+      error: "PC-Suche wurde ohne ausdrückliche Zustimmung abgelehnt. Bitte zuerst freigegebene Ordner bestätigen."
     };
   }
   const roots = Array.isArray(approvedRoots)
@@ -617,7 +617,7 @@ ipcMain.handle("tc:scanApprovedPaths", async (_ev, payload) => {
   if (!roots.length) {
     return {
       ok: false,
-      error: "Bitte mindestens einen existierenden Ordner fuer die Suche freigeben."
+      error: "Bitte mindestens einen existierenden Ordner für die Suche freigeben."
     };
   }
 
@@ -805,7 +805,7 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
               remoteFullHead = ls.stdout.split(/\s+/)[0] || "";
               remoteHead = remoteFullHead.slice(0, 7);
             } else {
-              remoteError = "Bereit — fuer GitHub-Live-Abruf einmalig 'gh auth login --web' ausfuehren.";
+              remoteError = "Bereit — für GitHub-Live-Abruf einmalig 'gh auth login --web' ausführen.";
             }
           });
 
@@ -839,6 +839,10 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
           );
       const updateAvailable = shaDiffers || readmeDiffers;
       const platformInfo = detectToolPlatformFromCode(localPath, tool);
+      let androidStudioState = null;
+      if (platformInfo.platformKey === "android_mobile" || platformInfo.isMobileOnly) {
+        androidStudioState = await inspectAndroidStudioProjectWindow(localPath, tool, { focusIfFound: false });
+      }
 
       return {
         ...tool,
@@ -857,6 +861,7 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
         remoteError,
         updateAvailable,
         platformInfo,
+        androidStudioState,
         checkedAt
       };
     })
@@ -952,7 +957,7 @@ function detectToolPlatformFromCode(targetDir, tool) {
               ? "Windows Desktop-App (installierte .exe bereit)"
               : (exeInfo.localElectronExe
                 ? "Windows Desktop-App (lokales Electron bereit)"
-                : "Windows Desktop-App (Direktstart ueber Browser-Fallback bereit)"),
+                : "Windows Desktop-App (Direktstart über Browser-Fallback bereit)"),
             platformBadge: "Windows-App",
             platformSource: "Code-Analyse (package.json / Electron)",
             openLabelHint: "Oeffnen",
@@ -975,7 +980,7 @@ function detectToolPlatformFromCode(targetDir, tool) {
         platformLabel: "Browser-Anwendung (direkt unter Windows im Browser startbar)",
         platformBadge: "Browser-App",
         platformSource: "Code-Analyse (HTML / WebApp)",
-        openLabelHint: "Im Browser oeffnen"
+        openLabelHint: "Im Browser öffnen"
       };
     }
 
@@ -992,7 +997,7 @@ function detectToolPlatformFromCode(targetDir, tool) {
         platformLabel: "Handy-App (Android — nur Smartphone / Android Studio)",
         platformBadge: "Nur Handy (Android)",
         platformSource: "Code-Analyse (AndroidManifest / Gradle)",
-        openLabelHint: "In Android Studio oeffnen",
+        openLabelHint: "In Android Studio öffnen",
         hasDebugApk: fs.existsSync(debugApk),
         debugApkPath: fs.existsSync(debugApk) ? debugApk : ""
       };
@@ -1009,7 +1014,7 @@ function detectToolPlatformFromCode(targetDir, tool) {
       platformLabel: "Handy-App (Android — nur Smartphone / Android Studio)",
       platformBadge: "Nur Handy (Android)",
       platformSource: "Projekt-Katalog",
-      openLabelHint: "In Android Studio oeffnen"
+      openLabelHint: "In Android Studio öffnen"
     };
   }
   if (kind === "windows-electron") {
@@ -1032,7 +1037,7 @@ function detectToolPlatformFromCode(targetDir, tool) {
     platformLabel: "Browser-Anwendung (direkt unter Windows im Browser startbar)",
     platformBadge: "Browser-App",
     platformSource: "Projekt-Katalog",
-    openLabelHint: "Im Browser oeffnen"
+    openLabelHint: "Im Browser öffnen"
   };
 }
 
@@ -1118,6 +1123,264 @@ function resolveAndroidStudioExe(cfg) {
     } catch (_) {}
   }
   return "";
+}
+
+function collectAndroidProjectMatchNames(targetDir, tool) {
+  const names = new Set();
+  const addClean = (val) => {
+    const s = String(val || "").trim();
+    if (s.length >= 3) names.add(s);
+  };
+  if (tool && tool.repo) addClean(tool.repo);
+  if (targetDir) {
+    addClean(path.basename(targetDir));
+    try {
+      const ideaNameFile = path.join(targetDir, ".idea", ".name");
+      if (fs.existsSync(ideaNameFile)) {
+        addClean(fs.readFileSync(ideaNameFile, "utf8").split(/\r?\n/)[0]);
+      }
+    } catch (_) {}
+    for (const gradleName of ["settings.gradle.kts", "settings.gradle"]) {
+      try {
+        const gf = path.join(targetDir, gradleName);
+        if (fs.existsSync(gf)) {
+          const content = fs.readFileSync(gf, "utf8");
+          const m = content.match(/rootProject\.name\s*=\s*["']([^"']+)["']/);
+          if (m && m[1]) addClean(m[1]);
+        }
+      } catch (_) {}
+    }
+  }
+  return Array.from(names);
+}
+
+function matchAndroidStudioTitleToProject(windowTitle, projectNames) {
+  const title = String(windowTitle || "").trim();
+  if (!title) return false;
+  if (/^Welcome to Android Studio/i.test(title)) return false;
+  for (const name of projectNames) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // Android Studio Fenstertitel beginnen mit dem Projektnamen (z. B. "FitnessKindV6 – VitalwerteActivity.kt")
+    // oder fuehren ihn in Klammern/nach Trennzeichen auf ("... [FitnessKindV6.app.main]").
+    const startsWithProject = new RegExp(`^${escaped}(?:\\s|$|[-–—:\\[\\(])`, "i");
+    const bracketOrSep = new RegExp(`[\\[\\(\\s–—-]${escaped}(?:[\\.\\]\\)\\s–—-]|$)`, "i");
+    if (startsWithProject.test(title) || bracketOrSep.test(title)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+async function inspectAndroidStudioProjectWindow(targetDir, tool, options = {}) {
+  const focusIfFound = Boolean(options && options.focusIfFound);
+  const projectNames = collectAndroidProjectMatchNames(targetDir, tool);
+  const emptyState = {
+    studioRunning: false,
+    projectOpen: false,
+    otherProjectsOpen: false,
+    matchedTitle: "",
+    otherTitles: [],
+    broughtToFront: false,
+    projectNames,
+    checkedAt: formatBerlinNow()
+  };
+
+  if (process.platform !== "win32") {
+    return emptyState;
+  }
+
+  // Liest ALLE sichtbaren Top-Level-Fenster aller studio64/studio-Prozesse per Win32 EnumWindows aus
+  // (ein einzelner studio64.exe-Prozess kann mehrere Projekte gleichzeitig offen haben!).
+  const psScript = `
+$ErrorActionPreference = 'SilentlyContinue'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$procs = @(Get-Process -Name 'studio64','studio' -ErrorAction SilentlyContinue)
+if ($procs.Count -eq 0) {
+  Write-Output '{"studioRunning":false,"windows":[]}'
+  exit 0
+}
+$pids = @($procs | ForEach-Object { [uint32]$_.Id })
+Add-Type -TypeDefinition @"
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public class FkStudioWinHelper {
+  public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowTextLength(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+
+  public class WinItem {
+    public long hwnd;
+    public uint pid;
+    public string title;
+  }
+
+  public static List<WinItem> ListWindows(uint[] targetPids) {
+    var set = new HashSet<uint>(targetPids);
+    var res = new List<WinItem>();
+    EnumWindows((hWnd, lParam) => {
+      if (!IsWindowVisible(hWnd)) return true;
+      uint pid = 0;
+      GetWindowThreadProcessId(hWnd, out pid);
+      if (!set.Contains(pid)) return true;
+      int len = GetWindowTextLength(hWnd);
+      if (len <= 0) return true;
+      var sb = new StringBuilder(len + 1);
+      GetWindowText(hWnd, sb, sb.Capacity);
+      string t = sb.ToString().Trim();
+      if (!string.IsNullOrEmpty(t)) {
+        res.Add(new WinItem { hwnd = hWnd.ToInt64(), pid = pid, title = t });
+      }
+      return true;
+    }, IntPtr.Zero);
+    return res;
+  }
+
+  public static bool FocusWindow(long hwndVal) {
+    IntPtr hWnd = new IntPtr(hwndVal);
+    if (hWnd == IntPtr.Zero) return false;
+    if (IsIconic(hWnd)) {
+      ShowWindow(hWnd, 9); // SW_RESTORE
+    } else {
+      ShowWindow(hWnd, 5); // SW_SHOW
+    }
+    IntPtr fg = GetForegroundWindow();
+    uint curThread = GetCurrentThreadId();
+    uint fgPid = 0;
+    uint fgThread = fg != IntPtr.Zero ? GetWindowThreadProcessId(fg, out fgPid) : 0;
+    uint targetPid = 0;
+    uint targetThread = GetWindowThreadProcessId(hWnd, out targetPid);
+    bool attachedFg = false;
+    bool attachedTarget = false;
+    try {
+      if (fgThread != 0 && fgThread != curThread) attachedFg = AttachThreadInput(curThread, fgThread, true);
+      if (targetThread != 0 && targetThread != curThread) attachedTarget = AttachThreadInput(curThread, targetThread, true);
+      keybd_event(0x12, 0, 0, UIntPtr.Zero);
+      keybd_event(0x12, 0, 2, UIntPtr.Zero);
+      BringWindowToTop(hWnd);
+      return SetForegroundWindow(hWnd);
+    } finally {
+      if (attachedTarget) AttachThreadInput(curThread, targetThread, false);
+      if (attachedFg) AttachThreadInput(curThread, fgThread, false);
+    }
+  }
+}
+"@ -Language CSharp
+$wins = @([FkStudioWinHelper]::ListWindows([uint32[]]$pids))
+$payload = [ordered]@{
+  studioRunning = $true
+  windows = @($wins | ForEach-Object { [ordered]@{ hwnd = $_.hwnd; pid = $_.pid; title = $_.title } })
+}
+$payload | ConvertTo-Json -Depth 4 -Compress
+`.trim();
+
+  const encoded = Buffer.from(psScript, "utf16le").toString("base64");
+  const probe = await execAsync(
+    "powershell.exe",
+    ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
+    { timeout: 6000 }
+  );
+  if (!probe.ok || !probe.stdout) {
+    return emptyState;
+  }
+
+  let parsed = null;
+  try {
+    const jsonStart = probe.stdout.indexOf("{");
+    parsed = JSON.parse(jsonStart >= 0 ? probe.stdout.slice(jsonStart) : probe.stdout);
+  } catch (_) {
+    return emptyState;
+  }
+
+  if (!parsed || !parsed.studioRunning) {
+    return emptyState;
+  }
+
+  const windows = Array.isArray(parsed.windows) ? parsed.windows : [];
+  const matched = windows.find((w) => matchAndroidStudioTitleToProject(w.title, projectNames)) || null;
+  const otherTitles = windows
+    .filter((w) => !matched || w.hwnd !== matched.hwnd)
+    .map((w) => String(w.title || "").trim())
+    .filter((t) => t && !/^Welcome to Android Studio/i.test(t));
+
+  let broughtToFront = false;
+  if (matched && focusIfFound) {
+    const hwndNum = Number(matched.hwnd || 0);
+    if (hwndNum > 0) {
+      const focusPs = `
+$ErrorActionPreference = 'SilentlyContinue'
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class FkFocusOnly {
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+  public static bool Focus(long hwndVal) {
+    IntPtr hWnd = new IntPtr(hwndVal);
+    if (hWnd == IntPtr.Zero) return false;
+    if (IsIconic(hWnd)) ShowWindow(hWnd, 9);
+    else ShowWindow(hWnd, 5);
+    IntPtr fg = GetForegroundWindow();
+    uint curT = GetCurrentThreadId();
+    uint fgPid = 0; uint fgT = fg != IntPtr.Zero ? GetWindowThreadProcessId(fg, out fgPid) : 0;
+    uint tgtPid = 0; uint tgtT = GetWindowThreadProcessId(hWnd, out tgtPid);
+    bool a1 = false; bool a2 = false;
+    try {
+      if (fgT != 0 && fgT != curT) a1 = AttachThreadInput(curT, fgT, true);
+      if (tgtT != 0 && tgtT != curT) a2 = AttachThreadInput(curT, tgtT, true);
+      keybd_event(0x12, 0, 0, UIntPtr.Zero);
+      keybd_event(0x12, 0, 2, UIntPtr.Zero);
+      BringWindowToTop(hWnd);
+      return SetForegroundWindow(hWnd);
+    } finally {
+      if (a2) AttachThreadInput(curT, tgtT, false);
+      if (a1) AttachThreadInput(curT, fgT, false);
+    }
+  }
+}
+"@ -Language CSharp
+if ([FkFocusOnly]::Focus(${hwndNum})) { Write-Output 'FOCUSED' } else { Write-Output 'NOT_FOCUSED' }
+`.trim();
+      const focusEnc = Buffer.from(focusPs, "utf16le").toString("base64");
+      const focusRes = await execAsync(
+        "powershell.exe",
+        ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", focusEnc],
+        { timeout: 5000 }
+      );
+      broughtToFront = Boolean(focusRes.ok && /FOCUSED/.test(focusRes.stdout || ""));
+    }
+  }
+
+  return {
+    studioRunning: true,
+    projectOpen: Boolean(matched),
+    otherProjectsOpen: otherTitles.length > 0,
+    matchedTitle: matched ? String(matched.title || "").trim() : "",
+    otherTitles,
+    broughtToFront,
+    projectNames,
+    checkedAt: formatBerlinNow()
+  };
 }
 
 function parseGitProgressLine(chunkText) {
@@ -1309,7 +1572,7 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
   const repoUrl = `https://github.com/${owner}/${tool.repo}.git`;
 
   if (!fs.existsSync(targetDir)) {
-    emitToolUpdateProgress(tool.id, { percent: 8, message: `Bereite Download fuer ${tool.repo} vor...` });
+    emitToolUpdateProgress(tool.id, { percent: 8, message: `Bereite Download für ${tool.repo} vor...` });
     await fsp.mkdir(path.dirname(targetDir), { recursive: true });
     let lastSentPct = 10;
     const cloneRes = await execGitWithProgress(
@@ -1356,7 +1619,7 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
     };
   }
 
-  emitToolUpdateProgress(tool.id, { percent: 10, message: "Pruefe lokale Aenderungen (git status)..." });
+  emitToolUpdateProgress(tool.id, { percent: 10, message: "Prüfe lokale Änderungen (git status)..." });
   const statusRes = await execAsync("git", ["-C", targetDir, "status", "--porcelain"], { timeout: 8000 });
   const dirtyLines = statusRes.ok && statusRes.stdout ? statusRes.stdout.split(/\r?\n/).filter(Boolean) : [];
   if (dirtyLines.length > 0 && !allowWithBackup) {
@@ -1364,19 +1627,19 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
       percent: 15,
       error: true,
       done: true,
-      message: `${dirtyLines.length} ungesicherte lokale Aenderungen — Backup-Bestaetigung noetig.`
+      message: `${dirtyLines.length} ungesicherte lokale Änderungen — Backup-Bestätigung nötig.`
     });
     return {
       ok: false,
       needsBackupConfirmation: true,
       dirtyFiles: dirtyLines.slice(0, 20),
       targetDir,
-      message: `Im lokalen Ordner liegen ${dirtyLines.length} ungesicherte Aenderungen vor. Vor dem Update wird automatisch ein Backup erstellt, damit nichts verloren geht.`
+      message: `Im lokalen Ordner liegen ${dirtyLines.length} ungesicherte Änderungen vor. Vor dem Update wird automatisch ein Backup erstellt, damit nichts verloren geht.`
     };
   }
 
   // Schneller Vergleich: wenn sauber und bereits exakt auf origin/<branch>, sofort ohne Backup-Kopie weiter!
-  emitToolUpdateProgress(tool.id, { percent: 24, message: `Pruefe neuesten Stand auf GitHub (${tool.branch})...` });
+  emitToolUpdateProgress(tool.id, { percent: 24, message: `Prüfe neuesten Stand auf GitHub (${tool.branch})...` });
   let lastFetchPct = 24;
   const fetchRes = await execGitWithProgress(
     ["-C", targetDir, "fetch", "--progress", "origin", tool.branch],
@@ -1437,7 +1700,7 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
   }
 
   if (dirtyLines.length > 0) {
-    emitToolUpdateProgress(tool.id, { percent: 62, message: "Sichere lokale Aenderungen im Git-Stash..." });
+    emitToolUpdateProgress(tool.id, { percent: 62, message: "Sichere lokale Änderungen im Git-Stash..." });
     await execAsync("git", ["-C", targetDir, "stash", "push", "-u", "-m", `TogetherCoding-AutoBackup-${stamp}`], { timeout: 15000 });
   }
   emitToolUpdateProgress(tool.id, { percent: 68, message: `Wechsle auf Branch ${tool.branch}...` });
@@ -1454,7 +1717,7 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
       restartHint: tool.restartHint
     };
   }
-  emitToolUpdateProgress(tool.id, { percent: 74, message: `Uebernehme Updates von GitHub (${tool.branch})...` });
+  emitToolUpdateProgress(tool.id, { percent: 74, message: `Übernehme Updates von GitHub (${tool.branch})...` });
   let lastPullPct = 74;
   const pullRes = await execGitWithProgress(
     ["-C", targetDir, "pull", "--progress", "--ff-only", "origin", tool.branch],
@@ -1510,22 +1773,62 @@ async function launchToolCore(tool, targetDir, cfg) {
       launchMode: "self_running",
       launchTarget: targetDir,
       platformInfo,
-      message: "FitnessKind Together Coding laeuft bereits aktuell."
+      message: "FitnessKind Together Coding läuft bereits aktuell."
     };
   }
 
-  // 1. Mobile-only (Android / Handy-App erkannt ueber AndroidManifest / Gradle)
+  // 1. Mobile-only (Android / Handy-App erkannt über AndroidManifest / Gradle)
   if (platformInfo.platformKey === "android_mobile" || platformInfo.isMobileOnly) {
     const studioExe = resolveAndroidStudioExe(cfg);
+    const studioCheck = await inspectAndroidStudioProjectWindow(targetDir, tool, { focusIfFound: true });
+
+    // Fall A: Genau DIESES Projekt ist bereits in Android Studio geöffnet -> NICHT doppelt starten, sondern Fenster aufploppen lassen!
+    if (studioCheck.projectOpen) {
+      return {
+        ok: true,
+        alreadyOpen: true,
+        broughtToFront: studioCheck.broughtToFront,
+        launchMode: "android_studio_focus",
+        launchTarget: studioExe || targetDir,
+        platformInfo,
+        androidStudioState: studioCheck,
+        message: studioCheck.broughtToFront
+          ? `${tool.repo} ist bereits in Android Studio geöffnet (${studioCheck.matchedTitle}) — bestehendes Fenster wurde in den Vordergrund geholt (kein Doppelstart).`
+          : `${tool.repo} ist bereits in Android Studio geöffnet (${studioCheck.matchedTitle}) — kein erneuter Start ausgeführt.`
+      };
+    }
+
     if (studioExe) {
       const child = spawn(studioExe, [targetDir], { detached: true, stdio: "ignore", windowsHide: false });
       child.unref();
+
+      // Fall B: Android Studio läuft zwar, aber NUR mit anderen Projekten -> dieses Projekt gezielt darin öffnen
+      if (studioCheck.studioRunning) {
+        const otherPreview = studioCheck.otherTitles.slice(0, 2).join(", ");
+        return {
+          ok: true,
+          alreadyOpen: false,
+          otherProjectsOpen: true,
+          launchMode: "android_studio_new_project",
+          launchTarget: studioExe,
+          platformInfo,
+          androidStudioState: studioCheck,
+          message: otherPreview
+            ? `Android Studio war mit anderem Projekt geöffnet (${otherPreview}) — ${tool.repo} wird jetzt zusätzlich in Android Studio geöffnet.`
+            : `Android Studio lief ohne ${tool.repo} — Projekt wird jetzt darin geöffnet.`
+        };
+      }
+
+      // Fall C: Android Studio lief noch gar nicht -> regulär mit Projekt starten
       return {
         ok: true,
+        alreadyOpen: false,
+        otherProjectsOpen: false,
         launchMode: "android_studio",
         launchTarget: studioExe,
         platformInfo,
-        message: `Handy-App (Android) im Code erkannt — nicht direkt unter Windows ausfuehrbar, Projekt in Android Studio geoeffnet.`
+        androidStudioState: studioCheck,
+        message: `Handy-App (Android) im Code erkannt — ${tool.repo} wird in Android Studio geöffnet.`
       };
     }
     const openTarget = platformInfo.hasDebugApk ? path.dirname(platformInfo.debugApkPath) : targetDir;
@@ -1535,7 +1838,8 @@ async function launchToolCore(tool, targetDir, cfg) {
       launchMode: "mobile_only_folder",
       launchTarget: openTarget,
       platformInfo,
-      message: `Handy-App (Android) im Code erkannt — laeuft nur auf Android-Smartphone oder im Emulator (Ordner geoeffnet; fuer Direktstart Android Studio unter 'PC-Suche & Pfade' hinterlegen).`
+      androidStudioState: studioCheck,
+      message: `Handy-App (Android) im Code erkannt — läuft nur auf Android-Smartphone oder im Emulator (Ordner geöffnet; für Direktstart Android Studio unter 'PC-Suche & Pfade' hinterlegen).`
     };
   }
 
@@ -1553,7 +1857,7 @@ async function launchToolCore(tool, targetDir, cfg) {
           launchMode: "local_browser_server",
           launchTarget: url,
           platformInfo,
-          message: `${tool.name} direkt im Browser geoeffnet (${url}) — ohne CMD.`
+          message: `${tool.name} direkt im Browser geöffnet (${url}) — ohne CMD.`
         };
       } catch (_) {
         const indexHtml = path.join(appDir, "index.html");
@@ -1563,12 +1867,12 @@ async function launchToolCore(tool, targetDir, cfg) {
           launchMode: "file_open",
           launchTarget: indexHtml,
           platformInfo,
-          message: `${tool.name} direkt im Browser geoeffnet (${indexHtml}).`
+          message: `${tool.name} direkt im Browser geöffnet (${indexHtml}).`
         };
       }
     }
     await shell.openPath(targetDir);
-    return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, platformInfo, message: `Ordner geoeffnet (${targetDir}).` };
+    return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, platformInfo, message: `Ordner geöffnet (${targetDir}).` };
   }
 
   // 3. Windows Desktop-App (Electron): KEIN CMD-Fenster! Direkt installierte .exe -> lokales electron.exe -> Browser-Fallback
@@ -1605,7 +1909,7 @@ async function launchToolCore(tool, targetDir, cfg) {
         launchMode: "local_electron_direct",
         launchTarget: exeInfo.localElectronExe,
         platformInfo,
-        message: `${tool.name} direkt ueber lokales Electron gestartet (ohne CMD).`
+        message: `${tool.name} direkt über lokales Electron gestartet (ohne CMD).`
       };
     }
 
@@ -1629,12 +1933,12 @@ async function launchToolCore(tool, targetDir, cfg) {
       launchMode: "folder_fallback",
       launchTarget: targetDir,
       platformInfo,
-      message: `Ordner geoeffnet (${targetDir}) — bitte einmalig die Windows-Setup-.exe installieren.`
+      message: `Ordner geöffnet (${targetDir}) — bitte einmalig die Windows-Setup-.exe installieren.`
     };
   }
 
   await shell.openPath(targetDir);
-  return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, platformInfo, message: `Ordner geoeffnet (${targetDir}).` };
+  return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, platformInfo, message: `Ordner geöffnet (${targetDir}).` };
 }
 
 ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
@@ -1647,7 +1951,7 @@ ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
 
   // Fuer Together Coding selbst direkt den In-App-Updater ausfuehren (wird nicht in MANAGED_TOOLS gelistet)
   if (isSelfAppTool(toolId)) {
-    emitToolUpdateProgress(SELF_REPO_NAME, { percent: 25, message: "Pruefe neuesten Together-Coding-Stand..." });
+    emitToolUpdateProgress(SELF_REPO_NAME, { percent: 25, message: "Prüfe neuesten Together-Coding-Stand..." });
     const check = await checkSelfUpdateCore({ forceFresh: true });
     if (check.ok && !check.hasUpdate) {
       emitToolUpdateProgress(SELF_REPO_NAME, { percent: 100, done: true, message: `Bereits aktuell (${check.remoteShortCommit}).` });
@@ -1659,7 +1963,7 @@ ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
         completedAt: formatBerlinNow()
       };
     }
-    emitToolUpdateProgress(SELF_REPO_NAME, { percent: 50, message: "Update gefunden — oeffne Update-Dialog..." });
+    emitToolUpdateProgress(SELF_REPO_NAME, { percent: 50, message: "Update gefunden — öffne Update-Dialog..." });
     return {
       ok: true,
       triggerSelfUpdate: true,
@@ -1721,11 +2025,11 @@ ipcMain.handle("tc:packageStoreAction", async (_ev, payload) => {
 
   if (action === "upload") {
     const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
-    if (!tool) return { ok: false, error: "Bitte ein gueltiges Tool zum Verpacken auswaehlen." };
+    if (!tool) return { ok: false, error: "Bitte ein gültiges Tool zum Verpacken auswählen." };
     const srcDir = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
       || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
     if (!fs.existsSync(srcDir)) {
-      return { ok: false, error: `Lokaler Ordner fuer ${tool.repo} nicht gefunden: ${srcDir}` };
+      return { ok: false, error: `Lokaler Ordner für ${tool.repo} nicht gefunden: ${srcDir}` };
     }
     const id = `pkg_${tool.repo}_${Date.now()}`;
     const destDir = path.join(storeDir, id);
@@ -2041,7 +2345,7 @@ async function applyWindowsShortcutOptions(opts = {}) {
       return { ok: false, error: "Zielanwendung nicht gefunden." };
     }
     if (!pinDesktop && !pinTaskbar) {
-      return { ok: true, desktopCreated: false, startMenuCreated: false, taskbarPinned: false, details: "Keine Verknuepfungs-Aktion gewaehlt." };
+      return { ok: true, desktopCreated: false, startMenuCreated: false, taskbarPinned: false, details: "Keine Verknüpfungs-Aktion gewählt." };
     }
     if (process.platform !== "win32") {
       return {
@@ -2049,7 +2353,7 @@ async function applyWindowsShortcutOptions(opts = {}) {
         desktopCreated: false,
         startMenuCreated: false,
         taskbarPinned: false,
-        details: "Desktop- und Startleisten-Verknuepfungen werden unter Windows automatisch ausgefuehrt."
+        details: "Desktop- und Startleisten-Verknüpfungen werden unter Windows automatisch ausgeführt."
       };
     }
 
@@ -2116,7 +2420,7 @@ async function applyWindowsShortcutOptions(opts = {}) {
 
     const parts = [];
     if (pinDesktop) {
-      parts.push(parsed.desktopCreated ? "Desktop-Verknuepfung erstellt" : "Desktop-Verknuepfung geprueft");
+      parts.push(parsed.desktopCreated ? "Desktop-Verknüpfung erstellt" : "Desktop-Verknüpfung geprüft");
     }
     if (pinTaskbar) {
       if (parsed.taskbarPinned) {
@@ -2124,7 +2428,7 @@ async function applyWindowsShortcutOptions(opts = {}) {
       } else if (parsed.startMenuCreated) {
         parts.push("Im Startmenue (FitnessKind) angeheftet (unter Windows 11 ggf. Rechtsklick -> An Taskleiste anheften)");
       } else {
-        parts.push("Startleisten-Verknuepfung angefordert");
+        parts.push("Startleisten-Verknüpfung angefordert");
       }
     }
     return {
@@ -2138,8 +2442,8 @@ async function applyWindowsShortcutOptions(opts = {}) {
   } catch (err) {
     return {
       ok: false,
-      error: "Verknuepfungs-Fehler: " + (err && err.message ? err.message : String(err)),
-      details: "Verknuepfung konnte nicht erstellt werden."
+      error: "Verknüpfungs-Fehler: " + (err && err.message ? err.message : String(err)),
+      details: "Verknüpfung konnte nicht erstellt werden."
     };
   }
 }
@@ -2163,7 +2467,7 @@ ipcMain.handle("tc:applyPostUpdateOptions", async (_ev, payload) => {
           mainWindow.loadFile(liveIndex);
           launchRes = { ok: true, message: "Together Coding mit neuem Stand gestartet." };
         } else {
-          launchRes = { ok: true, message: "Together Coding laeuft bereits." };
+          launchRes = { ok: true, message: "Together Coding läuft bereits." };
         }
       } else {
         const cfg = readConfig();
@@ -2239,13 +2543,13 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
     const pinDesktop = !(opts && opts.pinDesktop === false);
     const pinTaskbar = !(opts && opts.pinTaskbar === false);
 
-    emitSelfUpdateProgress({ percent: 10, message: "Pruefe neuesten Stand auf GitHub..." });
+    emitSelfUpdateProgress({ percent: 10, message: "Prüfe neuesten Stand auf GitHub..." });
     const check = await checkSelfUpdateCore({ forceFresh: true });
     if (downloadAbortRequested) {
       return await abortSelfUpdate("Download wurde abgebrochen.", "Download abgebrochen");
     }
     if (!check.ok) {
-      return await abortSelfUpdate(check.error || "GitHub-Pruefung fehlgeschlagen.");
+      return await abortSelfUpdate(check.error || "GitHub-Prüfung fehlgeschlagen.");
     }
     if (!check.hasUpdate && !forceReinstall) {
       emitSelfUpdateProgress({ percent: 100, done: true, message: `Bereits exakt auf Commit ${check.currentCommit}.` });
@@ -2257,10 +2561,10 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
       return await abortSelfUpdate("Download wurde abgebrochen.", "Download abgebrochen");
     }
     if (!gh.ok) {
-      return await abortSelfUpdate("Fuer das automatische In-App-Update bitte einmalig 'gh auth login --web' ausfuehren.");
+      return await abortSelfUpdate("Für das automatische In-App-Update bitte einmalig 'gh auth login --web' ausführen.");
     }
 
-    // Weg A: Atomares Live-UI-Update ueber temporaeren Staging-Ordner (bei JEDEM Fehler sofortiger Abbruch + Cleanup!)
+    // Weg A: Atomares Live-UI-Update über temporaeren Staging-Ordner (bei JEDEM Fehler sofortiger Abbruch + Cleanup!)
     const effectiveMode = forceReinstall ? "installer" : check.updateMode;
     if (effectiveMode === "live_renderer") {
       const liveDir = getLiveRendererDir();
@@ -2411,7 +2715,7 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
             matchedRunId = String(exactSuccess.databaseId);
             matchedRunSha = String(exactSuccess.headSha || "").slice(0, 7);
           } else if (latestSuccess && !buildStillRunning && (forceReinstall || latestSuccess.headSha !== check.currentFullCommit)) {
-            // Pruefen, ob zwischen latestSuccess.headSha und remoteCommit ueberhaupt App-Code geaendert wurde (z.B. wenn danach nur ein PDF-Bericht kam)
+            // Prüfen, ob zwischen latestSuccess.headSha und remoteCommit überhaupt App-Code geändert wurde (z.B. wenn danach nur ein PDF-Bericht kam)
             let codeDiffAfterBuild = true;
             try {
               const cmpAfter = await execAsyncCancellable(
@@ -2449,7 +2753,7 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
     await fsp.mkdir(dlDir, { recursive: true });
     emitSelfUpdateProgress({ percent: 50, message: `Lade Windows-Setup (Stand ${matchedRunSha || check.remoteShortCommit}) herunter...` });
 
-    // Bevorzugt direkter Download aus Release v1.0.0 (schneller & zuverlaessiger), Fallback auf exakten Actions-Run
+    // Bevorzugt direkter Download aus Release v1.0.0 (schneller & zuverlässiger), Fallback auf exakten Actions-Run
     let dlOk = false;
     const relMetaRes = await execAsyncCancellable(
       "gh",
@@ -2597,13 +2901,13 @@ ipcMain.handle("tc:launchGhAuthLogin", async () => {
     if (process.platform === "win32") {
       const psCmd = [
         "Write-Host '=== FitnessKind Together Coding: GitHub-Anmeldung ===' -ForegroundColor Cyan;",
-        "Write-Host '1. Einmal-Code kopieren und Enter druecken (Browser oeffnet github.com/login/device).' -ForegroundColor Yellow;",
-        "Write-Host '2. Im Browser mit GitHub-Konto anmelden und Code bestaetigen.' -ForegroundColor Yellow;",
-        "Write-Host '3. Danach in Together Coding auf Verbindung pruefen klicken.' -ForegroundColor Green;",
+        "Write-Host '1. Einmal-Code kopieren und Enter drücken (Browser öffnet github.com/login/device).' -ForegroundColor Yellow;",
+        "Write-Host '2. Im Browser mit GitHub-Konto anmelden und Code bestätigen.' -ForegroundColor Yellow;",
+        "Write-Host '3. Danach in Together Coding auf Verbindung prüfen klicken.' -ForegroundColor Green;",
         "Write-Host '';",
         "gh auth login --web -h github.com -p https;",
         "Write-Host '';",
-        "Write-Host 'Anmelde-Schritt beendet. Du kannst dieses Fenster jetzt schliessen.' -ForegroundColor Green"
+        "Write-Host 'Anmelde-Schritt beendet. Du kannst dieses Fenster jetzt schließen.' -ForegroundColor Green"
       ].join(" ");
       const child = spawn("cmd.exe", ["/c", "start", "GitHub Anmeldung", "powershell.exe", "-NoExit", "-Command", psCmd], {
         detached: true,
@@ -2615,7 +2919,7 @@ ipcMain.handle("tc:launchGhAuthLogin", async () => {
         ok: true,
         ghInstalled: true,
         deviceUrl: "https://github.com/login/device",
-        message: "PowerShell mit 'gh auth login --web' wurde geoeffnet. Folge den Schritten im Fenster und klicke danach auf 'Verbindung pruefen'."
+        message: "PowerShell mit 'gh auth login --web' wurde geöffnet. Folge den Schritten im Fenster und klicke danach auf 'Verbindung prüfen'."
       };
     }
     return {
@@ -2641,7 +2945,7 @@ ipcMain.handle("tc:launchGhInstall", async () => {
         "Write-Host '=== Installiere offizielle GitHub CLI (gh) ===' -ForegroundColor Cyan;",
         "winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements;",
         "Write-Host '';",
-        "Write-Host 'Installation beendet! Bitte Together Coding danach neu starten oder PowerShell neu oeffnen fuer gh auth login --web.' -ForegroundColor Green"
+        "Write-Host 'Installation beendet! Bitte Together Coding danach neu starten oder PowerShell neu öffnen für gh auth login --web.' -ForegroundColor Green"
       ].join(" ");
       const child = spawn("cmd.exe", ["/c", "start", "GitHub CLI Installation", "powershell.exe", "-NoExit", "-Command", psCmd], {
         detached: true,
@@ -2652,10 +2956,10 @@ ipcMain.handle("tc:launchGhInstall", async () => {
       return {
         ok: true,
         installUrl: "https://cli.github.com/",
-        message: "PowerShell-Installation fuer GitHub CLI (winget install GitHub.cli) wurde gestartet."
+        message: "PowerShell-Installation für GitHub CLI (winget install GitHub.cli) wurde gestartet."
       };
     }
-    return { ok: false, installUrl: "https://cli.github.com/", error: "Bitte GitHub CLI ueber https://cli.github.com/ installieren." };
+    return { ok: false, installUrl: "https://cli.github.com/", error: "Bitte GitHub CLI über https://cli.github.com/ installieren." };
   } catch (err) {
     return {
       ok: false,
@@ -2669,21 +2973,21 @@ function detectImpactHints(toolId, changedFiles) {
   const files = Array.isArray(changedFiles) ? changedFiles : [];
   const hints = [];
   if (files.some((f) => /^(main\.js|preload\.js|package\.json)$/i.test(f))) {
-    hints.push("Electron-Kern geaendert (Voll-Setup/.exe erforderlich)");
+    hints.push("Electron-Kern geändert (Voll-Setup/.exe erforderlich)");
   } else if (toolId === "FitnessKindTogetherCoding" && files.some((f) => /^renderer\//i.test(f))) {
     hints.push("Reines Oberflaechen-Update (~2 Sek. Live-Update ohne Neustart)");
   }
   if (files.some((f) => /mail-service\//i.test(f))) {
-    hints.push("Mail-Dienst geaendert — lokalen Mail-Dienst neu starten");
+    hints.push("Mail-Dienst geändert — lokalen Mail-Dienst neu starten");
   }
   if (files.some((f) => /(firestore|storage)\.rules$/i.test(f))) {
-    hints.push("Firebase-Sicherheitsregeln geaendert");
+    hints.push("Firebase-Sicherheitsregeln geändert");
   }
   if (files.some((f) => /\.(kt|java|gradle|kts)$/i.test(f))) {
-    hints.push("Android/Kotlin-Code geaendert — Gradle-Sync & Neu-Build in Android Studio");
+    hints.push("Android/Kotlin-Code geändert — Gradle-Sync & Neu-Build in Android Studio");
   }
   if (toolId === "WebToolFK" && files.some((f) => /^app\//i.test(f))) {
-    hints.push("WebToolFK/app geaendert — Paritaet mit Windows-Apps pruefen");
+    hints.push("WebToolFK/app geändert — Paritaet mit Windows-Apps prüfen");
   }
   return hints;
 }
@@ -2739,26 +3043,26 @@ ipcMain.handle("tc:agentRunDiagnostics", async () => {
   if (!ghVer.ok) {
     issues.push({ severity: "err", code: "gh_missing", title: "GitHub CLI (gh) fehlt", detail: "Ohne gh CLI funktionieren automatische In-App-Updates und private GitHub-API-Abrufe nicht.", action: "launch_gh_install" });
   } else if (!ghAuth.ok) {
-    issues.push({ severity: "err", code: "gh_not_logged_in", title: "GitHub nicht angemeldet", detail: "Einmalige Anmeldung ueber 'gh auth login --web' erforderlich (kein Passwort gespeichert).", action: "launch_gh_auth" });
+    issues.push({ severity: "err", code: "gh_not_logged_in", title: "GitHub nicht angemeldet", detail: "Einmalige Anmeldung über 'gh auth login --web' erforderlich (kein Passwort gespeichert).", action: "launch_gh_auth" });
   }
   if (!gitVer.ok) {
-    issues.push({ severity: "err", code: "git_missing", title: "Git nicht gefunden", detail: "Git wird zum Laden und Aktualisieren der 5 FitnessKind-Repositories benoetigt.", action: "switch_tab:paths" });
+    issues.push({ severity: "err", code: "git_missing", title: "Git nicht gefunden", detail: "Git wird zum Laden und Aktualisieren der 5 FitnessKind-Repositories benötigt.", action: "switch_tab:paths" });
   }
   if (!buildMeta.commit) {
     issues.push({ severity: "warn", code: "build_meta_missing", title: "Lokale Build-ID unbekannt", detail: "Installiere das neueste Together-Coding-Setup, damit Commit-Vergleiche exakt funktionieren.", action: "open_self_update" });
   }
   if (!cloud.exists) {
-    issues.push({ severity: "warn", code: "cloud_config_missing", title: "Firebase-Cloud lokal nicht verbunden", detail: "Optional fuer zentrale Coding-Nutzer-Synchronisation in Verbindungen hinterlegbar.", action: "switch_tab:connections" });
+    issues.push({ severity: "warn", code: "cloud_config_missing", title: "Firebase-Cloud lokal nicht verbunden", detail: "Optional für zentrale Coding-Nutzer-Synchronisation in Verbindungen hinterlegbar.", action: "switch_tab:connections" });
   }
   if (!androidStudio) {
-    issues.push({ severity: "warn", code: "android_studio_missing", title: "Android Studio Pfad nicht hinterlegt", detail: "Fuer direkten Start von FitnessKindV6 unter 'PC-Suche & Pfade' eintragen.", action: "switch_tab:paths" });
+    issues.push({ severity: "warn", code: "android_studio_missing", title: "Android Studio Pfad nicht hinterlegt", detail: "Für direkten Start von FitnessKindV6 unter 'PC-Suche & Pfade' eintragen.", action: "switch_tab:paths" });
   }
   localRepos.forEach((r) => {
     if (r.wrongBranch) {
-      issues.push({ severity: "warn", code: "wrong_branch_" + r.id, title: `${r.repo} auf falschem Branch (${r.branch} statt ${r.expectedBranch})`, detail: "Update wechselt automatisch zurueck auf den Ziel-Branch.", action: "update_tool:" + r.id });
+      issues.push({ severity: "warn", code: "wrong_branch_" + r.id, title: `${r.repo} auf falschem Branch (${r.branch} statt ${r.expectedBranch})`, detail: "Update wechselt automatisch zurück auf den Ziel-Branch.", action: "update_tool:" + r.id });
     }
     if (r.dirtyCount > 0) {
-      issues.push({ severity: "warn", code: "dirty_" + r.id, title: `${r.repo}: ${r.dirtyCount} ungesicherte Aenderung(en)`, detail: r.dirtyFiles.slice(0, 4).join(", "), action: "update_tool:" + r.id });
+      issues.push({ severity: "warn", code: "dirty_" + r.id, title: `${r.repo}: ${r.dirtyCount} ungesicherte Änderung(en)`, detail: r.dirtyFiles.slice(0, 4).join(", "), action: "update_tool:" + r.id });
     }
   });
 
@@ -2879,7 +3183,7 @@ ipcMain.handle("tc:agentInspectAllTools", async () => {
           remoteFullHead = ls.stdout.split(/\s+/)[0] || "";
           remoteHead = remoteFullHead.slice(0, 7);
         } else {
-          remoteError = "GitHub-Anmeldung (gh auth login --web) fuer Detail-Diff erforderlich.";
+          remoteError = "GitHub-Anmeldung (gh auth login --web) für Detail-Diff erforderlich.";
         }
       }
 
@@ -2920,7 +3224,7 @@ ipcMain.handle("tc:agentSearchLocalCode", async (_ev, payload) => {
   const query = String(payload?.query || "").trim();
   const filterToolId = String(payload?.toolId || "").trim();
   if (!query || query.length < 2) {
-    return { ok: false, error: "Bitte mindestens 2 Zeichen fuer die Suche eingeben.", matches: [] };
+    return { ok: false, error: "Bitte mindestens 2 Zeichen für die Suche eingeben.", matches: [] };
   }
   const cfg = readConfig();
   const needle = query.toLowerCase();
@@ -3025,7 +3329,7 @@ async function loadMergedAgentHistory() {
     byId.set(String(item.id), normalized);
   };
 
-  // Reihenfolge: bundled < github-synced < local (lokale Aenderungen/PDF-Pfade ueberschreiben aeltere Staende)
+  // Reihenfolge: bundled < github-synced < local (lokale Änderungen/PDF-Pfade überschreiben ältere Staende)
   (Array.isArray(bundled) ? bundled : []).forEach((it) => addItem(it, "github_report"));
   (Array.isArray(ghSynced) ? ghSynced : []).forEach((it) => addItem(it, "github_report"));
   (Array.isArray(localSessions) ? localSessions : []).forEach((it) => addItem(it, "local_agent"));
@@ -3076,7 +3380,7 @@ function buildSessionPdfHtml(session) {
       ${repos.map((r) => `<span class="pill">Repo: ${escapeHtmlBasic(r)}</span>`).join("")}
       ${commits.map((c) => `<span class="pill">Commit: ${escapeHtmlBasic(c)}</span>`).join("")}
     </div>` : ""}
-    <h2 style="font-size:14px;margin:10px 0 8px;">Verlauf (${msgs.length} Eintraege)</h2>
+    <h2 style="font-size:14px;margin:10px 0 8px;">Verlauf (${msgs.length} Einträge)</h2>
     ${msgHtml || "<p style='color:#64748b;'>Keine Chat-Nachrichten enthalten.</p>"}
   </body></html>`;
 }
@@ -3300,7 +3604,7 @@ ipcMain.handle("tc:historyOpenPdf", async (_ev, payload) => {
   const pdfPath = String(payload?.pdfPath || "").trim();
   const pdfFile = String(payload?.pdfFile || "").trim().replace(/^\/+/, "");
 
-  // 1. Direkt vorhandene lokale Datei oeffnen
+  // 1. Direkt vorhandene lokale Datei öffnen
   if (pdfPath && fs.existsSync(pdfPath)) {
     await shell.openPath(pdfPath);
     return { ok: true, openedPath: pdfPath };
@@ -3312,7 +3616,7 @@ ipcMain.handle("tc:historyOpenPdf", async (_ev, payload) => {
     return { ok: true, openedPath: localCachePath };
   }
 
-  // 2. Falls mitgeliefert in app.asar -> erst in userData extrahieren (Windows shell.openPath kann nicht direkt aus asar oeffnen!)
+  // 2. Falls mitgeliefert in app.asar -> erst in userData extrahieren (Windows shell.openPath kann nicht direkt aus asar öffnen!)
   const bundledPath = pdfFile ? path.join(__dirname, "agent-history", pdfFile) : "";
   if (bundledPath && fs.existsSync(bundledPath)) {
     await fsp.mkdir(path.dirname(localCachePath), { recursive: true });

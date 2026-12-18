@@ -19,70 +19,70 @@
     return new Date().toISOString();
   }
 
-  // Umfassende Wissensdatenbank ueber alle 5 FitnessKind-Programme & Together Coding
+  // Umfassende Wissensdatenbank über alle 5 FitnessKind-Programme & Together Coding
   const TOOLS_KNOWLEDGE = {
     FitnessKindV6: {
       repo: "FitnessKindV6",
       branch: "master",
       tech: "Android App (Kotlin / Gradle / Firebase)",
-      summary: "Native Android-Mitglieder-App mit Home Studios Map, Community & Experience/Moments inkl. Kommentar-Uebersicht (Text, Emoji, Sticker/GIF, Bild, Audio, Antworten, Reaktionen, Melden), Chat, QR-Check-in & Backup-Chip, Unified Support-Bot und Bezahlungs-Warnungen.",
+      summary: "Native Android-Mitglieder-App mit Home Studios Map, Community & Experience/Moments inkl. Kommentar-Übersicht (Text, Emoji, Sticker/GIF, Bild, Audio, Antworten, Reaktionen, Melden), Chat, QR-Check-in & Backup-Chip, Unified Support-Bot und Bezahlungs-Warnungen.",
       keyPaths: [
         "app/src/main/java/.../UnifiedSupportBotManager.kt (einheitlicher 9-Punkte-Bot)",
         "app/build/outputs/apk/debug/app-debug.apk (Debug-APK zum Teilen nach Gradle-Build)",
-        "firestore.rules & storage.rules (synchron ueber alle Repos)"
+        "firestore.rules & storage.rules (synchron über alle Repos)"
       ],
-      tips: "Nach Git-Update in Android Studio Gradle synchronisieren (Sync Project with Gradle Files) und ueber Build -> Build Bundle(s) / APK(s) -> Build APK(s) die neue app-debug.apk erzeugen."
+      tips: "Nach Git-Update in Android Studio Gradle synchronisieren (Sync Project with Gradle Files) und über Build -> Build Bundle(s) / APK(s) -> Build APK(s) die neue app-debug.apk erzeugen."
     },
     WebToolFK: {
       repo: "WebToolFK",
       branch: "master",
       tech: "Studiomanager (app/index.html) & Member WebApp (app/webapp.html) + lokaler Mail-Dienst",
-      summary: "Zentrale Web-Basis fuer den FitnessKind Studiomanager und die Member-WebApp: Nutzerverwaltung (Kunden & Intern mit Chip-Kennung), Ticket Management (7-Tage-Regel, WhatsApp/E-Mail/Chat, 'Ich uebernehme', interne Notizen), Wiedervorlagen mit Live-Zaehler, Briefkopf fuer PDF im Inhalte-Bereich, System-Mail-Vorlagen & Domain-DNS-Anleitung (MX/SPF/DKIM/DMARC), Bezahlung & SEPA (ohne Roh-Kreditkartendaten), Zugangskontrolle (RFID/Drehkreuz Online-Status & Live-Historie), Dashboard-Startscreen und Unified-Bot inkl. Umfragen.",
+      summary: "Zentrale Web-Basis für den FitnessKind Studiomanager und die Member-WebApp: Nutzerverwaltung (Kunden & Intern mit Chip-Kennung), Ticket Management (7-Tage-Regel, WhatsApp/E-Mail/Chat, 'Ich übernehme', interne Notizen), Wiedervorlagen mit Live-Zähler, Briefkopf für PDF im Inhalte-Bereich, System-Mail-Vorlagen & Domain-DNS-Anleitung (MX/SPF/DKIM/DMARC), Bezahlung & SEPA (ohne Roh-Kreditkartendaten), Zugangskontrolle (RFID/Drehkreuz Online-Status & Live-Historie), Dashboard-Startscreen und Unified-Bot inkl. Umfragen.",
       keyPaths: [
         "app/index.html & app/script.js (Studiomanager-Hauptoberflaeche)",
         "app/ticket-bot-hub.js & app/unified-bot.js (Ticket Management, 9-Punkte-Bot & Umfragen)",
         "app/payments-module.js (Bezahlung, SEPA-Mandate, offene Forderungen)",
         "app/user-management.js (Stammdaten, Chip-Kennung, Wiedervorlagen, System-Mails)",
         "app/webapp.html (Mitglieder-WebApp)",
-        "mail-service/server.js (lokaler Mail-Backup- & Versand-Dienst — bei Aenderungen neu starten!)"
+        "mail-service/server.js (lokaler Mail-Backup- & Versand-Dienst — bei Änderungen neu starten!)"
       ],
-      tips: "Aenderungen in WebToolFK/app muessen 1:1 mit WebToolFKWindowsApp/renderer und WebAppFKWindowsApp/renderer synchron bleiben."
+      tips: "Änderungen in WebToolFK/app müssen 1:1 mit WebToolFKWindowsApp/renderer und WebAppFKWindowsApp/renderer synchron bleiben."
     },
     WebToolFKWindowsApp: {
       repo: "WebToolFKWindowsApp",
       branch: "main",
-      tech: "Native Windows-Desktop-App (Electron) fuer FitnessKind Studio Manager",
+      tech: "Native Windows-Desktop-App (Electron) für FitnessKind Studio Manager",
       summary: "Paketiert den Studiomanager (renderer/ ist die 1:1-Kopie von WebToolFK/app) als native Windows-App inkl. automatischem Hintergrundstart des lokalen Mail-Dienstes (mail-service/server.js) ohne CMD-Fenster und NSIS-Setup-Installer.",
       keyPaths: [
         "renderer/ (1:1-Kopie von WebToolFK/app)",
         "Start-WebTool-Windows.cmd (Direktstart aus dem Repo)",
         ".github/workflows/ (automatischer Windows-Setup-.exe-Build)"
       ],
-      tips: "Bei Aenderungen am Mail-Dienst oder am Electron-Hauptprozess die Windows-App vollstaendig schliessen und neu starten."
+      tips: "Bei Änderungen am Mail-Dienst oder am Electron-Hauptprozess die Windows-App vollständig schließen und neu starten."
     },
     WebAppFKWindowsApp: {
       repo: "WebAppFKWindowsApp",
       branch: "main",
-      tech: "Native Windows-Desktop-App (Electron) fuer FitnessKind Member App",
-      summary: "Separate native Windows-Desktop-App fuer die Mitglieder-WebApp (webapp.html) und Webseite (webseite.html) mit 1:1-Paritaet zu WebToolFK/app.",
+      tech: "Native Windows-Desktop-App (Electron) für FitnessKind Member App",
+      summary: "Separate native Windows-Desktop-App für die Mitglieder-WebApp (webapp.html) und Webseite (webseite.html) mit 1:1-Paritaet zu WebToolFK/app.",
       keyPaths: [
         "renderer/webapp.html (1:1-Kopie von WebToolFK/app/webapp.html)",
         "Start-FitnessKind-App-Windows.cmd (Direktstart)"
       ],
-      tips: "Nach Update schliessen und neu starten; Setup-.exe wird automatisch ueber GitHub Actions gebaut."
+      tips: "Nach Update schließen und neu starten; Setup-.exe wird automatisch über GitHub Actions gebaut."
     },
     FitnessKindTogetherCoding: {
       repo: "FitnessKindTogetherCoding",
       branch: "main",
       tech: "Zentrale Update-, Backup-, Warteschlangen- & Coding-Nutzer-App (Electron + Browser)",
-      summary: "Verwaltet alle 5 FitnessKind-Tools zentral: 40-Zeichen GitHub-Commit-SHA-Pruefung, FIFO-Update-Warteschlange, 'Alle aktualisieren', Echtzeit-Ladebalken pro App, dynamischer gruener 'Oeffnen'-Button bei aktuellem Cloud-Stand, automatisches Backup vor Updates, Live-UI-Update ohne Neustart (~2 Sek.), natives Windows-Benachrichtigungssystem, 1-Klick-GitHub-Login und isolierte Coding-Nutzer-Freischaltung.",
+      summary: "Verwaltet alle 5 FitnessKind-Tools zentral: 40-Zeichen GitHub-Commit-SHA-Prüfung, FIFO-Update-Warteschlange, 'Alle aktualisieren', Echtzeit-Ladebalken pro App, dynamischer grüner 'Öffnen'-Button bei aktuellem Cloud-Stand, automatisches Backup vor Updates, Live-UI-Update ohne Neustart (~2 Sek.), natives Windows-Benachrichtigungssystem, 1-Klick-GitHub-Login und isolierte Coding-Nutzer-Freischaltung.",
       keyPaths: [
         "main.js (Electron-Hauptprozess, Git/GitHub-Engine, Windows-Notifications, Agent-Backend)",
         "preload.js (sichere IPC-Bruecke)",
         "renderer/app.js & renderer/agent.js (UI, Warteschlange, Fortschrittsbalken, Coding-Agent)",
         "build-meta.json (in app.asar gepackt & per CI verifiziert)"
       ],
-      tips: "UI-Updates uebernimmt Together Coding in ~2 Sekunden live ohne Neustart; bei Aenderungen an main.js/preload.js laedt 'App aktualisieren' automatisch den neuen Windows-Installer."
+      tips: "UI-Updates übernimmt Together Coding in ~2 Sekunden live ohne Neustart; bei Änderungen an main.js/preload.js lädt 'App aktualisieren' automatisch den neuen Windows-Installer."
     }
   };
 
@@ -90,9 +90,9 @@
     tools: {
       title: "Reiter: Tools & Updates (Startseite)",
       bullets: [
-        "<strong>Alle aktualisieren:</strong> Prueft alle 5 Repos gegen GitHub/Cloud und aktualisiert veraltete oder fehlende Programme geordnet ueber die FIFO-Warteschlange (Together Coding automatisch als Letztes).",
-        "<strong>Gruener Button 'Oeffnen':</strong> Erscheint automatisch, sobald GitHub/Cloud bestaetigt, dass das Programm bereits aktuell ist.",
-        "<strong>Roter Button 'Oeffnen (aktualisiert)':</strong> Aktualisiert zuerst sicher (mit automatischem Backup bei Aenderungen) und startet das Programm direkt danach.",
+        "<strong>Alle aktualisieren:</strong> Prüft alle 5 Repos gegen GitHub/Cloud und aktualisiert veraltete oder fehlende Programme geordnet über die FIFO-Warteschlange (Together Coding automatisch als Letztes).",
+        "<strong>Grüner Button 'Öffnen':</strong> Erscheint automatisch, sobald GitHub/Cloud bestätigt, dass das Programm bereits aktuell ist.",
+        "<strong>Roter Button 'Öffnen (aktualisiert)':</strong> Aktualisiert zuerst sicher (mit automatischem Backup bei Änderungen) und startet das Programm direkt danach.",
         "<strong>Live-Ladebalken:</strong> Jede laufende Anwendung zeigt direkt in ihrer Karte den echten Fortschritt (0%-100%) und den aktuellen Schritt.",
         "<strong>Windows-Benachrichtigungen:</strong> Oben ein-/ausschaltbar inkl. Test-Benachrichtigung — meldet automatisch, welches Programm ein neues Update hat."
       ]
@@ -100,7 +100,7 @@
     history: {
       title: "Reiter: Agent-Historie & PDF (Chat-Manager-Ansicht)",
       bullets: [
-        "<strong>Chat-Manager-Ansicht:</strong> Links alle Verlaeufe & Anti-Gravity PDF-Berichte durchsuchen und filtern, rechts den vollstaendigen Chat-Verlauf samt PDF-Anhang lesen.",
+        "<strong>Chat-Manager-Ansicht:</strong> Links alle Verläufe & Anti-Gravity PDF-Berichte durchsuchen und filtern, rechts den vollständigen Chat-Verlauf samt PDF-Anhang lesen.",
         "<strong>Automatisches Backup:</strong> Jeder Chat mit dem Coding-Agent wird automatisch lokal gesichert und kann per 1 Klick als echtes PDF exportiert werden.",
         "<strong>GitHub-Sync:</strong> Holt neue Anti-Gravity Arbeitsberichte (PDF + Verlauf) direkt aus <code>agent-history/</code> auf GitHub."
       ]
@@ -110,27 +110,27 @@
       bullets: [
         "<strong>Keine heimliche Suche:</strong> Together Coding durchsucht deinen PC erst, wenn du Ordner eintraegst und die Freigabe-Checkbox aktivierst.",
         "<strong>Pfade bearbeitbar:</strong> Standard-Zielordner, Android Studio (studio64.exe), Git, Node.js sowie jeder der 5 Repo-Ordner sind jederzeit manuell anpassbar.",
-        "<strong>Tipp fuer Android:</strong> Hinterlege den Pfad zu <code>studio64.exe</code>, damit 'Oeffnen' bei FitnessKindV6 direkt Android Studio startet."
+        "<strong>Tipp für Android:</strong> Hinterlege den Pfad zu <code>studio64.exe</code>, damit 'Öffnen' bei FitnessKindV6 direkt Android Studio startet."
       ]
     },
     connections: {
       title: "Reiter: Verbindungen (GitHub & Firebase Cloud)",
       bullets: [
-        "<strong>GitHub Connection-Tool:</strong> Einmalige Anmeldung ueber <strong>GitHub-Anmeldung starten (gh auth login --web)</strong> — oeffnet PowerShell und verbindet per offiziellem OAuth Device Flow ohne Passwort-Speicherung.",
+        "<strong>GitHub Connection-Tool:</strong> Einmalige Anmeldung über <strong>GitHub-Anmeldung starten (gh auth login --web)</strong> — öffnet PowerShell und verbindet per offiziellem OAuth Device Flow ohne Passwort-Speicherung.",
         "<strong>Firebase Cloud:</strong> Speichert deine lokalen Firebase-Werte in <code>%APPDATA%\\FitnessKind Together Coding\\cloud-config.local.json</code> (niemals im Repo)."
       ]
     },
     packages: {
       title: "Reiter: Zentraler Paket-Speicher",
       bullets: [
-        "<strong>Lokaler Paket-Ordner:</strong> Sofort aktiv im Desktop-Modus zum Sichern und Wiederherstellen gepruefter Staende.",
+        "<strong>Lokaler Paket-Ordner:</strong> Sofort aktiv im Desktop-Modus zum Sichern und Wiederherstellen geprüfter Staende.",
         "<strong>Google Drive & Outlook/OneDrive:</strong> Ziel-Links/Ordner hinterlegen, um Pakete zentral zu verwalten."
       ]
     },
     admin: {
       title: "Reiter: Coding-Nutzer & Audit (nur Admins)",
       bullets: [
-        "<strong>Offene Freischaltungs-Anfragen:</strong> Neue Registrierungen erscheinen oben mit rotem Zaehler und verschwinden sofort nach Akzeptieren oder Sperren.",
+        "<strong>Offene Freischaltungs-Anfragen:</strong> Neue Registrierungen erscheinen oben mit rotem Zähler und verschwinden sofort nach Akzeptieren oder Sperren.",
         "<strong>Rechte & Isolation:</strong> Coding-Nutzer erhalten nur feingranulare Rechte (<code>only_download</code>, <code>update</code>, <code>upload_packages</code>, <code>admin</code>) und haben null Zugriff auf Kunden-, Ticket- oder Finanzdaten.",
         "<strong>Audit-Protokoll:</strong> Jede Entscheidung und jedes Update wird mit Europe/Berlin-Zeitstempel protokolliert."
       ]
@@ -141,12 +141,12 @@
     {
       keys: ["briefkopf", "pdf", "unternehmensadresse"],
       title: "Briefkopf & PDF-Erstellung",
-      text: "Der Briefkopf wird zentral in <strong>WebToolFK</strong> (und 1:1 in <strong>WebToolFKWindowsApp</strong>) im Bereich <strong>Inhalte</strong> gepflegt (mit Vorschau) und automatisch fuer alle Ticket-PDFs genutzt."
+      text: "Der Briefkopf wird zentral in <strong>WebToolFK</strong> (und 1:1 in <strong>WebToolFKWindowsApp</strong>) im Bereich <strong>Inhalte</strong> gepflegt (mit Vorschau) und automatisch für alle Ticket-PDFs genutzt."
     },
     {
       keys: ["wiedervorlage", "wiedervorlagen", "erinnerung"],
       title: "Wiedervorlagen",
-      text: "Wiedervorlagen liegen im Studiomanager (<strong>WebToolFK</strong> & <strong>WebToolFKWindowsApp</strong>) — anlegbar aus E-Mail, Ticket oder Chat mit Datum/Uhrzeit, Grund, Kunde & Zustaendigem, Liste faellig/heute/spaeter und Live-Zaehler."
+      text: "Wiedervorlagen liegen im Studiomanager (<strong>WebToolFK</strong> & <strong>WebToolFKWindowsApp</strong>) — anlegbar aus E-Mail, Ticket oder Chat mit Datum/Uhrzeit, Grund, Kunde & Zuständigem, Liste fällig/heute/später und Live-Zähler."
     },
     {
       keys: ["system-mail", "systemmail", "dns", "mx", "spf", "dkim", "dmarc", "domain", "kundenservice@"],
@@ -161,7 +161,7 @@
     {
       keys: ["bezahlung", "sepa", "iban", "forderung", "mahnung", "kreditkarte"],
       title: "Bezahlung & SEPA",
-      text: "Die Bezahlungsverwaltung liegt unter <strong>Studio verwalten</strong> in <code>app/payments-module.js</code> (SEPA-Mandate geschuetzt in <code>payment_sepa_mandates</code>, rohe Kreditkartendaten blockiert, rote Warnung bei offenen Forderungen)."
+      text: "Die Bezahlungsverwaltung liegt unter <strong>Studio verwalten</strong> in <code>app/payments-module.js</code> (SEPA-Mandate geschützt in <code>payment_sepa_mandates</code>, rohe Kreditkartendaten blockiert, rote Warnung bei offenen Forderungen)."
     },
     {
       keys: ["rfid", "drehkreuz", "chip", "qr", "check-in", "checkin", "zugangskontrolle", "historie"],
@@ -170,8 +170,8 @@
     },
     {
       keys: ["kommentar", "kommentare", "community", "experience", "moments", "sticker", "gif"],
-      title: "Community Kommentar-Uebersicht",
-      text: "Die Kommentar-Uebersicht pro Beitrag (Text, Emoji, Sticker/GIF, Bild, Audio, Antworten, Reaktionen, Melden an Warnungen, 7 Sortierfilter & Live-Likes) ist synchron in <strong>FitnessKindV6</strong>, <strong>WebToolFK</strong>, <strong>WebToolFKWindowsApp</strong> und <strong>WebAppFKWindowsApp</strong>."
+      title: "Community Kommentar-Übersicht",
+      text: "Die Kommentar-Übersicht pro Beitrag (Text, Emoji, Sticker/GIF, Bild, Audio, Antworten, Reaktionen, Melden an Warnungen, 7 Sortierfilter & Live-Likes) ist synchron in <strong>FitnessKindV6</strong>, <strong>WebToolFK</strong>, <strong>WebToolFKWindowsApp</strong> und <strong>WebAppFKWindowsApp</strong>."
     },
     {
       keys: ["map", "karte", "studios map", "home map"],
@@ -186,12 +186,12 @@
     {
       keys: ["mail-dienst", "mail service", "mailserver", "backup-dienst"],
       title: "Lokaler Mail-Dienst",
-      text: "<code>mail-service/server.js</code> laeuft in <strong>WebToolFKWindowsApp</strong> automatisch unsichtbar im Hintergrund. Nach Aenderungen am Mail-Dienst die Studio-Manager-App einmal vollstaendig neu starten."
+      text: "<code>mail-service/server.js</code> läuft in <strong>WebToolFKWindowsApp</strong> automatisch unsichtbar im Hintergrund. Nach Änderungen am Mail-Dienst die Studio-Manager-App einmal vollständig neu starten."
     },
     {
       keys: ["passwort", "rechte", "anfrage", "freischalt", "coding-nutzer", "sperren"],
       title: "Coding-Nutzer, Passwort-Regel & Rechte",
-      text: "Passwoerter brauchen mindestens 6 Zeichen, Gross- und Kleinbuchstaben sowie Zahl oder Sonderzeichen. Offene Anfragen erscheinen im Admin-Reiter oben und verschwinden sofort nach Akzeptieren/Sperren. Coding-Nutzer sind komplett von Kunden-/Finanzdaten isoliert."
+      text: "Passwoerter brauchen mindestens 6 Zeichen, Groß- und Kleinbuchstaben sowie Zahl oder Sonderzeichen. Offene Anfragen erscheinen im Admin-Reiter oben und verschwinden sofort nach Akzeptieren/Sperren. Coding-Nutzer sind komplett von Kunden-/Finanzdaten isoliert."
     }
   ];
 
@@ -333,11 +333,11 @@
     appendMessage(
       "agent",
       `<strong>Hallo${snap.userName ? " " + esc(snap.userName) : ""}! Ich bin dein FitnessKind Coding-Agent.</strong>
-       <p style="margin:6px 0;">Ich kenne das gesamte Together Coding sowie alle <strong>5 FitnessKind-Tools</strong> (<code>FitnessKindV6</code>, <code>WebToolFK</code>, <code>WebToolFKWindowsApp</code>, <code>WebAppFKWindowsApp</code>, <code>FitnessKindTogetherCoding</code>), erkenne Aenderungen &amp; Risiken live und kann Aktionen direkt fuer dich ausfuehren.</p>
+       <p style="margin:6px 0;">Ich kenne das gesamte Together Coding sowie alle <strong>5 FitnessKind-Tools</strong> (<code>FitnessKindV6</code>, <code>WebToolFK</code>, <code>WebToolFKWindowsApp</code>, <code>WebAppFKWindowsApp</code>, <code>FitnessKindTogetherCoding</code>), erkenne Änderungen &amp; Risiken live und kann Aktionen direkt für dich ausführen.</p>
        <div class="tc-muted">Aktueller Stand: ${outdated} Tool(s) mit Update erkannt · Reiter: <code>${esc(snap.activeTab || "tools")}</code></div>`,
       [
         { label: "Voll-Diagnose starten", action: "run_diagnostics", primary: true },
-        { label: "Aenderungen in allen 5 Tools pruefen", action: "inspect_changes" },
+        { label: "Änderungen in allen 5 Tools prüfen", action: "inspect_changes" },
         { label: "GitHub-Login (gh auth) einrichten", action: "show_github_help" }
       ]
     );
@@ -346,20 +346,20 @@
   function showGitHubLoginHelpInAgent() {
     appendMessage(
       "agent",
-      `<strong>So loest du „bitte einmalig gh auth login --web ausfuehren“ in 30 Sekunden:</strong>
+      `<strong>So loest du „bitte einmalig gh auth login --web ausführen“ in 30 Sekunden:</strong>
        <ol style="margin:6px 0 8px 18px;padding:0;">
-         <li>Klicke unten auf <strong>GitHub-Anmeldung starten</strong> — es oeffnet sich automatisch PowerShell mit <code>gh auth login --web</code>.</li>
-         <li>Falls dort steht, dass <code>gh</code> fehlt, klicke erst auf <strong>GitHub CLI installieren (winget)</strong> oder oeffne <code>cli.github.com</code>.</li>
-         <li>Kopiere den 8-stelligen Einmal-Code, druecke <strong>Enter</strong> (oeffnet <code>https://github.com/login/device</code>) und bestaetige im Browser mit deinem GitHub-Konto.</li>
-         <li>Klicke danach auf <strong>Verbindung pruefen &amp; Update fortsetzen</strong> — kein Passwort wird gespeichert!</li>
+         <li>Klicke unten auf <strong>GitHub-Anmeldung starten</strong> — es öffnet sich automatisch PowerShell mit <code>gh auth login --web</code>.</li>
+         <li>Falls dort steht, dass <code>gh</code> fehlt, klicke erst auf <strong>GitHub CLI installieren (winget)</strong> oder öffne <code>cli.github.com</code>.</li>
+         <li>Kopiere den 8-stelligen Einmal-Code, druecke <strong>Enter</strong> (öffnet <code>https://github.com/login/device</code>) und bestätige im Browser mit deinem GitHub-Konto.</li>
+         <li>Klicke danach auf <strong>Verbindung prüfen &amp; Update fortsetzen</strong> — kein Passwort wird gespeichert!</li>
        </ol>`,
       [
         { label: "GitHub-Anmeldung starten (gh auth login --web)", action: "launch_gh_auth", primary: true },
-        { label: "github.com/login/device oeffnen", action: "open_ext:https://github.com/login/device" },
+        { label: "github.com/login/device öffnen", action: "open_ext:https://github.com/login/device" },
         { label: "GitHub CLI installieren (winget)", action: "launch_gh_install" },
-        { label: "cli.github.com oeffnen", action: "open_ext:https://cli.github.com/" },
+        { label: "cli.github.com öffnen", action: "open_ext:https://cli.github.com/" },
         { label: "Zum Reiter Verbindungen", action: "switch_tab:connections" },
-        { label: "Verbindung pruefen & Update starten", action: "check_gh_and_update", ok: true }
+        { label: "Verbindung prüfen & Update starten", action: "check_gh_and_update", ok: true }
       ]
     );
   }
@@ -369,8 +369,8 @@
     if (!desktop || typeof desktop.agentRunDiagnostics !== "function") {
       appendMessage(
         "agent",
-        `<div class="tc-banner warn">Die tiefe System-Diagnose (gh, Git, Node, lokale 5 Repos, Android Studio) laeuft in der Windows-Desktop-App.</div>
-         <p>Im Browser-Modus stehen dir dennoch das gesamte FitnessKind-Wissen, Reiter-Hilfe und GitHub-Links zur Verfuegung.</p>`,
+        `<div class="tc-banner warn">Die tiefe System-Diagnose (gh, Git, Node, lokale 5 Repos, Android Studio) läuft in der Windows-Desktop-App.</div>
+         <p>Im Browser-Modus stehen dir dennoch das gesamte FitnessKind-Wissen, Reiter-Hilfe und GitHub-Links zur Verfügung.</p>`,
         [{ label: "GitHub-Anmeldung erklaeren", action: "show_github_help", primary: true }]
       );
       return;
@@ -398,13 +398,13 @@
       ? `<div style="margin-top:8px;"><strong>Gefundene Hinweise (${diag.issues.length}):</strong><ul style="margin:4px 0 0 18px;padding:0;">${diag.issues.map((i) =>
           `<li><span class="tc-badge ${i.severity === "err" ? "err" : "warn"}" style="margin-right:4px;">${i.severity === "err" ? "Wichtig" : "Hinweis"}</span><strong>${esc(i.title)}:</strong> ${esc(i.detail)}</li>`
         ).join("")}</ul></div>`
-      : `<div class="tc-banner ok" style="margin-top:8px;margin-bottom:0;">Alles gruen — 0 Probleme gefunden!</div>`;
+      : `<div class="tc-banner ok" style="margin-top:8px;margin-bottom:0;">Alles grün — 0 Probleme gefunden!</div>`;
 
     const actions = [];
     if (!diag.ghInstalled) actions.push({ label: "GitHub CLI installieren (winget)", action: "launch_gh_install", primary: true });
     else if (!diag.ghAuthenticated) actions.push({ label: "GitHub-Anmeldung starten", action: "launch_gh_auth", primary: true });
-    if (!diag.androidStudioPath) actions.push({ label: "Pfade oeffnen", action: "switch_tab:paths" });
-    actions.push({ label: "Aenderungen in allen 5 Tools pruefen", action: "inspect_changes" });
+    if (!diag.androidStudioPath) actions.push({ label: "Pfade öffnen", action: "switch_tab:paths" });
+    actions.push({ label: "Änderungen in allen 5 Tools prüfen", action: "inspect_changes" });
     actions.push({ label: "Test-Benachrichtigung senden", action: "test_notification" });
 
     const errCount = diag.issues.filter((i) => i.severity === "err").length;
@@ -424,17 +424,17 @@
     if (!desktop || typeof desktop.agentInspectAllTools !== "function") {
       appendMessage(
         "agent",
-        `<div class="tc-banner warn">Der Live-Aenderungs-Radar mit GitHub-Diffs laeuft in der Windows-Desktop-App.</div>`,
+        `<div class="tc-banner warn">Der Live-Änderungs-Radar mit GitHub-Diffs läuft in der Windows-Desktop-App.</div>`,
         [{ label: "Alle 5 Tools erklaeren", action: "tools_overview" }]
       );
       return;
     }
 
-    appendMessage("agent", `<div class="tc-muted">Pruefe alle 5 FitnessKind-Repositories auf neue Commits, geaenderte Dateien, lokale Aenderungen &amp; Risiken...</div>`);
+    appendMessage("agent", `<div class="tc-muted">Prüfe alle 5 FitnessKind-Repositories auf neue Commits, geänderte Dateien, lokale Änderungen &amp; Risiken...</div>`);
     const res = await desktop.agentInspectAllTools();
     agentState.lastChangeReport = res;
     if (!res || !res.ok) {
-      appendMessage("agent", `<div class="tc-banner err">Aenderungs-Pruefung fehlgeschlagen.</div>`);
+      appendMessage("agent", `<div class="tc-banner err">Änderungs-Prüfung fehlgeschlagen.</div>`);
       return;
     }
 
@@ -444,7 +444,7 @@
     const rowsHtml = res.reports.map((r) => {
       const badgeCls = r.updateAvailable ? "warn" : (r.localExists ? "ok" : "neutral");
       const badgeTxt = r.updateAvailable
-        ? (r.aheadBy > 0 ? `${r.aheadBy} Commit(s) neuer` : "Update verfuegbar")
+        ? (r.aheadBy > 0 ? `${r.aheadBy} Commit(s) neuer` : "Update verfügbar")
         : (r.localExists ? "Aktuell" : "Noch nicht geladen");
       const lastMsg = r.remoteCommits && r.remoteCommits[0]
         ? `${r.remoteCommits[0].sha}: ${r.remoteCommits[0].message}`
@@ -473,21 +473,21 @@
 
     const actions = [];
     if (!res.ghAuthenticated) {
-      actions.push({ label: "GitHub anmelden fuer volle Diffs", action: "show_github_help", primary: true });
+      actions.push({ label: "GitHub anmelden für volle Diffs", action: "show_github_help", primary: true });
     }
     if (outdated.length > 0) {
       actions.push({ label: `Alle aktualisieren (${outdated.length})`, action: "update_all", primary: res.ghAuthenticated });
     }
     outdated.slice(0, 3).forEach((r) => {
-      actions.push({ label: `${r.repo} oeffnen (aktualisiert)`, action: "open_tool:" + r.id });
+      actions.push({ label: `${r.repo} öffnen (aktualisiert)`, action: "open_tool:" + r.id });
     });
     actions.push({ label: "Ansicht live abgleichen", action: "sync_live" });
 
     updateBadges(outdated.length, false);
     appendMessage(
       "agent",
-      `<strong>Aenderungs-Radar fuer alle 5 Tools</strong> <span class="tc-muted">(Quelle: GitHub API &amp; lokales Git · ${esc(res.checkedAt)})</span>
-       <div class="tc-muted" style="margin-top:3px;">${outdated.length} Tool(s) mit Update · ${dirtyTools.length} Tool(s) mit lokalen Aenderungen</div>
+      `<strong>Änderungs-Radar für alle 5 Tools</strong> <span class="tc-muted">(Quelle: GitHub API &amp; lokales Git · ${esc(res.checkedAt)})</span>
+       <div class="tc-muted" style="margin-top:3px;">${outdated.length} Tool(s) mit Update · ${dirtyTools.length} Tool(s) mit lokalen Änderungen</div>
        ${rowsHtml}`,
       actions
     );
@@ -496,7 +496,7 @@
   async function runCodeSearchInAgent(query, toolId) {
     const desktop = getDesktop();
     if (!desktop || typeof desktop.agentSearchLocalCode !== "function") {
-      appendMessage("agent", `<div class="tc-banner warn">Die lokale Code-Suche ueber die 5 Repos ist in der Windows-Desktop-App verfuegbar.</div>`);
+      appendMessage("agent", `<div class="tc-banner warn">Die lokale Code-Suche über die 5 Repos ist in der Windows-Desktop-App verfügbar.</div>`);
       return;
     }
     appendMessage("agent", `<div class="tc-muted">Durchsuche alle lokalen FitnessKind-Projekte nach <code>${esc(query)}</code>...</div>`);
@@ -508,8 +508,8 @@
     if (!res.matches.length) {
       appendMessage(
         "agent",
-        `Keine Treffer fuer <code>${esc(query)}</code> in deinen aktuell heruntergeladenen Repos gefunden (${esc(res.checkedAt)}).
-         <div class="tc-muted" style="margin-top:4px;">Pruefe unter <strong>Tools &amp; Updates</strong>, ob alle 5 Repos lokal geladen sind.</div>`,
+        `Keine Treffer für <code>${esc(query)}</code> in deinen aktuell heruntergeladenen Repos gefunden (${esc(res.checkedAt)}).
+         <div class="tc-muted" style="margin-top:4px;">Prüfe unter <strong>Tools &amp; Updates</strong>, ob alle 5 Repos lokal geladen sind.</div>`,
         [{ label: "Zu Tools & Updates", action: "switch_tab:tools" }]
       );
       return;
@@ -532,7 +532,7 @@
         `<strong>Hilfe zum Anmeldebildschirm</strong>
          <ul style="margin:6px 0 0 18px;padding:0;">
            <li><strong>Studio-Admin:</strong> Melde dich rechts mit dem Admin-Zugang an, um alle 5 Tools, Pfade, Verbindungen und Coding-Nutzer-Anfragen zu verwalten.</li>
-           <li><strong>Coding-Nutzer:</strong> Registriere dich links (Passwort mindestens 6 Zeichen, Gross-/Kleinbuchstaben + Zahl/Sonderzeichen). Danach schaltet dich der Admin frei.</li>
+           <li><strong>Coding-Nutzer:</strong> Registriere dich links (Passwort mindestens 6 Zeichen, Groß-/Kleinbuchstaben + Zahl/Sonderzeichen). Danach schaltet dich der Admin frei.</li>
            <li><strong>App aktualisieren:</strong> Geht schon direkt oben rechts in der Leiste.</li>
          </ul>`,
         [{ label: "GitHub-Anmeldung erklaeren", action: "show_github_help" }]
@@ -547,7 +547,7 @@
        <ul style="margin:6px 0 0 18px;padding:0;">${h.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`,
       [
         { label: "Voll-Diagnose", action: "run_diagnostics", primary: true },
-        { label: "Aenderungen (5 Tools)", action: "inspect_changes" }
+        { label: "Änderungen (5 Tools)", action: "inspect_changes" }
       ]
     );
   }
@@ -562,9 +562,9 @@
     ).join("");
     appendMessage(
       "agent",
-      `<strong>Ueberblick ueber alle 5 FitnessKind-Programme:</strong>${items}`,
+      `<strong>Überblick über alle 5 FitnessKind-Programme:</strong>${items}`,
       [
-        { label: "Aenderungen jetzt pruefen", action: "inspect_changes", primary: true },
+        { label: "Änderungen jetzt prüfen", action: "inspect_changes", primary: true },
         { label: "Alle aktualisieren", action: "update_all" }
       ]
     );
@@ -577,7 +577,7 @@
     const live = (snap.tools || []).find((x) => x.id === toolId);
     const liveLine = live
       ? `<div class="tc-banner ${live.updateAvailable ? "warn" : "ok"}" style="margin:6px 0;">
-           Lokal: <code>${esc(live.localHead || "nicht geladen")}</code> · GitHub (${esc(info.branch)}): <code>${esc(live.remoteHead || "-")}</code> · ${live.updateAvailable ? "Update verfuegbar" : (live.localExists ? "Aktuell" : "Noch nicht geladen")}
+           Lokal: <code>${esc(live.localHead || "nicht geladen")}</code> · GitHub (${esc(info.branch)}): <code>${esc(live.remoteHead || "-")}</code> · ${live.updateAvailable ? "Update verfügbar" : (live.localExists ? "Aktuell" : "Noch nicht geladen")}
          </div>`
       : "";
     appendMessage(
@@ -589,9 +589,9 @@
        <div><strong>Wichtige Dateien:</strong><ul style="margin:4px 0 6px 18px;padding:0;">${info.keyPaths.map((p) => `<li><code>${esc(p)}</code></li>`).join("")}</ul></div>
        <div class="tc-muted"><strong>Tipp:</strong> ${esc(info.tips)}</div>`,
       [
-        { label: `${info.repo} oeffnen`, action: "open_tool:" + toolId, primary: true },
+        { label: `${info.repo} öffnen`, action: "open_tool:" + toolId, primary: true },
         { label: `${info.repo} nur aktualisieren`, action: "update_tool:" + toolId },
-        { label: "Aenderungen pruefen", action: "inspect_changes" }
+        { label: "Änderungen prüfen", action: "inspect_changes" }
       ]
     );
   }
@@ -613,10 +613,10 @@
         appendMessage(
           "agent",
           `<div class="tc-banner ok">${esc(res.message)}</div>
-           <p class="tc-muted">Sobald du im Browser bestaetigt hast, klicke unten auf <strong>Verbindung pruefen &amp; Update starten</strong>.</p>`,
+           <p class="tc-muted">Sobald du im Browser bestätigt hast, klicke unten auf <strong>Verbindung prüfen &amp; Update starten</strong>.</p>`,
           [
-            { label: "github.com/login/device oeffnen", action: "open_ext:https://github.com/login/device" },
-            { label: "Verbindung pruefen & Update starten", action: "check_gh_and_update", primary: true }
+            { label: "github.com/login/device öffnen", action: "open_ext:https://github.com/login/device" },
+            { label: "Verbindung prüfen & Update starten", action: "check_gh_and_update", primary: true }
           ]
         );
       } else if (res && res.ghInstalled === false) {
@@ -625,7 +625,7 @@
           `<div class="tc-banner warn">${esc(res.error)}</div>`,
           [
             { label: "GitHub CLI jetzt installieren (winget)", action: "launch_gh_install", primary: true },
-            { label: "cli.github.com oeffnen", action: "open_ext:https://cli.github.com/" }
+            { label: "cli.github.com öffnen", action: "open_ext:https://cli.github.com/" }
           ]
         );
       } else {
@@ -638,8 +638,8 @@
       const res = bridge.triggerGhInstall ? await bridge.triggerGhInstall(null) : null;
       appendMessage(
         "agent",
-        `<div class="tc-banner ${res && res.ok ? "ok" : "warn"}">${esc(res?.message || res?.error || "Bitte GitHub CLI ueber cli.github.com installieren.")}</div>`,
-        [{ label: "cli.github.com oeffnen", action: "open_ext:https://cli.github.com/" }]
+        `<div class="tc-banner ${res && res.ok ? "ok" : "warn"}">${esc(res?.message || res?.error || "Bitte GitHub CLI über cli.github.com installieren.")}</div>`,
+        [{ label: "cli.github.com öffnen", action: "open_ext:https://cli.github.com/" }]
       );
       return;
     }
@@ -658,7 +658,7 @@
     if (act === "update_all") {
       if (bridge.switchTab) bridge.switchTab("tools");
       if (bridge.handleUpdateAllTools) bridge.handleUpdateAllTools();
-      appendMessage("agent", `<div class="tc-banner ok">Warteschlange fuer <strong>Alle aktualisieren</strong> wurde gestartet! Du siehst den Live-Fortschritt direkt auf der Startseite.</div>`);
+      appendMessage("agent", `<div class="tc-banner ok">Warteschlange für <strong>Alle aktualisieren</strong> wurde gestartet! Du siehst den Live-Fortschritt direkt auf der Startseite.</div>`);
       return;
     }
 
@@ -696,7 +696,7 @@
       const tid = act.slice("open_tool:".length);
       if (bridge.switchTab) bridge.switchTab("tools");
       if (bridge.handleUpdateAndOpenTool) bridge.handleUpdateAndOpenTool(tid, false);
-      appendMessage("agent", `<div class="tc-banner ok"><strong>${esc(tid)}</strong> wird geprueft/aktualisiert und direkt geoeffnet.</div>`);
+      appendMessage("agent", `<div class="tc-banner ok"><strong>${esc(tid)}</strong> wird geprüft/aktualisiert und direkt geöffnet.</div>`);
       return;
     }
 
@@ -745,10 +745,10 @@
       appendMessage(
         "agent",
         `<strong>Update-Warteschlange &amp; „Alle aktualisieren“</strong>
-         <p style="margin:6px 0;">Mit <strong>Alle aktualisieren</strong> werden alle ausstehenden Programme geordnet nacheinander ueber die FIFO-Warteschlange aktualisiert (inkl. Live-Ladebalken pro App und automatischem Backup). Together Coding wird dabei automatisch als Letztes aktualisiert.</p>`,
+         <p style="margin:6px 0;">Mit <strong>Alle aktualisieren</strong> werden alle ausstehenden Programme geordnet nacheinander über die FIFO-Warteschlange aktualisiert (inkl. Live-Ladebalken pro App und automatischem Backup). Together Coding wird dabei automatisch als Letztes aktualisiert.</p>`,
         [
           { label: "Alle aktualisieren jetzt starten", action: "update_all", primary: true },
-          { label: "Aenderungen vorher ansehen", action: "inspect_changes" }
+          { label: "Änderungen vorher ansehen", action: "inspect_changes" }
         ]
       );
       return;
@@ -769,8 +769,8 @@
         "agent",
         `<strong>Windows-Benachrichtigungen &amp; neustartfreier Live-Abgleich</strong>
          <ul style="margin:6px 0 0 18px;padding:0;">
-           <li>Together Coding meldet neue Updates fuer alle 5 Tools automatisch ueber das Windows-Infocenter (duplikatfrei pro Commit-SHA).</li>
-           <li>Nach jedem Update aktualisiert Together Coding alle Staende, Commit-SHAs und gruenen <strong>Oeffnen</strong>-Buttons sofort live ohne Neustart.</li>
+           <li>Together Coding meldet neue Updates für alle 5 Tools automatisch über das Windows-Infocenter (duplikatfrei pro Commit-SHA).</li>
+           <li>Nach jedem Update aktualisiert Together Coding alle Staende, Commit-SHAs und grünen <strong>Öffnen</strong>-Buttons sofort live ohne Neustart.</li>
          </ul>`,
         [
           { label: "Test-Benachrichtigung senden", action: "test_notification", primary: true },
@@ -804,7 +804,7 @@
         html,
         [
           { label: `Im Code nach "${firstKey}" suchen`, action: "search_code:" + firstKey, primary: true },
-          { label: "Aenderungen (5 Tools) pruefen", action: "inspect_changes" }
+          { label: "Änderungen (5 Tools) prüfen", action: "inspect_changes" }
         ]
       );
       return;
@@ -819,17 +819,17 @@
 
     appendMessage(
       "agent",
-      `Ich helfe dir gern im gesamten Together Coding und fuer alle 5 FitnessKind-Tools! Probiere zum Beispiel:
+      `Ich helfe dir gern im gesamten Together Coding und für alle 5 FitnessKind-Tools! Probiere zum Beispiel:
        <ul style="margin:6px 0 0 18px;padding:0;">
-         <li><strong>„Voll-Diagnose“</strong> — prueft GitHub, Git, Node, Pfade, Cloud &amp; alle 5 Repos live</li>
-         <li><strong>„Was hat sich geaendert?“</strong> — zeigt echte Commits, geaenderte Dateien &amp; Neustart-Risiken</li>
-         <li><strong>„GitHub anmelden“</strong> — startet den 1-Klick-Assistenten fuer <code>gh auth login --web</code></li>
+         <li><strong>„Voll-Diagnose“</strong> — prüft GitHub, Git, Node, Pfade, Cloud &amp; alle 5 Repos live</li>
+         <li><strong>„Was hat sich geändert?“</strong> — zeigt echte Commits, geänderte Dateien &amp; Neustart-Risiken</li>
+         <li><strong>„GitHub anmelden“</strong> — startet den 1-Klick-Assistenten für <code>gh auth login --web</code></li>
          <li><strong>„suche Briefkopf“</strong> oder <strong>„suche RFID“</strong> — durchsucht alle 5 lokalen Repos</li>
-         <li><strong>„Oeffne Studiomanager“</strong> oder <strong>„Alle aktualisieren“</strong> — fuehrt Aktionen direkt aus</li>
+         <li><strong>„Öffne Studiomanager“</strong> oder <strong>„Alle aktualisieren“</strong> — führt Aktionen direkt aus</li>
        </ul>`,
       [
         { label: "Voll-Diagnose", action: "run_diagnostics", primary: true },
-        { label: "Aenderungen (5 Tools)", action: "inspect_changes" },
+        { label: "Änderungen (5 Tools)", action: "inspect_changes" },
         { label: "Alle 5 Tools erklaeren", action: "tools_overview" }
       ]
     );
@@ -867,7 +867,7 @@
   async function saveCurrentAgentSession(exportPdf) {
     const msgs = agentState.currentMessages || [];
     if (!msgs.length) {
-      if (exportPdf) showHistoryStatus("Noch keine Agent-Nachrichten fuer ein Backup vorhanden.", "warn");
+      if (exportPdf) showHistoryStatus("Noch keine Agent-Nachrichten für ein Backup vorhanden.", "warn");
       return null;
     }
     const title = agentState.currentSessionTitle || `Coding-Agent Verlauf (${agentState.currentSessionCreatedAt || nowBerlin()})`;
@@ -911,7 +911,7 @@
     agentState.historyItems = arr;
     agentState.historyLoadedAt = nowBerlin();
     if (exportPdf) {
-      showHistoryStatus("Verlauf lokal im Browser gesichert (fuer echte PDF-Dateien Windows-Desktop-App nutzen).", "ok");
+      showHistoryStatus("Verlauf lokal im Browser gesichert (für echte PDF-Dateien Windows-Desktop-App nutzen).", "ok");
     }
     renderHistoryView();
     return { ok: true, entry: session, items: arr };
@@ -925,7 +925,7 @@
         showHistoryStatus("Synchronisiere Agent-Historie & PDF-Berichte von GitHub...", "info");
         res = await desktop.historySyncGitHub();
         if (res && res.ok) {
-          showHistoryStatus(`Agent-Historie von GitHub synchronisiert (${(res.items || []).length} Verlaeufe).`, "ok");
+          showHistoryStatus(`Agent-Historie von GitHub synchronisiert (${(res.items || []).length} Verläufe).`, "ok");
         } else if (res && res.error) {
           showHistoryStatus(res.error, "warn");
         }
@@ -990,7 +990,7 @@
     const meta = $("tcHistoryMeta");
     if (meta) {
       const pdfCount = (agentState.historyItems || []).filter((x) => x && (x.pdfFile || x.pdfPath)).length;
-      meta.textContent = `Verlaeufe: ${total} · PDFs: ${pdfCount} · Quelle: Lokales Backup & GitHub agent-history · Stand: ${agentState.historyLoadedAt || nowBerlin()}`;
+      meta.textContent = `Verläufe: ${total} · PDFs: ${pdfCount} · Quelle: Lokales Backup & GitHub agent-history · Stand: ${agentState.historyLoadedAt || nowBerlin()}`;
     }
 
     const listEl = $("tcHistoryList");
@@ -998,7 +998,7 @@
 
     const filtered = getFilteredHistoryItems();
     if (!filtered.length) {
-      listEl.innerHTML = `<div class="tc-muted" style="padding:12px;">Keine passenden Verlaeufe gefunden (0 · Stand: ${esc(nowBerlin())}).</div>`;
+      listEl.innerHTML = `<div class="tc-muted" style="padding:12px;">Keine passenden Verläufe gefunden (0 · Stand: ${esc(nowBerlin())}).</div>`;
       renderHistoryDetail(null);
       return;
     }
@@ -1036,7 +1036,7 @@
     if (!hdr || !thread) return;
 
     if (!item) {
-      hdr.innerHTML = `<div class="tc-muted">Waehle links einen Verlauf oder PDF-Bericht aus.</div>`;
+      hdr.innerHTML = `<div class="tc-muted">Wähle links einen Verlauf oder PDF-Bericht aus.</div>`;
       thread.innerHTML = "";
       return;
     }
@@ -1054,10 +1054,10 @@
           <div class="tc-muted">${esc(item.createdAt || "-")} · Quelle: ${isGh ? "GitHub agent-history (Anti-Gravity Bericht)" : "Lokales Coding-Agent Backup"}</div>
         </div>
         <div class="tc-row">
-          ${hasPdf ? `<button class="tc-btn primary" type="button" data-hist-open-pdf="${esc(item.id)}">PDF oeffnen${sizeKb ? " (" + esc(sizeKb) + ")" : ""}</button>` : ""}
+          ${hasPdf ? `<button class="tc-btn primary" type="button" data-hist-open-pdf="${esc(item.id)}">PDF öffnen${sizeKb ? " (" + esc(sizeKb) + ")" : ""}</button>` : ""}
           <button class="tc-btn" type="button" data-hist-export-pdf="${esc(item.id)}">Als PDF exportieren</button>
           <button class="tc-btn" type="button" data-hist-continue="${esc(item.id)}">Im Agent weiterfragen</button>
-          ${!isGh ? `<button class="tc-btn" type="button" data-hist-delete="${esc(item.id)}">Loeschen</button>` : ""}
+          ${!isGh ? `<button class="tc-btn" type="button" data-hist-delete="${esc(item.id)}">Löschen</button>` : ""}
         </div>
       </div>
       ${(repos.length || commits.length) ? `<div class="tc-row">
@@ -1108,12 +1108,12 @@
     if (!item) return;
     const desktop = getDesktop();
     if (desktop && typeof desktop.historyOpenPdf === "function") {
-      showHistoryStatus("Oeffne PDF-Zusammenfassung...", "info");
+      showHistoryStatus("Öffne PDF-Zusammenfassung...", "info");
       const res = await desktop.historyOpenPdf({ itemId: item.id, pdfFile: item.pdfFile, pdfPath: item.pdfPath });
       if (res && res.ok) {
-        showHistoryStatus(`PDF geoeffnet (${res.openedPath}).`, "ok");
+        showHistoryStatus(`PDF geöffnet (${res.openedPath}).`, "ok");
       } else {
-        showHistoryStatus(res?.error || "PDF konnte nicht geoeffnet werden.", "err");
+        showHistoryStatus(res?.error || "PDF konnte nicht geöffnet werden.", "err");
       }
     } else if (item.pdfFile) {
       window.open("../agent-history/" + item.pdfFile, "_blank", "noopener");
@@ -1123,13 +1123,13 @@
   async function exportHistoryPdf(itemId) {
     const desktop = getDesktop();
     if (!desktop || typeof desktop.historyExportPdf !== "function") {
-      showHistoryStatus("PDF-Export benoetigt die Windows-Desktop-App.", "warn");
+      showHistoryStatus("PDF-Export benötigt die Windows-Desktop-App.", "warn");
       return;
     }
     showHistoryStatus("Erzeuge PDF aus diesem Verlauf...", "info");
     const res = await desktop.historyExportPdf({ sessionId: itemId });
     if (res && res.ok) {
-      showHistoryStatus(`PDF erfolgreich erstellt & geoeffnet (${res.pdfFile}).`, "ok");
+      showHistoryStatus(`PDF erfolgreich erstellt & geöffnet (${res.pdfFile}).`, "ok");
       await refreshHistory(false);
     } else {
       showHistoryStatus(res?.error || "PDF-Export fehlgeschlagen.", "err");
@@ -1229,7 +1229,7 @@
       $("tcBtnImportHistoryPdf").addEventListener("click", async () => {
         const desktop = getDesktop();
         if (!desktop || typeof desktop.historyImportPdf !== "function") {
-          showHistoryStatus("PDF-Import ist in der Windows-Desktop-App verfuegbar.", "warn");
+          showHistoryStatus("PDF-Import ist in der Windows-Desktop-App verfügbar.", "warn");
           return;
         }
         const res = await desktop.historyImportPdf();
@@ -1291,8 +1291,8 @@
         const item = (agentState.historyItems || []).find((x) => x && x.id === id);
         openDrawer();
         if (item) {
-          appendMessage("agent", `<strong>Kontext geladen:</strong> ${esc(item.title)}<div class="tc-muted" style="margin-top:4px;">${esc(item.summary || "")}</div><div style="margin-top:4px;">Was moechtest du dazu pruefen oder ausfuehren?</div>`, [
-            { label: "Aenderungen (5 Tools) pruefen", action: "inspect_changes", primary: true },
+          appendMessage("agent", `<strong>Kontext geladen:</strong> ${esc(item.title)}<div class="tc-muted" style="margin-top:4px;">${esc(item.summary || "")}</div><div style="margin-top:4px;">Was möchtest du dazu prüfen oder ausführen?</div>`, [
+            { label: "Änderungen (5 Tools) prüfen", action: "inspect_changes", primary: true },
             { label: "Voll-Diagnose", action: "run_diagnostics" }
           ], { skipRecord: true });
         }

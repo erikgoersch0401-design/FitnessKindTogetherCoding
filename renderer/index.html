@@ -13,14 +13,14 @@
       <img src="app-icon.png" alt="FitnessKind" style="width:42px;height:42px;border-radius:10px;object-fit:cover;display:block;flex:0 0 auto;" />
       <div>
         <h1>FitnessKind Together Coding</h1>
-        <div id="tcStandBar" class="tc-stand-bar">Stand: 18.12.2026 23:06 Uhr MEZ · v1.0.0 · Bereit</div>
+        <div id="tcStandBar" class="tc-stand-bar">Zuletzt aktualisiert: 18.12.2026 23:36 Uhr MEZ · v1.0.0 · Bereit</div>
       </div>
     </div>
     <div class="tc-row">
-      <button id="tcBtnOpenAgentTop" class="tc-btn dark" type="button" title="Oeffnet den FitnessKind Coding-Agent fuer Hilfe, Diagnose & Aenderungs-Radar">
+      <button id="tcBtnOpenAgentTop" class="tc-btn dark" type="button" title="Öffnet den FitnessKind Coding-Agent für Hilfe, Diagnose & Änderungs-Radar">
         Coding-Agent <span id="tcAgentTopBadge" class="tc-badge warn tc-hidden" style="margin-left:6px;">0</span>
       </button>
-      <button id="tcBtnSelfUpdate" class="tc-btn primary" type="button" title="Prueft und installiert neue Updates fuer Together Coding">
+      <button id="tcBtnSelfUpdate" class="tc-btn primary" type="button" title="Prüft und installiert neue Updates für Together Coding">
         App aktualisieren <span id="tcSelfUpdateBadge" class="tc-badge warn tc-hidden" style="margin-left:6px;">Neu</span>
       </button>
       <div id="tcUserChip" class="tc-user-chip">
@@ -38,16 +38,16 @@
     <section id="tcAuthGate">
       <div class="tc-banner info">
         <strong>Strikte Trennung (Datenschutz &amp; Sicherheit):</strong>
-        Coding-Nutzer sind ausschliesslich fuer <strong>FitnessKind Together Coding</strong> isoliert und erhalten
+        Coding-Nutzer sind ausschließlich für <strong>FitnessKind Together Coding</strong> isoliert und erhalten
         <strong>keinen Zugriff</strong> auf Kunden, Tickets, Finanzen, SEPA-Daten oder den Studiomanager.
-        Neu registrierte Coding-Nutzer starten gesperrt und muessen zuerst von einem Studio-Admin freigeschaltet werden.
+        Neu registrierte Coding-Nutzer starten gesperrt und müssen zuerst von einem Studio-Admin freigeschaltet werden.
       </div>
 
       <div class="tc-auth-grid">
         <!-- Coding-Nutzer Anmeldung -->
         <div class="tc-card">
           <h2>Coding-Nutzer anmelden</h2>
-          <p class="tc-muted">Fuer freigeschaltete Entwickler und Team-Mitglieder.</p>
+          <p class="tc-muted">Für freigeschaltete Entwickler und Team-Mitglieder.</p>
           <div class="tc-field">
             <label for="tcLoginEmail">E-Mail oder Benutzername</label>
             <input id="tcLoginEmail" class="tc-input" type="text" placeholder="dev@beispiel.de" autocomplete="username" />
@@ -69,7 +69,7 @@
         <div class="tc-card">
           <h2>Neuen Coding-Nutzer registrieren</h2>
           <p class="tc-muted">
-            Passwort-Regel: mindestens 6 Zeichen, Grossbuchstabe, Kleinbuchstabe, Zahl oder Sonderzeichen, Wiederholung muss passen.
+            Passwort-Regel: mindestens 6 Zeichen, Großbuchstabe, Kleinbuchstabe, Zahl oder Sonderzeichen, Wiederholung muss passen.
           </p>
           <div class="tc-field">
             <label for="tcRegName">Anzeigename</label>
@@ -93,7 +93,7 @@
               <button class="tc-pw-eye" type="button" data-eye-for="tcRegPasswordRepeat" aria-label="Passwort anzeigen"></button>
             </div>
           </div>
-          <div id="tcRegRuleHint" class="tc-muted" style="margin-bottom:8px;">Status: Passwort noch nicht geprueft.</div>
+          <div id="tcRegRuleHint" class="tc-muted" style="margin-bottom:8px;">Status: Passwort noch nicht geprüft.</div>
           <button id="tcBtnCodingRegister" class="tc-btn dark" type="button">Coding-Nutzer anlegen (wartet auf Freischaltung)</button>
           <div id="tcRegStatus" class="tc-muted" style="margin-top:8px;"></div>
         </div>
@@ -102,7 +102,7 @@
         <div class="tc-card">
           <h2>Admin-Anmeldung (Freischaltung &amp; Rechte)</h2>
           <p class="tc-muted">
-            Studio-Admins (<code>webtool_admins</code>) koennen Coding-Nutzer freischalten, sperren und Rechte vergeben
+            Studio-Admins (<code>webtool_admins</code>) können Coding-Nutzer freischalten, sperren und Rechte vergeben
             (<code>only_download</code>, <code>update</code>, <code>upload_packages</code>, <code>admin</code>).
           </p>
           <div class="tc-field">
@@ -150,7 +150,7 @@
             </div>
             <div class="tc-row">
               <button id="tcBtnUpdateAll" class="tc-btn primary" type="button">Alle aktualisieren</button>
-              <button id="tcBtnCheckNow" class="tc-btn" type="button">Stand jetzt pruefen</button>
+              <button id="tcBtnCheckNow" class="tc-btn" type="button">Stand jetzt prüfen</button>
               <button id="tcBtnShowHowTo" class="tc-btn" type="button">So startest du es</button>
             </div>
           </div>
@@ -172,13 +172,13 @@
         <div class="tc-card" style="padding:14px;">
           <div class="tc-row" style="justify-content:space-between; margin-bottom:10px;">
             <div>
-              <h2>Agent-Historie Backup &amp; PDF-Verlaeufe (Chat-Manager-Ansicht)</h2>
+              <h2>Agent-Historie Backup &amp; PDF-Verläufe (Chat-Manager-Ansicht)</h2>
               <div id="tcHistoryMeta" class="tc-muted">Quelle: Lokales Backup &amp; GitHub agent-history</div>
             </div>
             <div class="tc-row">
               <button id="tcBtnBackupAgentNow" class="tc-btn primary" type="button">Aktuellen Agent-Chat als Backup + PDF sichern</button>
               <button id="tcBtnSyncHistoryGh" class="tc-btn" type="button">Von GitHub synchronisieren</button>
-              <button id="tcBtnImportHistoryPdf" class="tc-btn" type="button">PDF hinzufuegen</button>
+              <button id="tcBtnImportHistoryPdf" class="tc-btn" type="button">PDF hinzufügen</button>
               <button id="tcBtnOpenHistoryDir" class="tc-btn" type="button">Backup-Ordner</button>
             </div>
           </div>
@@ -186,7 +186,7 @@
           <div class="tc-chatmgr-shell">
             <div class="tc-chatmgr-sidebar">
               <div class="tc-chatmgr-search-wrap">
-                <input id="tcHistorySearch" class="tc-input" type="text" placeholder="Verlaeufe, Commits, Dateien oder PDFs suchen..." />
+                <input id="tcHistorySearch" class="tc-input" type="text" placeholder="Verläufe, Commits, Dateien oder PDFs suchen..." />
                 <div id="tcHistoryFilterRow" class="tc-row" style="margin-top:8px;">
                   <button class="tc-agent-chip active" type="button" data-hist-filter="all">Alle</button>
                   <button class="tc-agent-chip" type="button" data-hist-filter="github">PDF-Berichte (GitHub)</button>
@@ -198,7 +198,7 @@
             </div>
             <div class="tc-chatmgr-main">
               <div id="tcHistoryDetailHeader" class="tc-chatmgr-detail-hdr">
-                <div class="tc-muted">Waehle links einen Verlauf oder PDF-Bericht aus.</div>
+                <div class="tc-muted">Wähle links einen Verlauf oder PDF-Bericht aus.</div>
               </div>
               <div id="tcHistoryDetailThread" class="tc-chatmgr-thread"></div>
             </div>
@@ -212,7 +212,7 @@
           <h2>Freigegebene PC-Suche nach Programmen &amp; Ordnern</h2>
           <div class="tc-banner warn">
             <strong>Datenschutz-Regel:</strong> Together Coding durchsucht deinen PC <strong>niemals heimlich</strong>.
-            Die Suche laeuft ausschliesslich nach deiner ausdruecklichen Zustimmung und nur in den von dir gewaehlten Ordnern.
+            Die Suche läuft ausschließlich nach deiner ausdrücklichen Zustimmung und nur in den von dir gewählten Ordnern.
             Jeder gefundene Pfad bleibt manuell bearbeitbar.
           </div>
           <div class="tc-field">
@@ -220,10 +220,10 @@
             <textarea id="tcApprovedRoots" class="tc-textarea" rows="3" placeholder="z. B. C:\FitnessKind oder C:\Program Files\Android"></textarea>
           </div>
           <div class="tc-row" style="margin-bottom:12px;">
-            <button id="tcBtnAddScanRoot" class="tc-btn" type="button">Ordner hinzufuegen</button>
+            <button id="tcBtnAddScanRoot" class="tc-btn" type="button">Ordner hinzufügen</button>
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;">
               <input id="tcScanConsentCheckbox" type="checkbox" />
-              Ich gebe die oben genannten Ordner ausdruecklich fuer diese einmalige Suche frei.
+              Ich gebe die oben genannten Ordner ausdrücklich für diese einmalige Suche frei.
             </label>
             <button id="tcBtnRunScan" class="tc-btn primary" type="button">Freigegebene Suche starten</button>
           </div>
@@ -231,10 +231,10 @@
 
           <h3>Erkannte &amp; bearbeitbare Pfade</h3>
           <div class="tc-field">
-            <label for="tcPathWorkspace">Standard-Zielordner fuer Downloads / Projekte</label>
+            <label for="tcPathWorkspace">Standard-Zielordner für Downloads / Projekte</label>
             <div class="tc-row">
               <input id="tcPathWorkspace" class="tc-input" style="flex:1;" type="text" />
-              <button class="tc-btn" type="button" data-pick-for="tcPathWorkspace">Waehlen</button>
+              <button class="tc-btn" type="button" data-pick-for="tcPathWorkspace">Wählen</button>
             </div>
           </div>
           <div class="tc-field">
@@ -264,7 +264,7 @@
               Nutzt den offiziellen GitHub-Login (GitHub CLI <code>gh auth login</code> / OAuth Device Flow).
               <strong>Es wird kein GitHub-Passwort in Together Coding gespeichert.</strong>
             </p>
-            <div id="tcGhStatusBox" class="tc-banner warn">Status wird geprueft...</div>
+            <div id="tcGhStatusBox" class="tc-banner warn">Status wird geprüft...</div>
             <div class="tc-field">
               <label for="tcGithubOwner">GitHub-Konto / Organisation</label>
               <input id="tcGithubOwner" class="tc-input" type="text" value="erikgoersch0401-design" />
@@ -272,20 +272,20 @@
             <div class="tc-row" style="margin-bottom:10px;">
               <button id="tcBtnLaunchGhAuth" class="tc-btn primary" type="button">GitHub-Anmeldung starten (gh auth login --web)</button>
               <button id="tcBtnCheckGh" class="tc-btn" type="button">GitHub-Verbindung testen</button>
-              <button id="tcBtnGhGuide" class="tc-btn" type="button">Vollstaendige Anleitung</button>
+              <button id="tcBtnGhGuide" class="tc-btn" type="button">Vollständige Anleitung</button>
             </div>
             <div class="tc-row" style="margin-bottom:10px;">
-              <button id="tcBtnOpenGhDevice" class="tc-btn" type="button">Code-Seite oeffnen (github.com/login/device)</button>
+              <button id="tcBtnOpenGhDevice" class="tc-btn" type="button">Code-Seite öffnen (github.com/login/device)</button>
               <button id="tcBtnLaunchGhInstall" class="tc-btn" type="button">GitHub CLI installieren (winget)</button>
-              <button id="tcBtnOpenGhCliSite" class="tc-btn" type="button">cli.github.com oeffnen</button>
+              <button id="tcBtnOpenGhCliSite" class="tc-btn" type="button">cli.github.com öffnen</button>
             </div>
             <div id="tcGhActionFeedback" class="tc-muted" style="margin-bottom:8px;"></div>
             <div class="tc-banner info" style="margin-bottom:0;">
               <strong>So meldest du dich einmalig an (ca. 30 Sekunden):</strong>
               <ol style="margin:6px 0 0 18px; padding:0;">
-                <li>Klicke oben auf <strong>GitHub-Anmeldung starten</strong> (oeffnet PowerShell mit <code>gh auth login --web</code>).</li>
-                <li>Im Fenster den 8-stelligen Einmal-Code kopieren und <strong>Enter</strong> druecken (oeffnet <code>https://github.com/login/device</code>).</li>
-                <li>Im Browser mit deinem GitHub-Konto anmelden und den Code bestaetigen.</li>
+                <li>Klicke oben auf <strong>GitHub-Anmeldung starten</strong> (öffnet PowerShell mit <code>gh auth login --web</code>).</li>
+                <li>Im Fenster den 8-stelligen Einmal-Code kopieren und <strong>Enter</strong> drücken (öffnet <code>https://github.com/login/device</code>).</li>
+                <li>Im Browser mit deinem GitHub-Konto anmelden und den Code bestätigen.</li>
                 <li>Danach hier auf <strong>GitHub-Verbindung testen</strong> klicken — automatische Updates sind sofort frei!</li>
               </ol>
             </div>
@@ -294,7 +294,7 @@
           <div class="tc-card">
             <h2>Firebase Cloud Connection-Tool</h2>
             <p class="tc-muted">
-              Speichert die lokale Cloud-Konfiguration ausschliesslich lokal in <code>renderer/cloud-config.local.js</code>
+              Speichert die lokale Cloud-Konfiguration ausschließlich lokal in <code>renderer/cloud-config.local.js</code>
               (gitignored — niemals im Repo).
             </p>
             <div id="tcCloudStatusBox" class="tc-banner warn">Bereit — Live-Verbindung braucht Einrichtung (cloud-config.local.js).</div>
@@ -308,14 +308,14 @@
             </div>
             <div id="tcCloudSaveStatus" class="tc-muted" style="margin-top:8px;"></div>
             <details style="margin-top:10px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:12.5px;line-height:1.5;color:#1e293b;">
-              <summary style="cursor:pointer;font-weight:700;color:#0f172a;">Wo finde ich die Firebase-Werte &amp; den API-Key? (Anleitung, Direktlinks &amp; Gueltigkeit)</summary>
+              <summary style="cursor:pointer;font-weight:700;color:#0f172a;">Wo finde ich die Firebase-Werte &amp; den API-Key? (Anleitung, Direktlinks &amp; Gültigkeit)</summary>
               <ol style="margin:8px 0 6px 18px;padding:0;">
-                <li>Firebase Console oeffnen: <a href="https://console.firebase.google.com/project/fitnessapp-c2e81/settings/general" target="_blank" rel="noopener noreferrer" style="color:#dc2626;font-weight:600;">Projekteinstellungen (fitnessapp-c2e81)</a>.</li>
+                <li>Firebase Console öffnen: <a href="https://console.firebase.google.com/project/fitnessapp-c2e81/settings/general" target="_blank" rel="noopener noreferrer" style="color:#dc2626;font-weight:600;">Projekteinstellungen (fitnessapp-c2e81)</a>.</li>
                 <li>Im Reiter <strong>Allgemein</strong> nach unten zu <strong>Meine Apps</strong> (Web-App) scrollen und <code>apiKey</code> (<code>AIza...</code>), <code>projectId</code>, <code>authDomain</code>, <code>storageBucket</code> und <code>appId</code> kopieren.</li>
-                <li>Alle Werte oben einfuegen und auf <strong>Lokal speichern &amp; testen</strong> klicken (gespeichert in <code>%APPDATA%\FitnessKind Together Coding\cloud-config.local.json</code>, niemals im Git-Repo).</li>
+                <li>Alle Werte oben einfügen und auf <strong>Lokal speichern &amp; testen</strong> klicken (gespeichert in <code>%APPDATA%\FitnessKind Together Coding\cloud-config.local.json</code>, niemals im Git-Repo).</li>
               </ol>
               <div style="color:#475569;font-size:12px;">
-                <strong>Verlaengerung &amp; Gueltigkeit:</strong> Der Firebase Web API-Key laeuft nicht automatisch ab. Bei Sperrung oder Rotation unter <a href="https://console.cloud.google.com/apis/credentials?project=fitnessapp-c2e81" target="_blank" rel="noopener noreferrer" style="color:#dc2626;font-weight:600;">Google Cloud Anmeldedaten</a> pruefen oder neu erstellen.
+                <strong>Verlängerung &amp; Gültigkeit:</strong> Der Firebase Web API-Key läuft nicht automatisch ab. Bei Sperrung oder Rotation unter <a href="https://console.cloud.google.com/apis/credentials?project=fitnessapp-c2e81" target="_blank" rel="noopener noreferrer" style="color:#dc2626;font-weight:600;">Google Cloud Anmeldedaten</a> prüfen oder neu erstellen.
               </div>
             </details>
           </div>
@@ -327,7 +327,7 @@
         <div class="tc-card">
           <h2>Zentraler Paket-Speicher (Google Drive, Outlook/OneDrive, Lokaler Ordner)</h2>
           <p class="tc-muted">
-            Speichere gepruefte Tool-Pakete zentral, zeige vorhandene Staende mit Quelle und Zeitpunkt an und stelle sie sicher wieder her.
+            Speichere geprüfte Tool-Pakete zentral, zeige vorhandene Staende mit Quelle und Zeitpunkt an und stelle sie sicher wieder her.
           </p>
           <div class="tc-auth-grid" style="margin-bottom:14px;">
             <div class="tc-card" style="margin-bottom:0;">
@@ -336,7 +336,7 @@
                 <label for="tcPkgLocalDir">Ordnerpfad</label>
                 <div class="tc-row">
                   <input id="tcPkgLocalDir" class="tc-input" style="flex:1;" type="text" />
-                  <button class="tc-btn" type="button" data-pick-for="tcPkgLocalDir">Waehlen</button>
+                  <button class="tc-btn" type="button" data-pick-for="tcPkgLocalDir">Wählen</button>
                 </div>
               </div>
               <span class="tc-badge ok">Aktiv nutzbar im Desktop-Modus</span>
@@ -376,7 +376,7 @@
         <div class="tc-card">
           <h2>Offene Freischaltungs-Anfragen</h2>
           <p class="tc-muted">
-            Sobald eine Anfrage akzeptiert oder gesperrt wird, verschwindet sie sofort aus dieser offenen Liste und wird unten bei den bearbeiteten Nutzern sowie im Audit-Protokoll gefuehrt.
+            Sobald eine Anfrage akzeptiert oder gesperrt wird, verschwindet sie sofort aus dieser offenen Liste und wird unten bei den bearbeiteten Nutzern sowie im Audit-Protokoll geführt.
           </p>
           <div id="tcAdminPendingWrap"></div>
         </div>
@@ -401,17 +401,17 @@
     <div class="tc-modal">
       <div class="tc-modal-header">
         <strong id="tcModalTitle">Hinweis</strong>
-        <button id="tcModalCloseBtn" class="tc-btn" type="button">Schliessen</button>
+        <button id="tcModalCloseBtn" class="tc-btn" type="button">Schließen</button>
       </div>
       <div id="tcModalBody" class="tc-modal-body"></div>
       <div id="tcModalFooter" class="tc-modal-footer">
-        <button id="tcModalOkBtn" class="tc-btn primary" type="button">Schliessen</button>
+        <button id="tcModalOkBtn" class="tc-btn primary" type="button">Schließen</button>
       </div>
     </div>
   </div>
 
   <!-- Immer erreichbarer FitnessKind Coding-Agent (Floating Button + Slide-Over Drawer) -->
-  <button id="tcAgentFab" class="tc-agent-fab" type="button" title="FitnessKind Coding-Agent oeffnen">
+  <button id="tcAgentFab" class="tc-agent-fab" type="button" title="FitnessKind Coding-Agent öffnen">
     Coding-Agent <span id="tcAgentFabBadge" class="tc-badge warn tc-hidden" style="margin-left:6px;">0</span>
   </button>
 
@@ -419,18 +419,18 @@
     <div class="tc-agent-header">
       <div>
         <strong>FitnessKind Coding-Agent</strong>
-        <div id="tcAgentSubtitle" class="tc-muted" style="color:#cbd5e1;">Kennt alle 5 FitnessKind-Tools, erkennt Aenderungen &amp; hilft live</div>
+        <div id="tcAgentSubtitle" class="tc-muted" style="color:#cbd5e1;">Kennt alle 5 FitnessKind-Tools, erkennt Änderungen &amp; hilft live</div>
       </div>
       <div class="tc-row">
         <button id="tcAgentSavePdfBtn" class="tc-btn primary" type="button" style="padding:4px 8px;font-size:11.5px;" title="Aktuellen Agent-Verlauf als Backup & PDF sichern">Backup + PDF</button>
-        <button id="tcAgentOpenHistoryBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Verlaeufe</button>
+        <button id="tcAgentOpenHistoryBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Verläufe</button>
         <button id="tcAgentClearBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Neu</button>
-        <button id="tcAgentCloseBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Schliessen</button>
+        <button id="tcAgentCloseBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Schließen</button>
       </div>
     </div>
     <div id="tcAgentQuickBar" class="tc-agent-quickbar">
       <button class="tc-agent-chip" type="button" data-agent-quick="diagnose">Voll-Diagnose</button>
-      <button class="tc-agent-chip" type="button" data-agent-quick="changes">Aenderungen (5 Tools)</button>
+      <button class="tc-agent-chip" type="button" data-agent-quick="changes">Änderungen (5 Tools)</button>
       <button class="tc-agent-chip" type="button" data-agent-quick="github">GitHub-Login Hilfe</button>
       <button class="tc-agent-chip" type="button" data-agent-quick="update_all">Alle aktualisieren</button>
       <button class="tc-agent-chip" type="button" data-agent-quick="context">Hilfe zu diesem Reiter</button>
@@ -438,7 +438,7 @@
     </div>
     <div id="tcAgentMessages" class="tc-agent-messages"></div>
     <form id="tcAgentForm" class="tc-agent-form">
-      <input id="tcAgentInput" class="tc-input" type="text" placeholder="Frag alles: z.B. 'Was hat sich geaendert?', 'suche Briefkopf', 'GitHub verbinden'..." autocomplete="off" />
+      <input id="tcAgentInput" class="tc-input" type="text" placeholder="Frag alles: z.B. 'Was hat sich geändert?', 'suche Briefkopf', 'GitHub verbinden'..." autocomplete="off" />
       <button id="tcAgentSendBtn" class="tc-btn primary" type="submit">Senden</button>
     </form>
   </aside>
