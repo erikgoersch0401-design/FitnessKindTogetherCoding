@@ -1,5 +1,36 @@
 [
   {
+    "id": "ag_2026_12_18_2255",
+    "title": "Bericht 18.12.2026 · Nahtloser 1-Klick-Updater fuer Together Coding (ohne Neuanmeldung & ohne alte Builds)",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 22:55:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T21:55:00.000Z",
+    "summary": "Alle 4 Ursachen fuer unzuverlaessige Together-Coding-Updates behoben (Commit a32e21d): persistente Login-Sitzung in session.local.json + localStorage (kein Neuanmelden mehr nach Updates), 1-Klick-Silent-Update (/S) mit automatischem Wieder-Oeffnen & gruener Bestaetigung, niemals stilles Laden alter Builds, Loeschen veralteter live-renderer/-Ordner (baseBundledCommit-Pruefung), Ignorieren reiner PDF-/README-Commits, Self-Update-Windows-Benachrichtigung und automatischer CI-Build inkl. build-meta.json im Release v1.0.0.",
+    "repos": [
+      "FitnessKindTogetherCoding"
+    ],
+    "commits": [
+      "a32e21d"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2255.pdf",
+    "pdfSizeBytes": 3664,
+    "driveFileId": "1Skas8KiRvI-gQCzX5GrbbKDt5gBs3lBp",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 22:52 Uhr (Europe/Berlin)",
+        "text": "Together Coding Updater banal einfach & 100% zuverlaessig machen: 1 Klick auf App aktualisieren -> fehlerfrei auf neuester Version nach Wieder-Oeffnen, ohne Neuanmeldung, Aenderungen sofort sichtbar."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 22:55 Uhr (Europe/Berlin)",
+        "text": "Alle 4 Ursachen behoben & gepusht (Commit a32e21d, CI #50396754942):\n- Persistente Sitzung in session.local.json + localStorage statt sessionStorage (kein Neuanmelden nach Updates).\n- 1-Klick Silent-Install (/S) + automatischer Neustart + gruene Bestaetigung.\n- Nie wieder alter Build (|| arr[0] entfernt), veraltete live-renderer/-Reste automatisch geloescht, PDF-Commits loesen keine Update-Schleifen mehr aus.\n- Self-Update-Benachrichtigung pro Commit-SHA + automatischer Windows-CI-Build inkl. build-meta.json in Release v1.0.0."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2248",
     "title": "Bericht 18.12.2026 · WebTool-Feinschliff + Together Coding Direktstart ohne CMD & Plattform-Erkennung",
     "source": "github_report",
