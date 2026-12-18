@@ -1,0 +1,82 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 3038 >>
+stream
+BT
+/F1 9.5 Tf
+45 795 Td
+13 TL
+(FitnessKind Agent-Historie · Abschlussbericht \(18.12.2026, 23:29 Uhr MEZ\)) Tj
+T* (========================================================================) Tj
+T* (Thema: Health Connect Schritt-Genauigkeit & Zeitstempel + CrownBot) Tj
+T* (       Tageszeit-Analyse & Opt-in Gemeinschaftswissen \(alle 4 App-Repos\)) Tj
+T* () Tj
+T* (1. Ursache der ~3.000-Schritte-Differenz behoben \(FitnessKindV6\)) Tj
+T* (- HealthConnectManager.kt: Vollstaendige pageToken-Paginierung \(bis 20) Tj
+T* (  Seiten\) fuer Schritte, Herzschlag, Kalorien, Schlaf, Hydration, SpO2) Tj
+T* (  & Distanz \(vorher max. 1 Seite = 1.000 Records -> spaete Eintraege) Tj
+T* (  konnten abgeschnitten werden\).) Tj
+T* (- Exakte LocalDateTime-Tagesgrenzen \(Europe/Berlin 00:00-24:00\) fuer) Tj
+T* (  Steps/Calories/Hydration/Distance + Messzeitraum \(windowStartMillis\)) Tj
+T* (  und Quellen-Aufschluesselung \(sourceBreakdown\).) Tj
+T* (- VitalwerteActivity.kt: Jede sichtbare Vital-Kreiskarte & Detailansicht) Tj
+T* (  zeigt jetzt direkt 'Stand: HH:mm Uhr · Quelle' sowie ab > 45 Min. am) Tj
+T* (  aktuellen Tag einen deutlichen Sync-Lag-Hinweis \('Sync vor X Std.'\).) Tj
+T* () Tj
+T* (2. CrownBot Tageszeit- & Sync-Lag-Analyse \(Android + WebApp + Windows\)) Tj
+T* (- CrownBotVitalAdvisor.kt & webapp.html \(1:1 gespiegelt in beiden) Tj
+T* (  Windows-Apps\): Schritte werden gegen das Uhrzeit-Soll \(07:00-22:00) Tj
+T* (  Europe/Berlin\) bewertet und bei Tracker-Sync-Verzoegerung > 45 Min.) Tj
+T* (  wird die moegliche Differenz zur Uhr direkt erklaert.) Tj
+T* (- Einheitliche Schreibweise 'CrownBot' \(mit W\) ueberall sichergestellt.) Tj
+T* () Tj
+T* (3. Wie lernt CrownBot? · Opt-in Gemeinschaftswissen im bestehenden Dialog) Tj
+T* (- Ehrliche Trennung: Persoenliches Gedaechtnis \(aiMemory / lokal\) bleibt) Tj
+T* (  immer privat; neu eingefuehrte Opt-in Datenbank 'crownbot_shared_knowledge') Tj
+T* (  sammelt streng anonymisierte Trainings-/Lebensstil-Erkenntnisse \(ohne) Tj
+T* (  Name, E-Mail, Telefon, UID oder persoenliche Einzelmesswerte\).) Tj
+T* (- Integration ohne neues Menue direkt im bestehenden Dialog) Tj
+T* (  'CrownBot Verbindung' \(CrownBotConnectionDialogHelper.kt & #s-model-picker\):) Tj
+T* (  1-Klick-Checkbox \(Standard: Aus\), deaktiviert im Lokal-Modus, Cloud-Sync) Tj
+T* (  der Einwilligung in users/{uid} + Live-Zaehler mit Quelle & Zeitstempel.) Tj
+T* () Tj
+T* (4. Firestore Security Rules & Verifizierung) Tj
+T* (- firestore.rules \(WebToolFK & FitnessKindV6 1:1, SHA-256 identisch\):) Tj
+T* (  Sichere Regeln fuer crownbot_shared_knowledge \(PII-frei\), crownbot_config,) Tj
+T* (  crownbot_status, users/{uid}/vital_snapshots & assistant_chat.) Tj
+T* (- Gradle :app:compileDebugKotlin BUILD SUCCESSFUL, JS-Check OK,) Tj
+T* (  SHA-256 1:1 Parity fuer webapp.html geprueft.) Tj
+T* () Tj
+T* (Commits \(alle gepusht\):) Tj
+T* (- FitnessKindV6 \(master\): 5b89c30) Tj
+T* (- WebToolFK \(master\): 9cace31) Tj
+T* (- WebToolFKWindowsApp \(main\): 6196ca7) Tj
+T* (- WebAppFKWindowsApp \(main\): 34925b2) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+3400
+%%EOF

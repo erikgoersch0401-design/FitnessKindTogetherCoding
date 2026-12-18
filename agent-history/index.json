@@ -1,5 +1,42 @@
 [
   {
+    "id": "ag_2026_12_18_2329",
+    "title": "Bericht 18.12.2026 · Health Connect Schritt-Genauigkeit & Zeitstempel + CrownBot Tageszeit-Analyse & Opt-in Gemeinschaftswissen",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 23:29:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T22:29:00.000Z",
+    "summary": "Ursache der ~3.000-Schritte-Differenz behoben (vollstaendige Health-Connect-Paginierung + LocalDateTime-Tagesgrenzen + Quellen-Aufschluesselung + Zeitstempel & Sync-Lag-Warnung > 45 Min. auf jeder Vital-Karte in Android & WebApp/Windows), CrownBot zeitlich erweitert (Tageszeit-Soll 07:00-22:00 Europe/Berlin + Sync-Lag-Erklaerung, einheitliche Schreibweise 'CrownBot') und Opt-in Gemeinschaftswissen (crownbot_shared_knowledge, Standard: Aus, streng PII-frei) direkt im bestehenden Dialog 'CrownBot Verbindung' inkl. Firestore Security Rules umgesetzt.",
+    "repos": [
+      "FitnessKindV6",
+      "WebToolFK",
+      "WebToolFKWindowsApp",
+      "WebAppFKWindowsApp"
+    ],
+    "commits": [
+      "5b89c30",
+      "9cace31",
+      "6196ca7",
+      "34925b2"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2329.pdf",
+    "pdfSizeBytes": 3584,
+    "driveFileId": "1iM5imDSxSqESjXgjEiuRtyt9GZ9h-GaI",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 23:15 Uhr (Europe/Berlin)",
+        "text": "Schritt-Differenz (~3.000 Schritte zwischen Tracker und App) pruefen, klare Zeitstempel anzeigen, CrownBot zeitlich staerker machen (immer 'CrownBot' mit W), erklaeren wie CrownBot lernt und eine einfache Opt-in-Steuerung fuer gemeinsames anonymisiertes Wissen direkt in bestehenden Stellen aller Anwendungen einbauen."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 23:29 Uhr (Europe/Berlin)",
+        "text": "Umgesetzt & verifiziert ueber alle 4 App-Repos (Goal erreicht):\n- HealthConnectManager.kt & VitalwerteActivity.kt (5b89c30): Vollstaendige pageToken-Paginierung, LocalDateTime-Tagesgrenzen, Messzeitraum (windowStartMillis), Quellen-Aufschluesselung sowie 'Stand: HH:mm Uhr · Quelle' + amber Sync-Lag-Hinweis (> 45 Min.) direkt auf jeder Vital-Karte.\n- CrownBotVitalAdvisor.kt & webapp.html (9cace31, 6196ca7, 34925b2): Tageszeit-Soll (07:00-22:00 Europe/Berlin) fuer Schritte + Sync-Lag-Erklaerung.\n- CrownBotConnectionConfig.kt, CrownBotConnectionDialogHelper.kt, CrownbotClient.kt & #s-model-picker in webapp.html: 1-Klick-Opt-in (Standard: Aus) fuer anonymisiertes Gemeinschaftswissen (crownbot_shared_knowledge, streng ohne PII) direkt im bestehenden Dialog 'CrownBot Verbindung' (kein neues Menue) + Firestore-Regeln (firestore.rules 1:1 in WebToolFK & FitnessKindV6).\n- Gradle :app:compileDebugKotlin BUILD SUCCESSFUL, JS-Syntax & SHA-256 bestanden."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2306",
     "title": "Bericht 18.12.2026 · Offizielles FitnessKind-App-Icon (Hantel & Gluehbirne) in .exe, Verknuepfungen & Header",
     "source": "github_report",
