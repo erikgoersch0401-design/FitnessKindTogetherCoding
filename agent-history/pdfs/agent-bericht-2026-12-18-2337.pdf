@@ -1,0 +1,73 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 2455 >>
+stream
+BT
+/F1 9.5 Tf
+45 795 Td
+13 TL
+(FitnessKind Agent-Historie · Abschlussbericht \(18.12.2026, 23:37 Uhr MEZ\)) Tj
+T* (========================================================================) Tj
+T* (Thema: Together Coding ? Projektspezifische Android-Studio-Erkennung &) Tj
+T* (       Vordergrund-Fokus, echte Umlaute, 'Zuletzt aktualisiert' &) Tj
+T* (       Trainingsplaner-Architekturpruefung) Tj
+T* () Tj
+T* (1. Android Studio Erkennung ohne Doppelstart \(FitnessKindTogetherCoding\)) Tj
+T* (- main.js \(Commit b530321\): Neue Win32-EnumWindows-Pruefung) Tj
+T* (  \(inspectAndroidStudioProjectWindow + collectAndroidProjectMatchNames\)) Tj
+T* (  liest ALLE offenen Fenster aller studio64.exe/studio.exe-Prozesse.) Tj
+T* (- Exakte 3-Wege-Unterscheidung:) Tj
+T* (  \(a\) Genau dieses Projekt \(FitnessKindV6\) bereits geoeffnet -> KEIN) Tj
+T* (      Doppelstart, bestehendes Fenster wird per ShowWindow\(SW_RESTORE\)) Tj
+T* (      + AttachThreadInput + SetForegroundWindow sofort nach vorn geholt.) Tj
+T* (  \(b\) Android Studio laeuft nur mit ANDEREN Projekten -> FitnessKindV6) Tj
+T* (      wird gezielt zusaetzlich in Android Studio geoeffnet.) Tj
+T* (  \(c\) Android Studio laeuft nicht -> regulaerer Start.) Tj
+T* (- renderer/app.js: Live-Badge 'In Android Studio geoeffnet' + smarter) Tj
+T* (  Button 'In Android Studio anzeigen' bzw. Hinweis bei anderem Projekt.) Tj
+T* () Tj
+T* (2. Echte deutsche Umlaute & Kopfzeile 'Zuletzt aktualisiert') Tj
+T* (- Ursache ehrlich benannt: Keine Encoding-Stoerung, sondern im Code) Tj
+T* (  waren UI-Texte noch mit ae/oe/ue geschrieben.) Tj
+T* (- renderer/index.html, renderer/app.js, renderer/agent.js & main.js) Tj
+T* (  durchgaengig auf echte Umlaute \(ä, ö, ü, Ä, Ö, Ü, ß\) umgestellt.) Tj
+T* (- Kopfzeile \(#tcStandBar\) von 'Stand:' auf 'Zuletzt aktualisiert:') Tj
+T* (  umgestellt \(18.12.2026 23:36 Uhr MEZ\).) Tj
+T* (- Alle 4 JS-Dateien per 'node --check' fehlerfrei verifiziert.) Tj
+T* () Tj
+T* (3. Trainingsplaner-Pruefung \(FitnessKindV6\)) Tj
+T* (- Starke Basis \(Room-DB, Auto-Advance, Geraete-Polster, KI-Checks\),) Tj
+T* (  aber klare Struktur-Schwaechen identifiziert: doppelte Erstell-Flows) Tj
+T* (  \(CreateTrainingPlanActivity 841 Z. vs TrainingPlanAssistantActivity) Tj
+T* (  1747 Z.\), pipe-kodierter exercisesJson-String statt typisiertem JSON,) Tj
+T* (  doppelte EditableExercise/machineConfigs & 66KB-Monolith.) Tj
+T* () Tj
+T* (Commit: FitnessKindTogetherCoding \(main\) @ b530321) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2817
+%%EOF

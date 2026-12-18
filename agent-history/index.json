@@ -1,5 +1,36 @@
 [
   {
+    "id": "ag_2026_12_18_2337",
+    "title": "Bericht 18.12.2026 · Together Coding: Android-Studio-Projekterkennung & Fokus, echte Umlaute, 'Zuletzt aktualisiert' & Trainingsplaner-Check",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 23:37:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T22:37:00.000Z",
+    "summary": "Projektspezifische Win32-EnumWindows-Erkennung fuer Android Studio in Together Coding eingebaut (unterscheidet exakt zwischen FitnessKindV6 bereits geoeffnet -> Vordergrund-Fokus ohne Doppelstart vs. Android Studio mit anderem Projekt -> zusaetzlich oeffnen), alle UI-Umlaute echt auf ä/ö/ü/ß umgestellt, Kopfzeile auf 'Zuletzt aktualisiert' geaendert (Commit b530321, CI #50403193729) und den Trainingsplaner in FitnessKindV6 strukturell bewertet.",
+    "repos": [
+      "FitnessKindTogetherCoding"
+    ],
+    "commits": [
+      "b530321"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2337.pdf",
+    "pdfSizeBytes": 3001,
+    "driveFileId": "16LaT7OmuXCylK83OjOKrMMfQqMiByRQJ",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 23:32 Uhr (Europe/Berlin)",
+        "text": "Together Coding soll erkennen, ob FitnessKindV6 bereits in Android Studio geoeffnet ist (und unterscheiden, ob nur andere Projekte offen sind) und statt Doppelstart das Fenster nach vorn holen; Umlaute echt auf ä/ö/ü/ß umstellen; 'Stand' in 'Zuletzt aktualisiert' aendern; Trainingsplaner-Aufbau pruefen."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 23:37 Uhr (Europe/Berlin)",
+        "text": "Umgesetzt & verifiziert (Commit b530321, CI #50403193729):\n- main.js + renderer/app.js: Win32 EnumWindows + SetForegroundWindow-Fokus unterscheidet exakt zwischen (a) FitnessKindV6 bereits offen -> Fokus nach vorn ohne Doppelstart + Badge 'In Android Studio geöffnet' & Button 'In Android Studio anzeigen', (b) anderes Projekt offen -> FitnessKindV6 gezielt zusaetzlich oeffnen, (c) Android Studio aus -> regulaerer Start.\n- renderer/index.html, app.js, agent.js, main.js: Echte deutsche Umlaute durchgehend gesetzt & Kopfzeile auf 'Zuletzt aktualisiert' umgestellt; node --check bestanden.\n- Trainingsplaner in FitnessKindV6 geprueft und konkrete Verbesserungsvorschlaege dokumentiert."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2329",
     "title": "Bericht 18.12.2026 · Health Connect Schritt-Genauigkeit & Zeitstempel + CrownBot Tageszeit-Analyse & Opt-in Gemeinschaftswissen",
     "source": "github_report",
