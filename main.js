@@ -12,7 +12,7 @@ if (process.platform === "win32") {
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 19:45 Uhr MEZ";
+const APP_STAND = "18.12.2026 19:55 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -411,10 +411,25 @@ function readEffectiveBuildMeta() {
   };
 }
 
+function emitToolUpdateProgress(toolId, payload) {
+  if (!toolId) return;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("tc:tool-update-progress", {
+      toolId,
+      percent: Math.max(0, Math.min(100, Number(payload?.percent || 0))),
+      message: String(payload?.message || ""),
+      error: Boolean(payload?.error),
+      done: Boolean(payload?.done),
+      updatedAt: formatBerlinNow()
+    });
+  }
+}
+
 function emitSelfUpdateProgress(payload) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send("tc:self-update-progress", payload);
   }
+  emitToolUpdateProgress("FitnessKindTogetherCoding", payload);
 }
 
 function showWindowsNotification(opts = {}) {
@@ -902,7 +917,72 @@ function resolveAndroidStudioExe(cfg) {
   return "";
 }
 
-async function downloadOrUpdateToolCore(toolId, allowWithBackup) {
+function parseGitProgressLine(chunkText) {
+  const txt = String(chunkText || "");
+  const m = txt.match(/(Counting objects|Compressing objects|Receiving objects|Resolving deltas|Updating files):\s+(\d{1,3})%/i);
+  if (!m) return null;
+  const phase = m[1];
+  const pct = Math.max(0, Math.min(100, Number(m[2])));
+  return { phase, pct };
+}
+
+function execGitWithProgress(args, opts, onProgress) {
+  return new Promise((resolve) => {
+    const timeoutMs = (opts && opts.timeout) || 180000;
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+    let settled = false;
+    let child = null;
+    try {
+      child = spawn("git", args, {
+        cwd: opts && opts.cwd ? opts.cwd : undefined,
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "pipe"]
+      });
+    } catch (err) {
+      return resolve({ ok: false, stdout: "", stderr: err && err.message ? err.message : String(err), code: -1 });
+    }
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try { child.kill(); } catch (_) {}
+    }, timeoutMs);
+
+    const handleChunk = (buf, isErr) => {
+      const str = buf.toString("utf8");
+      if (isErr) stderr += str; else stdout += str;
+      if (typeof onProgress === "function") {
+        const parts = str.split(/[\r\n]+/);
+        for (const p of parts) {
+          const parsed = parseGitProgressLine(p);
+          if (parsed) onProgress(parsed);
+        }
+      }
+    };
+    if (child.stdout) child.stdout.on("data", (b) => handleChunk(b, false));
+    if (child.stderr) child.stderr.on("data", (b) => handleChunk(b, true));
+    child.on("error", (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ ok: false, stdout: stdout.trim(), stderr: (err && err.message) || stderr.trim(), code: -1 });
+    });
+    child.on("close", (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({
+        ok: !timedOut && code === 0,
+        stdout: stdout.trim(),
+        stderr: timedOut ? "Zeitueberschreitung bei Git-Befehl." : stderr.trim(),
+        code: typeof code === "number" ? code : -1
+      });
+    });
+  });
+}
+
+async function downloadOrUpdateToolCore(toolId, allowWithBackup, opts = {}) {
+  const willLaunch = Boolean(opts && opts.willLaunch);
   const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
   if (!tool) return { ok: false, error: "Unbekanntes Tool." };
 
@@ -913,29 +993,58 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup) {
   const repoUrl = `https://github.com/${owner}/${tool.repo}.git`;
 
   if (!fs.existsSync(targetDir)) {
+    emitToolUpdateProgress(tool.id, { percent: 8, message: `Bereite Download fuer ${tool.repo} vor...` });
     await fsp.mkdir(path.dirname(targetDir), { recursive: true });
-    const cloneRes = await execAsync("git", ["clone", "--branch", tool.branch, repoUrl, targetDir], { timeout: 180000 });
+    let lastSentPct = 10;
+    const cloneRes = await execGitWithProgress(
+      ["clone", "--progress", "--branch", tool.branch, repoUrl, targetDir],
+      { timeout: 180000 },
+      ({ phase, pct }) => {
+        const mapped = /Resolving|Updating/i.test(phase)
+          ? Math.round(62 + (pct / 100) * 26)
+          : Math.round(12 + (pct / 100) * 50);
+        if (mapped > lastSentPct) {
+          lastSentPct = mapped;
+          emitToolUpdateProgress(tool.id, { percent: mapped, message: `Lade ${tool.repo} (${phase}: ${pct}%)...` });
+        }
+      }
+    );
     if (!cloneRes.ok) {
+      emitToolUpdateProgress(tool.id, { percent: 100, error: true, done: true, message: "Download fehlgeschlagen." });
       return {
         ok: false,
         error: `Download fehlgeschlagen: ${cloneRes.stderr || cloneRes.stdout}`,
         restartHint: tool.restartHint
       };
     }
+    emitToolUpdateProgress(tool.id, { percent: willLaunch ? 90 : 95, message: "Speichere lokalen Projektpfad..." });
     await writeConfig({ toolPaths: { repos: { [tool.id]: targetDir } } });
+    const headClone = await execAsync("git", ["-C", targetDir, "rev-parse", "--short", "HEAD"], { timeout: 4000 });
+    const headShort = headClone.ok ? headClone.stdout : "";
+    if (!willLaunch) {
+      emitToolUpdateProgress(tool.id, { percent: 100, done: true, message: `Heruntergeladen${headShort ? " (" + headShort + ")" : ""}.` });
+    }
     return {
       ok: true,
       action: "clone",
       targetDir,
+      headShort,
       output: cloneRes.stdout || "Repository erfolgreich heruntergeladen.",
       restartHint: tool.restartHint,
       completedAt: formatBerlinNow()
     };
   }
 
+  emitToolUpdateProgress(tool.id, { percent: 10, message: "Pruefe lokale Aenderungen (git status)..." });
   const statusRes = await execAsync("git", ["-C", targetDir, "status", "--porcelain"], { timeout: 8000 });
   const dirtyLines = statusRes.ok && statusRes.stdout ? statusRes.stdout.split(/\r?\n/).filter(Boolean) : [];
   if (dirtyLines.length > 0 && !allowWithBackup) {
+    emitToolUpdateProgress(tool.id, {
+      percent: 15,
+      error: true,
+      done: true,
+      message: `${dirtyLines.length} ungesicherte lokale Aenderungen — Backup-Bestaetigung noetig.`
+    });
     return {
       ok: false,
       needsBackupConfirmation: true,
@@ -946,19 +1055,37 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup) {
   }
 
   // Schneller Vergleich: wenn sauber und bereits exakt auf origin/<branch>, sofort ohne Backup-Kopie weiter!
-  const fetchRes = await execAsync("git", ["-C", targetDir, "fetch", "origin", tool.branch], { timeout: 30000 });
+  emitToolUpdateProgress(tool.id, { percent: 24, message: `Pruefe neuesten Stand auf GitHub (${tool.branch})...` });
+  let lastFetchPct = 24;
+  const fetchRes = await execGitWithProgress(
+    ["-C", targetDir, "fetch", "--progress", "origin", tool.branch],
+    { timeout: 30000 },
+    ({ pct }) => {
+      const mapped = Math.round(24 + (pct / 100) * 14);
+      if (mapped > lastFetchPct) {
+        lastFetchPct = mapped;
+        emitToolUpdateProgress(tool.id, { percent: mapped, message: `Lade GitHub-Metadaten (${pct}%)...` });
+      }
+    }
+  );
   if (dirtyLines.length === 0 && fetchRes.ok) {
     const [localSha, remoteSha] = await Promise.all([
       execAsync("git", ["-C", targetDir, "rev-parse", "HEAD"], { timeout: 4000 }),
       execAsync("git", ["-C", targetDir, "rev-parse", `origin/${tool.branch}`], { timeout: 4000 })
     ]);
     if (localSha.ok && remoteSha.ok && localSha.stdout && localSha.stdout === remoteSha.stdout) {
+      const shortSha = localSha.stdout.slice(0, 7);
+      emitToolUpdateProgress(tool.id, {
+        percent: willLaunch ? 90 : 100,
+        done: !willLaunch,
+        message: `Bereits auf dem neuesten Stand (${shortSha}).`
+      });
       return {
         ok: true,
         action: "already_up_to_date",
         targetDir,
-        headShort: localSha.stdout.slice(0, 7),
-        output: `Bereits auf dem neuesten Stand (${localSha.stdout.slice(0, 7)}).`,
+        headShort: shortSha,
+        output: `Bereits auf dem neuesten Stand (${shortSha}).`,
         restartHint: tool.restartHint,
         completedAt: formatBerlinNow()
       };
@@ -966,21 +1093,38 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup) {
   }
 
   // Asynchrones Backup vor jedem echten Update
+  emitToolUpdateProgress(tool.id, { percent: 45, message: "Erstelle automatisches Sicherheits-Backup..." });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const backupDir = path.join(cfg.workspaceRoot || path.dirname(targetDir), "backups", `${tool.repo}_${stamp}`);
   try {
     await copyDirRecursiveAsync(targetDir, backupDir);
   } catch (bkErr) {
+    emitToolUpdateProgress(tool.id, { percent: 100, error: true, done: true, message: "Backup fehlgeschlagen." });
     return { ok: false, error: `Backup vor Update fehlgeschlagen: ${bkErr.message}` };
   }
 
   if (dirtyLines.length > 0) {
+    emitToolUpdateProgress(tool.id, { percent: 62, message: "Sichere lokale Aenderungen im Git-Stash..." });
     await execAsync("git", ["-C", targetDir, "stash", "push", "-u", "-m", `TogetherCoding-AutoBackup-${stamp}`], { timeout: 15000 });
   }
+  emitToolUpdateProgress(tool.id, { percent: 68, message: `Wechsle auf Branch ${tool.branch}...` });
   const checkoutRes = await execAsync("git", ["-C", targetDir, "checkout", tool.branch], { timeout: 15000 });
-  const pullRes = await execAsync("git", ["-C", targetDir, "pull", "--ff-only", "origin", tool.branch], { timeout: 60000 });
+  emitToolUpdateProgress(tool.id, { percent: 74, message: `Uebernehme Updates von GitHub (${tool.branch})...` });
+  let lastPullPct = 74;
+  const pullRes = await execGitWithProgress(
+    ["-C", targetDir, "pull", "--progress", "--ff-only", "origin", tool.branch],
+    { timeout: 60000 },
+    ({ phase, pct }) => {
+      const mapped = Math.round(74 + (pct / 100) * 16);
+      if (mapped > lastPullPct) {
+        lastPullPct = mapped;
+        emitToolUpdateProgress(tool.id, { percent: mapped, message: `Aktualisiere Dateien (${phase}: ${pct}%)...` });
+      }
+    }
+  );
 
   if (!checkoutRes.ok || !pullRes.ok) {
+    emitToolUpdateProgress(tool.id, { percent: 100, error: true, done: true, message: "Update fehlgeschlagen (Backup gesichert)." });
     return {
       ok: false,
       backupDir,
@@ -990,12 +1134,18 @@ async function downloadOrUpdateToolCore(toolId, allowWithBackup) {
   }
 
   const headAfter = await execAsync("git", ["-C", targetDir, "rev-parse", "--short", "HEAD"], { timeout: 4000 });
+  const headShort = headAfter.ok ? headAfter.stdout : "";
+  emitToolUpdateProgress(tool.id, {
+    percent: willLaunch ? 92 : 100,
+    done: !willLaunch,
+    message: `Aktualisiert${headShort ? " (" + headShort + ")" : ""}.`
+  });
   return {
     ok: true,
     action: "update",
     targetDir,
     backupDir,
-    headShort: headAfter.ok ? headAfter.stdout : "",
+    headShort,
     stashedLocalChanges: dirtyLines.length > 0,
     output: pullRes.stdout || "Repository erfolgreich aktualisiert.",
     restartHint: tool.restartHint,
@@ -1073,7 +1223,7 @@ async function launchToolCore(tool, targetDir, cfg) {
 
 ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
   const { toolId, allowWithBackup } = payload || {};
-  return await downloadOrUpdateToolCore(toolId, allowWithBackup);
+  return await downloadOrUpdateToolCore(toolId, allowWithBackup, { willLaunch: false });
 });
 
 ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
@@ -1083,8 +1233,10 @@ ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
 
   // Fuer Together Coding selbst direkt den In-App-Updater ausfuehren
   if (tool.id === "FitnessKindTogetherCoding") {
+    emitToolUpdateProgress(tool.id, { percent: 25, message: "Pruefe neuesten Together-Coding-Stand..." });
     const check = await checkSelfUpdateCore({ forceFresh: true });
     if (check.ok && !check.hasUpdate) {
+      emitToolUpdateProgress(tool.id, { percent: 100, done: true, message: `Bereits aktuell (${check.remoteShortCommit}).` });
       return {
         ok: true,
         action: "already_up_to_date",
@@ -1093,6 +1245,7 @@ ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
         completedAt: formatBerlinNow()
       };
     }
+    emitToolUpdateProgress(tool.id, { percent: 50, message: "Update gefunden — oeffne Update-Dialog..." });
     return {
       ok: true,
       triggerSelfUpdate: true,
@@ -1101,13 +1254,15 @@ ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
     };
   }
 
-  const updateRes = await downloadOrUpdateToolCore(toolId, allowWithBackup);
+  const updateRes = await downloadOrUpdateToolCore(toolId, allowWithBackup, { willLaunch: true });
   if (!updateRes || !updateRes.ok) {
     return updateRes;
   }
 
+  emitToolUpdateProgress(tool.id, { percent: 95, message: `Starte ${tool.repo}...` });
   const cfg = readConfig();
   const launchRes = await launchToolCore(tool, updateRes.targetDir, cfg);
+  emitToolUpdateProgress(tool.id, { percent: 100, done: true, message: launchRes?.message || `${tool.repo} gestartet.` });
   return {
     ...updateRes,
     launched: Boolean(launchRes && launchRes.ok),

@@ -34,5 +34,11 @@ contextBridge.exposeInMainWorld("FKTogetherDesktop", {
     const handler = (_ev, info) => cb(info);
     ipcRenderer.on("tc:live-updated", handler);
     return () => ipcRenderer.removeListener("tc:live-updated", handler);
+  },
+  onToolUpdateProgress: (cb) => {
+    if (typeof cb !== "function") return () => {};
+    const handler = (_ev, data) => cb(data);
+    ipcRenderer.on("tc:tool-update-progress", handler);
+    return () => ipcRenderer.removeListener("tc:tool-update-progress", handler);
   }
 });

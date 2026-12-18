@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 19:45 Uhr MEZ";
+  const APP_STAND = "18.12.2026 19:55 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
   const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
@@ -98,7 +98,9 @@
     queueRunning: false,
     queueTotalCount: 0,
     queueDoneCount: 0,
-    lastFocusRefreshAt: 0
+    lastFocusRefreshAt: 0,
+    toolProgress: {},
+    toolProgressTimers: {}
   };
 
   function $(id) { return document.getElementById(id); }
@@ -759,6 +761,20 @@
         secondaryLabel = "Erneut pruefen";
       }
 
+      const prog = state.toolProgress[t.id] || (isActive ? { percent: 5, message: "Starte Aktualisierung...", error: false, done: false } : null);
+      const progPct = prog ? Math.max(0, Math.min(100, Math.round(Number(prog.percent || 0)))) : 0;
+      const progCls = prog ? (prog.error ? "err" : (prog.done || progPct >= 100 ? "done" : "")) : "";
+      const progHtml = `
+          <div id="tcToolProgWrap_${esc(t.id)}" class="tc-tool-progress-wrap${prog ? "" : " tc-hidden"}">
+            <div class="tc-tool-progress-top">
+              <span id="tcToolProgMsg_${esc(t.id)}" class="tc-tool-progress-msg">${esc(prog ? (prog.message || "Aktualisiere...") : "")}</span>
+              <span id="tcToolProgPct_${esc(t.id)}" class="tc-tool-progress-pct">${progPct}%</span>
+            </div>
+            <div class="tc-tool-progress-track">
+              <div id="tcToolProgBar_${esc(t.id)}" class="tc-tool-progress-bar ${progCls}" style="width:${progPct}%;"></div>
+            </div>
+          </div>`;
+
       return `
         <div class="tc-card" style="margin-bottom:0;">
           <div class="tc-row" style="justify-content:space-between; margin-bottom:6px;">
@@ -770,6 +786,7 @@
           <div class="tc-muted"><strong>Lokaler Stand:</strong> ${esc(localStand)}</div>
           <div class="tc-muted"><strong>Pfad:</strong> <code>${esc(t.localPath || "-")}</code></div>
           <div class="tc-muted" style="margin-top:4px;"><strong>Neustart-Hinweis:</strong> ${esc(t.restartHint)}</div>
+          ${progHtml}
           <div class="tc-row" style="margin-top:10px;">
             <button class="${openBtnClass}" type="button" data-open-updated-tool="${esc(t.id)}" ${disabled ? "disabled" : ""}>
               ${esc(openLabel)}
@@ -784,6 +801,49 @@
     }).join("");
 
     renderQueuePanel();
+  }
+
+  function setToolProgress(payload) {
+    if (!payload || !payload.toolId) return;
+    const tid = String(payload.toolId);
+    const pct = Math.max(0, Math.min(100, Math.round(Number(payload.percent || 0))));
+    const entry = {
+      toolId: tid,
+      percent: pct,
+      message: String(payload.message || "Aktualisiere..."),
+      error: Boolean(payload.error),
+      done: Boolean(payload.done)
+    };
+    state.toolProgress[tid] = entry;
+
+    if (state.toolProgressTimers[tid]) {
+      clearTimeout(state.toolProgressTimers[tid]);
+      delete state.toolProgressTimers[tid];
+    }
+
+    // Direktes DOM-Update ohne Flackern
+    const wrap = $("tcToolProgWrap_" + tid);
+    const msgEl = $("tcToolProgMsg_" + tid);
+    const pctEl = $("tcToolProgPct_" + tid);
+    const barEl = $("tcToolProgBar_" + tid);
+    if (wrap && msgEl && pctEl && barEl) {
+      wrap.classList.remove("tc-hidden");
+      msgEl.textContent = entry.message;
+      pctEl.textContent = `${pct}%`;
+      barEl.style.width = `${pct}%`;
+      barEl.className = "tc-tool-progress-bar" + (entry.error ? " err" : (entry.done || pct >= 100 ? " done" : ""));
+    }
+
+    // Nach Abschluss 6 Sekunden gruen/rot sichtbar lassen, dann sauber ausblenden
+    if (entry.done) {
+      state.toolProgressTimers[tid] = setTimeout(() => {
+        if (state.activeQueueItem && state.activeQueueItem.toolId === tid) return;
+        delete state.toolProgress[tid];
+        delete state.toolProgressTimers[tid];
+        const w = $("tcToolProgWrap_" + tid);
+        if (w) w.classList.add("tc-hidden");
+      }, 6000);
+    }
   }
 
   function renderQueuePanel() {
@@ -971,6 +1031,13 @@
         const task = state.updateQueue.shift();
         state.activeQueueItem = task;
         state.activeToolDownloads.add(task.toolId);
+        setToolProgress({
+          toolId: task.toolId,
+          percent: 5,
+          message: task.mode === "update_and_open" ? "Starte Aktualisierung & Oeffnen..." : "Starte Aktualisierung...",
+          error: false,
+          done: false
+        });
         renderToolsDashboard();
 
         const tool = DEFAULT_TOOLS.find((t) => t.id === task.toolId);
@@ -2107,6 +2174,11 @@
           }
         });
       }
+      if (typeof window.FKTogetherDesktop.onToolUpdateProgress === "function") {
+        window.FKTogetherDesktop.onToolUpdateProgress((p) => {
+          setToolProgress(p);
+        });
+      }
       try {
         state.env = await window.FKTogetherDesktop.getEnv();
         if (state.env && state.env.config) state.config = state.env.config;
@@ -2156,6 +2228,7 @@
     isToolVerifiedUpToDate,
     enqueueToolTask,
     syncAllStateLive,
+    setToolProgress,
     DEFAULT_TOOLS
   };
 

@@ -416,3 +416,53 @@ body {
   font-size: 12.5px;
 }
 
+.tc-tool-progress-wrap {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.tc-tool-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.tc-tool-progress-msg {
+  color: #1e293b;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tc-tool-progress-pct {
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.tc-tool-progress-track {
+  background: #e2e8f0;
+  border-radius: 999px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.tc-tool-progress-bar {
+  background: var(--fk-red);
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.22s ease, background-color 0.2s ease;
+}
+
+.tc-tool-progress-bar.done { background: #15803d; }
+.tc-tool-progress-bar.err { background: #b91c1c; }
+
+
