@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld("FKTogetherDesktop", {
   checkGitHubCli: () => ipcRenderer.invoke("tc:checkGitHubCli"),
   fetchRepoReadmes: () => ipcRenderer.invoke("tc:fetchRepoReadmes"),
   downloadOrUpdateTool: (payload) => ipcRenderer.invoke("tc:downloadOrUpdateTool", payload),
+  updateAndOpenTool: (payload) => ipcRenderer.invoke("tc:updateAndOpenTool", payload),
   packageStoreAction: (payload) => ipcRenderer.invoke("tc:packageStoreAction", payload),
   saveCloudConfig: (cfg) => ipcRenderer.invoke("tc:saveCloudConfig", cfg),
   openPath: (p) => ipcRenderer.invoke("tc:openPath", p),

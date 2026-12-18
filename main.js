@@ -3,9 +3,10 @@ const path = require("path");
 const fs = require("fs");
 const fsp = fs.promises;
 const os = require("os");
+const http = require("http");
 const { execFile, spawn } = require("child_process");
 
-const APP_STAND = "17.12.2026 22:05 Uhr MEZ";
+const APP_STAND = "18.12.2026 18:45 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -412,6 +413,13 @@ app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
 
+app.on("before-quit", () => {
+  if (webToolPreviewServer) {
+    try { webToolPreviewServer.close(); } catch (_) {}
+    webToolPreviewServer = null;
+  }
+});
+
 // ================= IPC HANDLERS =================
 
 ipcMain.handle("tc:getEnv", async () => {
@@ -653,8 +661,96 @@ ipcMain.handle("tc:fetchRepoReadmes", async () => {
   return { ok: true, tools: results, checkedAt };
 });
 
-ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
-  const { toolId, allowWithBackup } = payload || {};
+let webToolPreviewServer = null;
+let webToolPreviewRoot = "";
+let webToolPreviewPort = 0;
+
+function ensureWebToolPreviewServer(appDir) {
+  return new Promise((resolve, reject) => {
+    if (webToolPreviewServer && webToolPreviewRoot === appDir && webToolPreviewPort > 0) {
+      return resolve(`http://127.0.0.1:${webToolPreviewPort}/index.html`);
+    }
+    if (webToolPreviewServer) {
+      try { webToolPreviewServer.close(); } catch (_) {}
+      webToolPreviewServer = null;
+    }
+    const MIME = {
+      ".html": "text/html; charset=utf-8",
+      ".js": "application/javascript; charset=utf-8",
+      ".css": "text/css; charset=utf-8",
+      ".json": "application/json; charset=utf-8",
+      ".png": "image/png",
+      ".jpg": "image/jpeg",
+      ".jpeg": "image/jpeg",
+      ".svg": "image/svg+xml",
+      ".ico": "image/x-icon",
+      ".glb": "model/gltf-binary",
+      ".mp3": "audio/mpeg",
+      ".wav": "audio/wav",
+      ".woff2": "font/woff2"
+    };
+    const srv = http.createServer((req, res) => {
+      const clean = (req.url || "/").split("?")[0];
+      const rel = clean === "/" ? "index.html" : clean.replace(/^\/+/, "");
+      const filePath = path.resolve(appDir, rel);
+      if (!filePath.startsWith(path.resolve(appDir))) {
+        res.writeHead(403);
+        res.end("Forbidden");
+        return;
+      }
+      fs.readFile(filePath, (err, data) => {
+        if (err) {
+          res.writeHead(404);
+          res.end("Not found");
+          return;
+        }
+        const ext = path.extname(filePath).toLowerCase();
+        res.writeHead(200, {
+          "Content-Type": MIME[ext] || "application/octet-stream",
+          "Cache-Control": "no-store"
+        });
+        res.end(data);
+      });
+    });
+    srv.on("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const addr = srv.address();
+      webToolPreviewServer = srv;
+      webToolPreviewRoot = appDir;
+      webToolPreviewPort = addr.port;
+      resolve(`http://127.0.0.1:${addr.port}/index.html`);
+    });
+  });
+}
+
+function resolveAndroidStudioExe(cfg) {
+  const candidates = [];
+  if (cfg && cfg.toolPaths && cfg.toolPaths.androidStudio) {
+    const p = String(cfg.toolPaths.androidStudio).trim();
+    if (p) {
+      candidates.push(p);
+      candidates.push(path.join(p, "bin", "studio64.exe"));
+      candidates.push(path.join(p, "bin", "studio.sh"));
+    }
+  }
+  if (process.platform === "win32") {
+    const localAppData = process.env.LOCALAPPDATA || "";
+    const progFiles = process.env.ProgramFiles || "C:\\Program Files";
+    candidates.push(
+      path.join(progFiles, "Android", "Android Studio", "bin", "studio64.exe"),
+      path.join(localAppData, "Programs", "Android Studio", "bin", "studio64.exe"),
+      path.join(progFiles, "Android", "Android Studio1", "bin", "studio64.exe")
+    );
+  }
+  for (const c of candidates) {
+    try {
+      if (c && fs.existsSync(c) && fs.statSync(c).isFile()) return c;
+    } catch (_) {}
+  }
+  return "";
+}
+
+async function downloadOrUpdateToolCore(toolId, allowWithBackup) {
   const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
   if (!tool) return { ok: false, error: "Unbekanntes Tool." };
 
@@ -697,7 +793,27 @@ ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
     };
   }
 
-  // Asynchrones Backup vor jedem Update (UI bleibt reaktionsschnell)
+  // Schneller Vergleich: wenn sauber und bereits exakt auf origin/<branch>, sofort ohne Backup-Kopie weiter!
+  const fetchRes = await execAsync("git", ["-C", targetDir, "fetch", "origin", tool.branch], { timeout: 30000 });
+  if (dirtyLines.length === 0 && fetchRes.ok) {
+    const [localSha, remoteSha] = await Promise.all([
+      execAsync("git", ["-C", targetDir, "rev-parse", "HEAD"], { timeout: 4000 }),
+      execAsync("git", ["-C", targetDir, "rev-parse", `origin/${tool.branch}`], { timeout: 4000 })
+    ]);
+    if (localSha.ok && remoteSha.ok && localSha.stdout && localSha.stdout === remoteSha.stdout) {
+      return {
+        ok: true,
+        action: "already_up_to_date",
+        targetDir,
+        headShort: localSha.stdout.slice(0, 7),
+        output: `Bereits auf dem neuesten Stand (${localSha.stdout.slice(0, 7)}).`,
+        restartHint: tool.restartHint,
+        completedAt: formatBerlinNow()
+      };
+    }
+  }
+
+  // Asynchrones Backup vor jedem echten Update
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const backupDir = path.join(cfg.workspaceRoot || path.dirname(targetDir), "backups", `${tool.repo}_${stamp}`);
   try {
@@ -706,7 +822,6 @@ ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
     return { ok: false, error: `Backup vor Update fehlgeschlagen: ${bkErr.message}` };
   }
 
-  await execAsync("git", ["-C", targetDir, "fetch", "origin", tool.branch], { timeout: 60000 });
   if (dirtyLines.length > 0) {
     await execAsync("git", ["-C", targetDir, "stash", "push", "-u", "-m", `TogetherCoding-AutoBackup-${stamp}`], { timeout: 15000 });
   }
@@ -722,14 +837,131 @@ ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
     };
   }
 
+  const headAfter = await execAsync("git", ["-C", targetDir, "rev-parse", "--short", "HEAD"], { timeout: 4000 });
   return {
     ok: true,
     action: "update",
     targetDir,
     backupDir,
+    headShort: headAfter.ok ? headAfter.stdout : "",
     stashedLocalChanges: dirtyLines.length > 0,
     output: pullRes.stdout || "Repository erfolgreich aktualisiert.",
     restartHint: tool.restartHint,
+    completedAt: formatBerlinNow()
+  };
+}
+
+async function launchToolCore(tool, targetDir, cfg) {
+  const localAppData = process.env.LOCALAPPDATA || "";
+
+  if (tool.id === "FitnessKindV6") {
+    const studioExe = resolveAndroidStudioExe(cfg);
+    if (studioExe) {
+      const child = spawn(studioExe, [targetDir], { detached: true, stdio: "ignore", windowsHide: false });
+      child.unref();
+      return { ok: true, launchMode: "android_studio", launchTarget: studioExe, message: `Android Studio gestartet mit ${targetDir}.` };
+    }
+    await shell.openPath(targetDir);
+    return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, message: `Projektordner geoeffnet (Android-Studio-Pfad unter 'PC-Suche & Pfade' hinterlegen fuer Direktstart).` };
+  }
+
+  if (tool.id === "WebToolFK") {
+    const appDir = path.join(targetDir, "app");
+    const indexHtml = path.join(appDir, "index.html");
+    if (fs.existsSync(indexHtml)) {
+      try {
+        const url = await ensureWebToolPreviewServer(appDir);
+        await shell.openExternal(url);
+        return { ok: true, launchMode: "local_browser_server", launchTarget: url, message: `WebToolFK aktuell im Browser geoeffnet (${url}).` };
+      } catch (_) {
+        await shell.openPath(indexHtml);
+        return { ok: true, launchMode: "file_open", launchTarget: indexHtml, message: `WebToolFK geoeffnet (${indexHtml}).` };
+      }
+    }
+    await shell.openPath(targetDir);
+    return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, message: `Ordner geoeffnet (${targetDir}).` };
+  }
+
+  if (tool.id === "WebToolFKWindowsApp" || tool.id === "WebAppFKWindowsApp") {
+    const isStudio = tool.id === "WebToolFKWindowsApp";
+    const startCmd = path.join(targetDir, isStudio ? "Start-WebTool-Windows.cmd" : "Start-FitnessKind-App-Windows.cmd");
+    const installedExe = path.join(
+      localAppData,
+      "Programs",
+      isStudio ? "FitnessKind Studio Manager" : "FitnessKind Member App",
+      isStudio ? "FitnessKind Studio Manager.exe" : "FitnessKind Member App.exe"
+    );
+
+    // Frischen renderer/-Stand nach Update direkt ueber das Start-CMD starten (falls Repo vorhanden), sonst installierte EXE
+    if (process.platform === "win32" && fs.existsSync(startCmd)) {
+      const child = spawn("cmd.exe", ["/c", "start", "", "/D", targetDir, startCmd], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true
+      });
+      child.unref();
+      return { ok: true, launchMode: "start_cmd", launchTarget: startCmd, message: `${tool.name} mit aktualisiertem Stand gestartet.` };
+    }
+    if (fs.existsSync(installedExe)) {
+      const child = spawn(installedExe, [], { detached: true, stdio: "ignore", windowsHide: false });
+      child.unref();
+      return { ok: true, launchMode: "installed_exe", launchTarget: installedExe, message: `${tool.name} direkt gestartet.` };
+    }
+    await shell.openPath(targetDir);
+    return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, message: `Ordner geoeffnet (${targetDir}).` };
+  }
+
+  if (tool.id === "FitnessKindTogetherCoding") {
+    return { ok: true, launchMode: "self_running", launchTarget: targetDir, message: "FitnessKind Together Coding laeuft bereits aktuell." };
+  }
+
+  await shell.openPath(targetDir);
+  return { ok: true, launchMode: "folder_fallback", launchTarget: targetDir, message: `Ordner geoeffnet (${targetDir}).` };
+}
+
+ipcMain.handle("tc:downloadOrUpdateTool", async (_ev, payload) => {
+  const { toolId, allowWithBackup } = payload || {};
+  return await downloadOrUpdateToolCore(toolId, allowWithBackup);
+});
+
+ipcMain.handle("tc:updateAndOpenTool", async (_ev, payload) => {
+  const { toolId, allowWithBackup } = payload || {};
+  const tool = MANAGED_TOOLS.find((t) => t.id === toolId);
+  if (!tool) return { ok: false, error: "Unbekanntes Tool." };
+
+  // Fuer Together Coding selbst direkt den In-App-Updater ausfuehren
+  if (tool.id === "FitnessKindTogetherCoding") {
+    const check = await checkSelfUpdateCore();
+    if (check.ok && !check.hasUpdate) {
+      return {
+        ok: true,
+        action: "already_up_to_date",
+        launched: true,
+        launchMessage: `FitnessKind Together Coding ist bereits auf dem neuesten Stand (${check.remoteShortCommit}).`,
+        completedAt: formatBerlinNow()
+      };
+    }
+    return {
+      ok: true,
+      triggerSelfUpdate: true,
+      selfUpdateCheck: check,
+      completedAt: formatBerlinNow()
+    };
+  }
+
+  const updateRes = await downloadOrUpdateToolCore(toolId, allowWithBackup);
+  if (!updateRes || !updateRes.ok) {
+    return updateRes;
+  }
+
+  const cfg = readConfig();
+  const launchRes = await launchToolCore(tool, updateRes.targetDir, cfg);
+  return {
+    ...updateRes,
+    launched: Boolean(launchRes && launchRes.ok),
+    launchMode: launchRes?.launchMode || "",
+    launchTarget: launchRes?.launchTarget || "",
+    launchMessage: launchRes?.message || `${tool.name} gestartet.`,
     completedAt: formatBerlinNow()
   };
 });

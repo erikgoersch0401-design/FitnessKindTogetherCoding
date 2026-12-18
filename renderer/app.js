@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "17.12.2026 22:05 Uhr MEZ";
+  const APP_STAND = "18.12.2026 18:45 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
   const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
@@ -643,6 +643,9 @@
         : "Noch nicht auf diesem PC";
       const isBusy = state.activeToolDownloads.has(t.id);
       const disabled = isBusy || !canDownload || (t.localExists && !canUpdate);
+      const openLabel = isBusy
+        ? "Aktualisiere & oeffne..."
+        : (t.id === "FitnessKindTogetherCoding" ? "Aktualisieren & neu laden" : "Oeffnen (aktualisiert)");
       return `
         <div class="tc-card" style="margin-bottom:0;">
           <div class="tc-row" style="justify-content:space-between; margin-bottom:6px;">
@@ -655,14 +658,105 @@
           <div class="tc-muted"><strong>Pfad:</strong> <code>${esc(t.localPath || "-")}</code></div>
           <div class="tc-muted" style="margin-top:4px;"><strong>Neustart-Hinweis:</strong> ${esc(t.restartHint)}</div>
           <div class="tc-row" style="margin-top:10px;">
-            <button class="tc-btn primary" type="button" data-dl-tool="${esc(t.id)}" ${disabled ? "disabled" : ""}>
-              ${isBusy ? "Wird ausgefuehrt..." : (t.localExists ? "Sicher aktualisieren (mit Backup)" : "Herunterladen")}
+            <button class="tc-btn primary" type="button" data-open-updated-tool="${esc(t.id)}" ${disabled ? "disabled" : ""}>
+              ${esc(openLabel)}
             </button>
-            ${t.localExists && state.isDesktop ? `<button class="tc-btn" type="button" data-open-path="${esc(t.localPath)}">Ordner oeffnen</button>` : ""}
+            <button class="tc-btn" type="button" data-dl-tool="${esc(t.id)}" ${disabled ? "disabled" : ""}>
+              ${t.localExists ? "Nur aktualisieren" : "Herunterladen"}
+            </button>
+            ${t.localExists && state.isDesktop ? `<button class="tc-btn" type="button" data-open-path="${esc(t.localPath)}">Ordner</button>` : ""}
           </div>
         </div>
       `;
     }).join("");
+  }
+
+  function showToolsLaunchStatus(message, isError) {
+    const el = $("tcToolsLaunchBanner");
+    if (!el) return;
+    if (!message) {
+      el.classList.add("tc-hidden");
+      return;
+    }
+    el.className = "tc-banner " + (isError ? "err" : "ok");
+    el.textContent = `${message} · Stand: ${formatBerlinNow()}`;
+    el.classList.remove("tc-hidden");
+  }
+
+  async function handleUpdateAndOpenTool(toolId, allowWithBackup) {
+    const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
+    if (!tool || state.activeToolDownloads.has(toolId)) return;
+
+    if (!state.isDesktop || !window.FKTogetherDesktop || typeof window.FKTogetherDesktop.updateAndOpenTool !== "function") {
+      if (tool.id === "FitnessKindTogetherCoding") {
+        checkSelfUpdate(false);
+        return;
+      }
+      handleToolDownloadOrUpdate(toolId, allowWithBackup);
+      return;
+    }
+
+    state.activeToolDownloads.add(toolId);
+    showToolsLaunchStatus(`Pruefe & aktualisiere ${tool.name}, danach direkter Start...`, false);
+    renderToolsDashboard();
+    let res = null;
+    try {
+      res = await window.FKTogetherDesktop.updateAndOpenTool({ toolId, allowWithBackup });
+    } catch (err) {
+      res = { ok: false, error: err && err.message ? err.message : String(err) };
+    } finally {
+      state.activeToolDownloads.delete(toolId);
+      renderToolsDashboard();
+    }
+
+    if (res && res.triggerSelfUpdate) {
+      showToolsLaunchStatus("", false);
+      showSelfUpdateModal(res.selfUpdateCheck);
+      return;
+    }
+
+    if (res && res.needsBackupConfirmation) {
+      showToolsLaunchStatus("", false);
+      const filesHtml = (res.dirtyFiles || []).map((f) => `<li><code>${esc(f)}</code></li>`).join("");
+      openModal(
+        `Lokale Aenderungen sichern & oeffnen: ${tool.repo}`,
+        `<div class="tc-banner warn">${esc(res.message)}</div>
+         <p><strong>Betroffene Dateien:</strong></p>
+         <ul>${filesHtml}</ul>
+         <p class="tc-muted">Nach deiner Bestaetigung wird zuerst ein vollstaendiges Backup angelegt, danach aktualisiert und <strong>${esc(tool.name)}</strong> direkt geoeffnet.</p>`,
+        [
+          { label: "Abbrechen", primary: false, onClick: closeModal },
+          {
+            label: "Backup erstellen, aktualisieren & oeffnen",
+            primary: true,
+            onClick: () => {
+              closeModal();
+              handleUpdateAndOpenTool(toolId, true);
+            }
+          }
+        ]
+      );
+      return;
+    }
+
+    if (!res || !res.ok) {
+      showToolsLaunchStatus(`Oeffnen von ${tool.repo} fehlgeschlagen: ${res?.error || "Unbekannter Fehler"}`, true);
+      openModal(
+        `Fehler beim Aktualisieren & Oeffnen: ${tool.repo}`,
+        `<div class="tc-banner err">${esc(res?.error || "Unbekannter Fehler")}</div>`
+      );
+      return;
+    }
+
+    const actionLabel = res.action === "already_up_to_date"
+      ? "bereits aktuell"
+      : (res.action === "clone" ? "heruntergeladen" : "aktualisiert");
+    const shaSuffix = res.headShort ? ` (${res.headShort})` : "";
+    appendAudit("tool_update_and_open", `${tool.repo} (${actionLabel}${shaSuffix}) -> ${res.launchMessage || "geoeffnet"}`);
+    showToolsLaunchStatus(`${tool.name}: ${actionLabel}${shaSuffix} — ${res.launchMessage || "direkt geoeffnet."}`, false);
+    if (res.action !== "already_up_to_date") {
+      checkReadmesNow();
+    }
   }
 
   async function handleToolDownloadOrUpdate(toolId, allowWithBackup) {
@@ -1374,6 +1468,11 @@
 
     // Event-Delegation fuer dynamische Tabellen & Tool-Karten
     $("tcToolsGrid").addEventListener("click", (ev) => {
+      const openUpdatedBtn = ev.target.closest("[data-open-updated-tool]");
+      if (openUpdatedBtn) {
+        handleUpdateAndOpenTool(openUpdatedBtn.getAttribute("data-open-updated-tool"), false);
+        return;
+      }
       const dlBtn = ev.target.closest("[data-dl-tool]");
       if (dlBtn) {
         handleToolDownloadOrUpdate(dlBtn.getAttribute("data-dl-tool"), false);
