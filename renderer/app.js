@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 19:00 Uhr MEZ";
+  const APP_STAND = "18.12.2026 19:35 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
   const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
@@ -90,7 +90,13 @@
     checkingReadmes: false,
     checkingGh: false,
     scanningPaths: false,
-    activeToolDownloads: new Set()
+    activeToolDownloads: new Set(),
+    updateQueue: [],
+    activeQueueItem: null,
+    queueHistory: [],
+    queueRunning: false,
+    queueTotalCount: 0,
+    queueDoneCount: 0
   };
 
   function $(id) { return document.getElementById(id); }
@@ -590,14 +596,36 @@
     }
   }
 
+  function isToolVerifiedUpToDate(t) {
+    if (!t) return false;
+    if (t.id === "FitnessKindTogetherCoding") {
+      if (lastSelfUpdateInfo && lastSelfUpdateInfo.ok) {
+        return !lastSelfUpdateInfo.hasUpdate;
+      }
+      const cloudOk = Boolean(t.remoteHead || (t.remoteReadme && !t.remoteError));
+      return Boolean(cloudOk && t.localExists && !t.updateAvailable);
+    }
+    const cloudOk = Boolean(t.remoteHead || (t.remoteReadme && !t.remoteError));
+    return Boolean(cloudOk && t.localExists && !t.updateAvailable);
+  }
+
+  function isToolUpdateNeeded(t) {
+    if (!t) return false;
+    if (t.id === "FitnessKindTogetherCoding" && lastSelfUpdateInfo && lastSelfUpdateInfo.ok) {
+      return Boolean(lastSelfUpdateInfo.hasUpdate);
+    }
+    return Boolean(t.updateAvailable || !t.localExists);
+  }
+
   function renderToolsDashboard() {
     const tools = state.tools.length ? state.tools : DEFAULT_TOOLS.map((t) => ({ ...t, checkedAt: state.lastReadmeCheckAt || formatBerlinNow() }));
-    const updatesCount = tools.filter((t) => t.updateAvailable).length;
+    const updatesCount = tools.filter((t) => isToolUpdateNeeded(t) && t.localExists).length;
+    const outdatedOrMissingCount = tools.filter((t) => !isToolVerifiedUpToDate(t)).length;
     const localCount = tools.filter((t) => t.localExists).length;
     const dirtyCount = tools.filter((t) => t.localDirty).length;
     const stamp = state.lastReadmeCheckAt || formatBerlinNow();
 
-    $("tcReadmeSourceMeta").textContent = `Quelle: GitHub README.md & lokaler Git-Stand · Geprueft: ${stamp}`;
+    $("tcReadmeSourceMeta").textContent = `Quelle: GitHub Commit-SHA, README.md & lokaler Git-Stand · Geprueft: ${stamp}`;
     $("tcKpiRow").innerHTML = `
       <div class="tc-kpi">
         <div class="tc-kpi-val">${tools.length}</div>
@@ -612,7 +640,7 @@
       <div class="tc-kpi">
         <div class="tc-kpi-val">${updatesCount}</div>
         <div><strong>Updates / Neue Goal-Staende</strong></div>
-        <div class="tc-kpi-meta">Quelle: GitHub README.md · Stand: ${esc(stamp)}</div>
+        <div class="tc-kpi-meta">Quelle: GitHub Commit-SHA &amp; README · Stand: ${esc(stamp)}</div>
       </div>
       <div class="tc-kpi">
         <div class="tc-kpi-val">${dirtyCount}</div>
@@ -623,7 +651,7 @@
 
     const banner = $("tcUpdateBanner");
     if (updatesCount > 0) {
-      banner.innerHTML = `<strong>Update verfuegbar (${updatesCount} Tool(s)):</strong> In der GitHub-README liegt ein neuerer Stand vor. Vor jedem Update erstellt Together Coding automatisch ein Backup deiner lokalen Dateien.`;
+      banner.innerHTML = `<strong>Update verfuegbar (${updatesCount} Tool(s)):</strong> In GitHub/Cloud liegt ein neuerer Stand vor. Ueber <strong>Alle aktualisieren</strong> werden alle ausstehenden Programme geordnet ueber die Warteschlange mit automatischem Backup aktualisiert.`;
       banner.classList.remove("tc-hidden");
     } else {
       banner.classList.add("tc-hidden");
@@ -632,22 +660,74 @@
     const canDownload = hasPermission("only_download");
     const canUpdate = hasPermission("update");
 
+    // Dynamischer 'Alle aktualisieren'-Button in der Werkzeugleiste
+    const updateAllBtn = $("tcBtnUpdateAll");
+    if (updateAllBtn) {
+      const remainingInQueue = (state.activeQueueItem ? 1 : 0) + state.updateQueue.length;
+      if (state.queueRunning && remainingInQueue > 0) {
+        updateAllBtn.textContent = `Warteschlange laeuft (${remainingInQueue} offen)...`;
+        updateAllBtn.disabled = true;
+      } else if (!canDownload && !canUpdate) {
+        updateAllBtn.textContent = "Alle aktualisieren";
+        updateAllBtn.disabled = true;
+      } else if (state.lastReadmeCheckAt && outdatedOrMissingCount === 0) {
+        updateAllBtn.textContent = "Alle aktualisieren (alle aktuell)";
+        updateAllBtn.disabled = false;
+      } else if (state.lastReadmeCheckAt && outdatedOrMissingCount > 0) {
+        updateAllBtn.textContent = `Alle aktualisieren (${outdatedOrMissingCount})`;
+        updateAllBtn.disabled = false;
+      } else {
+        updateAllBtn.textContent = "Alle aktualisieren";
+        updateAllBtn.disabled = false;
+      }
+    }
+
     $("tcToolsGrid").innerHTML = tools.map((t) => {
-      const badgeClass = t.updateAvailable ? "warn" : (t.localExists ? "ok" : "neutral");
-      const badgeText = t.updateAvailable ? "Update verfuegbar" : (t.localExists ? "Lokal aktuell" : "Noch nicht geladen");
+      const upToDate = isToolVerifiedUpToDate(t);
+      const needsUpdate = isToolUpdateNeeded(t);
+      const badgeClass = upToDate ? "ok" : (needsUpdate && t.localExists ? "warn" : "neutral");
+      const badgeText = upToDate
+        ? "Cloud: Bereits aktuell"
+        : (needsUpdate && t.localExists ? "Update verfuegbar" : (t.localExists ? "Lokal vorhanden" : "Noch nicht geladen"));
       const remoteStand = t.remoteHead
         ? `Commit ${t.remoteHead}${t.remoteReadme && t.remoteReadme.latestTimestamp ? " · " + t.remoteReadme.latestTimestamp : ""}${t.remoteReadme && t.remoteReadme.hasGoalReached ? " · Goal erreicht" : ""}`
         : (t.remoteReadme
           ? `${t.remoteReadme.latestTimestamp || "README gelesen"}${t.remoteReadme.hasGoalReached ? " · Goal erreicht" : ""}`
           : (t.remoteError || "Wird im Hintergrund geprueft..."));
-      const localStand = t.localExists
-        ? `Commit ${t.localHead || "-"}${t.localDirty ? " · Ungesicherte lokale Aenderungen" : " · Sauber"}`
-        : "Noch nicht auf diesem PC";
-      const isBusy = state.activeToolDownloads.has(t.id);
-      const disabled = isBusy || !canDownload || (t.localExists && !canUpdate);
-      const openLabel = isBusy
-        ? "Aktualisiere & oeffne..."
-        : (t.id === "FitnessKindTogetherCoding" ? "Aktualisieren & neu laden" : "Oeffnen (aktualisiert)");
+      const localStand = t.id === "FitnessKindTogetherCoding" && lastSelfUpdateInfo && lastSelfUpdateInfo.ok
+        ? `Installiert: Commit ${lastSelfUpdateInfo.currentCommit || "-"} (${lastSelfUpdateInfo.buildSource || "build-meta.json"})`
+        : (t.localExists
+          ? `Commit ${t.localHead || "-"}${t.localDirty ? " · Ungesicherte lokale Aenderungen" : " · Sauber"}`
+          : "Noch nicht auf diesem PC");
+
+      const isActive = Boolean(state.activeQueueItem && state.activeQueueItem.toolId === t.id);
+      const queueIdx = state.updateQueue.findIndex((q) => q.toolId === t.id);
+      const isQueued = queueIdx >= 0;
+      const isBusy = isActive || isQueued || state.activeToolDownloads.has(t.id);
+      const disabled = isBusy || !canDownload || (t.localExists && !canUpdate && !upToDate);
+
+      let openLabel = "Oeffnen (aktualisiert)";
+      let openBtnClass = "tc-btn primary";
+      if (isActive) {
+        openLabel = state.activeQueueItem.mode === "update_and_open" ? "Aktualisiere & oeffne..." : "Wird aktualisiert...";
+      } else if (isQueued) {
+        openLabel = `In Warteschlange (#${queueIdx + 1})`;
+      } else if (upToDate) {
+        openLabel = "Oeffnen";
+        openBtnClass = "tc-btn ok";
+      } else if (t.id === "FitnessKindTogetherCoding") {
+        openLabel = "Aktualisieren & neu laden";
+      }
+
+      let secondaryLabel = t.localExists ? "Nur aktualisieren" : "Herunterladen";
+      if (isActive) {
+        secondaryLabel = "Laeuft...";
+      } else if (isQueued) {
+        secondaryLabel = `Wartend (#${queueIdx + 1})`;
+      } else if (upToDate) {
+        secondaryLabel = "Erneut pruefen";
+      }
+
       return `
         <div class="tc-card" style="margin-bottom:0;">
           <div class="tc-row" style="justify-content:space-between; margin-bottom:6px;">
@@ -655,22 +735,121 @@
             <span class="tc-badge ${badgeClass}">${esc(badgeText)}</span>
           </div>
           <div class="tc-muted"><strong>Repo / Branch:</strong> ${esc(t.owner || state.config.githubOwner)}/${esc(t.repo)} · <code>${esc(t.branch)}</code></div>
-          <div class="tc-muted"><strong>GitHub README-Stand:</strong> ${esc(remoteStand)}</div>
+          <div class="tc-muted"><strong>GitHub / Cloud-Stand:</strong> ${esc(remoteStand)}</div>
           <div class="tc-muted"><strong>Lokaler Stand:</strong> ${esc(localStand)}</div>
           <div class="tc-muted"><strong>Pfad:</strong> <code>${esc(t.localPath || "-")}</code></div>
           <div class="tc-muted" style="margin-top:4px;"><strong>Neustart-Hinweis:</strong> ${esc(t.restartHint)}</div>
           <div class="tc-row" style="margin-top:10px;">
-            <button class="tc-btn primary" type="button" data-open-updated-tool="${esc(t.id)}" ${disabled ? "disabled" : ""}>
+            <button class="${openBtnClass}" type="button" data-open-updated-tool="${esc(t.id)}" ${disabled ? "disabled" : ""}>
               ${esc(openLabel)}
             </button>
             <button class="tc-btn" type="button" data-dl-tool="${esc(t.id)}" ${disabled ? "disabled" : ""}>
-              ${t.localExists ? "Nur aktualisieren" : "Herunterladen"}
+              ${esc(secondaryLabel)}
             </button>
             ${t.localExists && state.isDesktop ? `<button class="tc-btn" type="button" data-open-path="${esc(t.localPath)}">Ordner</button>` : ""}
           </div>
         </div>
       `;
     }).join("");
+
+    renderQueuePanel();
+  }
+
+  function renderQueuePanel() {
+    const panel = $("tcQueuePanel");
+    if (!panel) return;
+    const hasActive = Boolean(state.activeQueueItem);
+    const waitingCount = state.updateQueue.length;
+    const historyCount = state.queueHistory.length;
+
+    if (!hasActive && waitingCount === 0 && historyCount === 0) {
+      panel.classList.add("tc-hidden");
+      panel.innerHTML = "";
+      return;
+    }
+
+    const total = Math.max(state.queueTotalCount, state.queueDoneCount + (hasActive ? 1 : 0) + waitingCount);
+    const done = state.queueDoneCount;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const nowStamp = formatBerlinNow();
+
+    const rows = [];
+    if (hasActive) {
+      const tool = DEFAULT_TOOLS.find((t) => t.id === state.activeQueueItem.toolId);
+      const modeText = state.activeQueueItem.mode === "update_and_open" ? "Aktualisieren & Oeffnen" : "Aktualisieren";
+      rows.push(`
+        <div class="tc-queue-item">
+          <div>
+            <span class="tc-badge warn" style="margin-right:6px;">Aktiv</span>
+            <strong>${esc(tool ? tool.name : state.activeQueueItem.toolId)}</strong>
+            <span class="tc-muted"> · ${esc(modeText)}</span>
+          </div>
+          <span class="tc-muted">Laeuft gerade...</span>
+        </div>
+      `);
+    }
+
+    state.updateQueue.forEach((item, idx) => {
+      const tool = DEFAULT_TOOLS.find((t) => t.id === item.toolId);
+      const modeText = item.mode === "update_and_open" ? "Aktualisieren & Oeffnen" : "Aktualisieren";
+      rows.push(`
+        <div class="tc-queue-item">
+          <div>
+            <span class="tc-badge neutral" style="margin-right:6px;">Warteschlange #${idx + 1}</span>
+            <strong>${esc(tool ? tool.name : item.toolId)}</strong>
+            <span class="tc-muted"> · ${esc(modeText)}</span>
+          </div>
+          <button class="tc-btn" type="button" data-dequeue-tool="${esc(item.toolId)}">Entfernen</button>
+        </div>
+      `);
+    });
+
+    state.queueHistory.forEach((h) => {
+      const bCls = h.status === "error" ? "err" : (h.status === "needs_backup" ? "warn" : "ok");
+      const bTxt = h.status === "error"
+        ? "Fehler"
+        : (h.status === "needs_backup"
+          ? "Backup noetig"
+          : (h.status === "already_up_to_date" ? "Bereits aktuell" : "Erledigt"));
+      const retryBtn = h.status === "needs_backup"
+        ? `<button class="tc-btn primary" type="button" data-retry-backup-tool="${esc(h.toolId)}" data-retry-mode="${esc(h.mode || "update_only")}">Backup &amp; aktualisieren</button>`
+        : `<span class="tc-muted">${esc(h.completedAt || "")}</span>`;
+      rows.push(`
+        <div class="tc-queue-item">
+          <div>
+            <span class="tc-badge ${bCls}" style="margin-right:6px;">${esc(bTxt)}</span>
+            <strong>${esc(h.name || h.repo || h.toolId)}</strong>
+            <span class="tc-muted"> · ${esc(h.message || "")}</span>
+          </div>
+          ${retryBtn}
+        </div>
+      `);
+    });
+
+    const headerActions = [];
+    if (waitingCount > 0) {
+      headerActions.push(`<button id="tcBtnClearQueue" class="tc-btn" type="button">Wartende entfernen (${waitingCount})</button>`);
+    }
+    if (!hasActive && waitingCount === 0 && historyCount > 0) {
+      headerActions.push(`<button id="tcBtnDismissQueue" class="tc-btn" type="button">Protokoll schliessen</button>`);
+    }
+
+    panel.innerHTML = `
+      <div class="tc-queue-header">
+        <div>
+          <strong>Update-Warteschlange</strong>
+          <span class="tc-muted" style="margin-left:8px;">
+            ${done} / ${total} abgeschlossen · ${waitingCount} wartend · Quelle: Update-Warteschlange · Stand: ${esc(nowStamp)}
+          </span>
+        </div>
+        <div class="tc-row">${headerActions.join("")}</div>
+      </div>
+      <div class="tc-queue-progress-track">
+        <div class="tc-queue-progress-bar" style="width:${pct}%;"></div>
+      </div>
+      <div class="tc-queue-list">${rows.join("")}</div>
+    `;
+    panel.classList.remove("tc-hidden");
   }
 
   function showToolsLaunchStatus(message, isError) {
@@ -685,10 +864,169 @@
     el.classList.remove("tc-hidden");
   }
 
-  async function handleUpdateAndOpenTool(toolId, allowWithBackup) {
+  function enqueueToolTask(toolId, mode, opts) {
     const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
-    if (!tool || state.activeToolDownloads.has(toolId)) return;
+    if (!tool) return false;
+    const options = opts || {};
 
+    // Falls bereits aktiv, nicht doppelt einreihen
+    if (state.activeQueueItem && state.activeQueueItem.toolId === toolId) {
+      return false;
+    }
+
+    // Falls bereits in der Warteschlange: ggf. auf 'update_and_open' oder 'allowWithBackup' hochstufen
+    const existing = state.updateQueue.find((q) => q.toolId === toolId);
+    if (existing) {
+      if (mode === "update_and_open") existing.mode = "update_and_open";
+      if (options.allowWithBackup) existing.allowWithBackup = true;
+      renderToolsDashboard();
+      return false;
+    }
+
+    // Neuer Durchlauf, falls Warteschlange zuvor leer/beendet war
+    if (!state.queueRunning && !state.activeQueueItem && state.updateQueue.length === 0) {
+      state.queueHistory = [];
+      state.queueTotalCount = 0;
+      state.queueDoneCount = 0;
+    }
+
+    state.updateQueue.push({
+      toolId,
+      mode: mode === "update_and_open" ? "update_and_open" : "update_only",
+      allowWithBackup: Boolean(options.allowWithBackup),
+      batch: Boolean(options.batch),
+      queuedAt: formatBerlinNow()
+    });
+    state.queueTotalCount += 1;
+
+    renderToolsDashboard();
+    processUpdateQueue();
+    return true;
+  }
+
+  function removeFromQueue(toolId) {
+    const idx = state.updateQueue.findIndex((q) => q.toolId === toolId);
+    if (idx >= 0) {
+      state.updateQueue.splice(idx, 1);
+      state.queueTotalCount = Math.max(state.queueDoneCount + (state.activeQueueItem ? 1 : 0) + state.updateQueue.length, 0);
+      renderToolsDashboard();
+    }
+  }
+
+  function clearUpdateQueue() {
+    state.updateQueue = [];
+    state.queueTotalCount = state.queueDoneCount + (state.activeQueueItem ? 1 : 0);
+    renderToolsDashboard();
+  }
+
+  function dismissQueuePanel() {
+    if (state.queueRunning || state.activeQueueItem || state.updateQueue.length > 0) return;
+    state.queueHistory = [];
+    state.queueTotalCount = 0;
+    state.queueDoneCount = 0;
+    renderQueuePanel();
+  }
+
+  async function processUpdateQueue() {
+    if (state.queueRunning) return;
+    if (!state.updateQueue.length) return;
+
+    state.queueRunning = true;
+    let anyChanged = false;
+    let deferredSelfUpdate = false;
+
+    try {
+      while (state.updateQueue.length > 0) {
+        const task = state.updateQueue.shift();
+        state.activeQueueItem = task;
+        state.activeToolDownloads.add(task.toolId);
+        renderToolsDashboard();
+
+        const tool = DEFAULT_TOOLS.find((t) => t.id === task.toolId);
+        let outcome = { status: "ok", message: "Abgeschlossen." };
+        try {
+          if (task.mode === "update_and_open") {
+            outcome = await executeUpdateAndOpenTool(task.toolId, task.allowWithBackup, task.batch);
+          } else {
+            outcome = await executeToolDownloadOrUpdate(task.toolId, task.allowWithBackup, task.batch);
+          }
+          if (outcome && outcome.changed) anyChanged = true;
+          if (outcome && outcome.triggerSelfUpdate) deferredSelfUpdate = true;
+        } catch (err) {
+          outcome = {
+            status: "error",
+            message: err && err.message ? err.message : String(err)
+          };
+        } finally {
+          state.activeToolDownloads.delete(task.toolId);
+          state.activeQueueItem = null;
+          state.queueDoneCount += 1;
+          state.queueHistory.push({
+            toolId: task.toolId,
+            repo: tool ? tool.repo : task.toolId,
+            name: tool ? tool.name : task.toolId,
+            mode: task.mode,
+            status: outcome?.status || "ok",
+            message: outcome?.message || "Abgeschlossen.",
+            dirtyFiles: outcome?.dirtyFiles || [],
+            completedAt: formatBerlinNow()
+          });
+          renderToolsDashboard();
+        }
+      }
+    } finally {
+      state.queueRunning = false;
+      state.activeQueueItem = null;
+      renderToolsDashboard();
+    }
+
+    if (anyChanged) {
+      await checkReadmesNow();
+    }
+    if (deferredSelfUpdate) {
+      checkSelfUpdate(false);
+    }
+  }
+
+  async function handleUpdateAllTools() {
+    if (state.queueRunning) return;
+
+    // Zuerst frischen Cloud/GitHub-Stand pruefen, falls noch kein Stand geladen oder alles aktuell erscheint
+    if (!state.lastReadmeCheckAt || !state.tools.length) {
+      await checkReadmesNow();
+    }
+    if (state.isDesktop) {
+      await checkSelfUpdate(true);
+    }
+
+    const tools = state.tools.length ? state.tools : DEFAULT_TOOLS;
+    const targets = tools.filter((t) => !isToolVerifiedUpToDate(t));
+
+    if (targets.length === 0) {
+      showToolsLaunchStatus("Alle 5 FitnessKind-Programme sind laut GitHub/Cloud bereits auf dem aktuellsten Stand.", false);
+      renderToolsDashboard();
+      return;
+    }
+
+    // Together Coding immer als LETZTES in die Warteschlange legen, damit die anderen 4 Repos sauber durchlaufen bevor sich die App neu laedt
+    const ordered = [
+      ...targets.filter((t) => t.id !== "FitnessKindTogetherCoding"),
+      ...targets.filter((t) => t.id === "FitnessKindTogetherCoding")
+    ];
+
+    state.queueHistory = [];
+    state.queueTotalCount = 0;
+    state.queueDoneCount = 0;
+
+    ordered.forEach((t) => {
+      enqueueToolTask(t.id, "update_only", { allowWithBackup: false, batch: true });
+    });
+    showToolsLaunchStatus(`Update-Warteschlange gestartet: ${ordered.length} Programm(e) werden nacheinander aktualisiert.`, false);
+  }
+
+  function handleUpdateAndOpenTool(toolId, allowWithBackup) {
+    const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
+    if (!tool) return;
     if (!state.isDesktop || !window.FKTogetherDesktop || typeof window.FKTogetherDesktop.updateAndOpenTool !== "function") {
       if (tool.id === "FitnessKindTogetherCoding") {
         checkSelfUpdate(false);
@@ -697,73 +1035,12 @@
       handleToolDownloadOrUpdate(toolId, allowWithBackup);
       return;
     }
-
-    state.activeToolDownloads.add(toolId);
-    showToolsLaunchStatus(`Pruefe & aktualisiere ${tool.name}, danach direkter Start...`, false);
-    renderToolsDashboard();
-    let res = null;
-    try {
-      res = await window.FKTogetherDesktop.updateAndOpenTool({ toolId, allowWithBackup });
-    } catch (err) {
-      res = { ok: false, error: err && err.message ? err.message : String(err) };
-    } finally {
-      state.activeToolDownloads.delete(toolId);
-      renderToolsDashboard();
-    }
-
-    if (res && res.triggerSelfUpdate) {
-      showToolsLaunchStatus("", false);
-      showSelfUpdateModal(res.selfUpdateCheck);
-      return;
-    }
-
-    if (res && res.needsBackupConfirmation) {
-      showToolsLaunchStatus("", false);
-      const filesHtml = (res.dirtyFiles || []).map((f) => `<li><code>${esc(f)}</code></li>`).join("");
-      openModal(
-        `Lokale Aenderungen sichern & oeffnen: ${tool.repo}`,
-        `<div class="tc-banner warn">${esc(res.message)}</div>
-         <p><strong>Betroffene Dateien:</strong></p>
-         <ul>${filesHtml}</ul>
-         <p class="tc-muted">Nach deiner Bestaetigung wird zuerst ein vollstaendiges Backup angelegt, danach aktualisiert und <strong>${esc(tool.name)}</strong> direkt geoeffnet.</p>`,
-        [
-          { label: "Abbrechen", primary: false, onClick: closeModal },
-          {
-            label: "Backup erstellen, aktualisieren & oeffnen",
-            primary: true,
-            onClick: () => {
-              closeModal();
-              handleUpdateAndOpenTool(toolId, true);
-            }
-          }
-        ]
-      );
-      return;
-    }
-
-    if (!res || !res.ok) {
-      showToolsLaunchStatus(`Oeffnen von ${tool.repo} fehlgeschlagen: ${res?.error || "Unbekannter Fehler"}`, true);
-      openModal(
-        `Fehler beim Aktualisieren & Oeffnen: ${tool.repo}`,
-        `<div class="tc-banner err">${esc(res?.error || "Unbekannter Fehler")}</div>`
-      );
-      return;
-    }
-
-    const actionLabel = res.action === "already_up_to_date"
-      ? "bereits aktuell"
-      : (res.action === "clone" ? "heruntergeladen" : "aktualisiert");
-    const shaSuffix = res.headShort ? ` (${res.headShort})` : "";
-    appendAudit("tool_update_and_open", `${tool.repo} (${actionLabel}${shaSuffix}) -> ${res.launchMessage || "geoeffnet"}`);
-    showToolsLaunchStatus(`${tool.name}: ${actionLabel}${shaSuffix} — ${res.launchMessage || "direkt geoeffnet."}`, false);
-    if (res.action !== "already_up_to_date") {
-      checkReadmesNow();
-    }
+    enqueueToolTask(toolId, "update_and_open", { allowWithBackup: Boolean(allowWithBackup), batch: false });
   }
 
-  async function handleToolDownloadOrUpdate(toolId, allowWithBackup) {
+  function handleToolDownloadOrUpdate(toolId, allowWithBackup) {
     const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
-    if (!tool || state.activeToolDownloads.has(toolId)) return;
+    if (!tool) return;
     if (!state.isDesktop) {
       const owner = state.config.githubOwner || "erikgoersch0401-design";
       const zipUrl = `https://github.com/${owner}/${tool.repo}/archive/refs/heads/${tool.branch}.zip`;
@@ -776,60 +1053,179 @@
       );
       return;
     }
+    enqueueToolTask(toolId, "update_only", { allowWithBackup: Boolean(allowWithBackup), batch: false });
+  }
 
-    state.activeToolDownloads.add(toolId);
-    renderToolsDashboard();
+  async function executeUpdateAndOpenTool(toolId, allowWithBackup, isBatch) {
+    const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
+    if (!tool) return { status: "error", message: "Unbekanntes Tool." };
+
+    showToolsLaunchStatus(`Pruefe & oeffne ${tool.name}...`, false);
+    let res = null;
+    try {
+      res = await window.FKTogetherDesktop.updateAndOpenTool({ toolId, allowWithBackup });
+    } catch (err) {
+      res = { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+
+    if (res && res.triggerSelfUpdate) {
+      showToolsLaunchStatus("", false);
+      if (!isBatch) {
+        showSelfUpdateModal(res.selfUpdateCheck);
+      }
+      return {
+        status: "ok",
+        message: "Together Coding Self-Update gestartet.",
+        triggerSelfUpdate: isBatch
+      };
+    }
+
+    if (res && res.needsBackupConfirmation) {
+      showToolsLaunchStatus("", false);
+      if (!isBatch) {
+        const filesHtml = (res.dirtyFiles || []).map((f) => `<li><code>${esc(f)}</code></li>`).join("");
+        openModal(
+          `Lokale Aenderungen sichern & oeffnen: ${tool.repo}`,
+          `<div class="tc-banner warn">${esc(res.message)}</div>
+           <p><strong>Betroffene Dateien:</strong></p>
+           <ul>${filesHtml}</ul>
+           <p class="tc-muted">Nach deiner Bestaetigung wird zuerst ein vollstaendiges Backup angelegt, danach aktualisiert und <strong>${esc(tool.name)}</strong> direkt geoeffnet.</p>`,
+          [
+            { label: "Abbrechen", primary: false, onClick: closeModal },
+            {
+              label: "Backup erstellen, aktualisieren & oeffnen",
+              primary: true,
+              onClick: () => {
+                closeModal();
+                enqueueToolTask(toolId, "update_and_open", { allowWithBackup: true, batch: false });
+              }
+            }
+          ]
+        );
+      }
+      return {
+        status: "needs_backup",
+        message: "Lokale Aenderungen gefunden — Backup-Bestaetigung erforderlich.",
+        dirtyFiles: res.dirtyFiles || []
+      };
+    }
+
+    if (!res || !res.ok) {
+      const errMsg = res?.error || "Unbekannter Fehler";
+      showToolsLaunchStatus(`Oeffnen von ${tool.repo} fehlgeschlagen: ${errMsg}`, true);
+      if (!isBatch) {
+        openModal(
+          `Fehler beim Aktualisieren & Oeffnen: ${tool.repo}`,
+          `<div class="tc-banner err">${esc(errMsg)}</div>`
+        );
+      }
+      return { status: "error", message: errMsg };
+    }
+
+    const actionLabel = res.action === "already_up_to_date"
+      ? "bereits aktuell"
+      : (res.action === "clone" ? "heruntergeladen" : "aktualisiert");
+    const shaSuffix = res.headShort ? ` (${res.headShort})` : "";
+    appendAudit("tool_update_and_open", `${tool.repo} (${actionLabel}${shaSuffix}) -> ${res.launchMessage || "geoeffnet"}`);
+    showToolsLaunchStatus(`${tool.name}: ${actionLabel}${shaSuffix} — ${res.launchMessage || "direkt geoeffnet."}`, false);
+    return {
+      status: res.action === "already_up_to_date" ? "already_up_to_date" : "ok",
+      changed: res.action !== "already_up_to_date",
+      message: `${actionLabel}${shaSuffix} — ${res.launchMessage || "geoeffnet"}`
+    };
+  }
+
+  async function executeToolDownloadOrUpdate(toolId, allowWithBackup, isBatch) {
+    const tool = DEFAULT_TOOLS.find((t) => t.id === toolId);
+    if (!tool) return { status: "error", message: "Unbekanntes Tool." };
+
+    if (tool.id === "FitnessKindTogetherCoding") {
+      const check = await checkSelfUpdate(true);
+      if (check && check.ok && !check.hasUpdate) {
+        return {
+          status: "already_up_to_date",
+          changed: false,
+          message: `Together Coding bereits aktuell (${check.currentCommit}).`
+        };
+      }
+      if (!isBatch && check) {
+        showSelfUpdateModal(check);
+      }
+      return {
+        status: "ok",
+        changed: false,
+        triggerSelfUpdate: isBatch,
+        message: "Self-Update fuer Together Coding bereit."
+      };
+    }
+
     let res = null;
     try {
       res = await window.FKTogetherDesktop.downloadOrUpdateTool({ toolId, allowWithBackup });
     } catch (err) {
       res = { ok: false, error: err && err.message ? err.message : String(err) };
-    } finally {
-      state.activeToolDownloads.delete(toolId);
-      renderToolsDashboard();
     }
 
     if (res && res.needsBackupConfirmation) {
-      const filesHtml = (res.dirtyFiles || []).map((f) => `<li><code>${esc(f)}</code></li>`).join("");
-      openModal(
-        `Lokale Aenderungen sichern: ${tool.repo}`,
-        `<div class="tc-banner warn">${esc(res.message)}</div>
-         <p><strong>Betroffene Dateien:</strong></p>
-         <ul>${filesHtml}</ul>
-         <p class="tc-muted">Bei Bestaetigung legt Together Coding zuerst ein vollstaendiges Backup an, sichert deine Aenderungen im Git-Stash und holt danach den neuesten Stand von <code>${esc(tool.branch)}</code>.</p>`,
-        [
-          { label: "Abbrechen", primary: false, onClick: closeModal },
-          {
-            label: "Backup erstellen & aktualisieren",
-            primary: true,
-            onClick: () => {
-              closeModal();
-              handleToolDownloadOrUpdate(toolId, true);
+      if (!isBatch) {
+        const filesHtml = (res.dirtyFiles || []).map((f) => `<li><code>${esc(f)}</code></li>`).join("");
+        openModal(
+          `Lokale Aenderungen sichern: ${tool.repo}`,
+          `<div class="tc-banner warn">${esc(res.message)}</div>
+           <p><strong>Betroffene Dateien:</strong></p>
+           <ul>${filesHtml}</ul>
+           <p class="tc-muted">Bei Bestaetigung legt Together Coding zuerst ein vollstaendiges Backup an, sichert deine Aenderungen im Git-Stash und holt danach den neuesten Stand von <code>${esc(tool.branch)}</code>.</p>`,
+          [
+            { label: "Abbrechen", primary: false, onClick: closeModal },
+            {
+              label: "Backup erstellen & aktualisieren",
+              primary: true,
+              onClick: () => {
+                closeModal();
+                enqueueToolTask(toolId, "update_only", { allowWithBackup: true, batch: false });
+              }
             }
-          }
-        ]
-      );
-      return;
+          ]
+        );
+      }
+      return {
+        status: "needs_backup",
+        message: "Lokale Aenderungen gefunden — bitte 'Backup & aktualisieren' klicken.",
+        dirtyFiles: res.dirtyFiles || []
+      };
     }
 
     if (!res || !res.ok) {
-      openModal(
-        `Fehler bei ${tool.repo}`,
-        `<div class="tc-banner err">${esc(res?.error || "Unbekannter Fehler")}</div>`
-      );
-      return;
+      const errMsg = res?.error || "Unbekannter Fehler";
+      if (!isBatch) {
+        openModal(
+          `Fehler bei ${tool.repo}`,
+          `<div class="tc-banner err">${esc(errMsg)}</div>`
+        );
+      }
+      return { status: "error", message: errMsg };
     }
 
+    const actionLabel = res.action === "already_up_to_date"
+      ? "bereits aktuell"
+      : (res.action === "clone" ? "heruntergeladen" : "aktualisiert");
+    const shaSuffix = res.headShort ? ` (${res.headShort})` : "";
     appendAudit("tool_" + res.action, `${tool.repo} (${tool.branch}) -> ${res.targetDir}${res.backupDir ? " | Backup: " + res.backupDir : ""}`);
-    openModal(
-      `Erfolgreich aktualisiert: ${tool.repo}`,
-      `<div class="tc-banner ok">Vorgang abgeschlossen (${esc(res.completedAt)}).</div>
-       <p><strong>Zielordner:</strong> <code>${esc(res.targetDir)}</code></p>
-       ${res.backupDir ? `<p><strong>Gesichertes Backup:</strong> <code>${esc(res.backupDir)}</code></p>` : ""}
-       <div class="tc-banner warn"><strong>Wichtiger Neustart-Hinweis:</strong> ${esc(res.restartHint)}</div>
-       <div class="tc-pre">${esc(res.output || "")}</div>`
-    );
-    checkReadmesNow();
+    if (!isBatch) {
+      openModal(
+        `Erfolgreich aktualisiert: ${tool.repo}`,
+        `<div class="tc-banner ok">Vorgang abgeschlossen (${esc(res.completedAt)}).</div>
+         <p><strong>Zielordner:</strong> <code>${esc(res.targetDir)}</code></p>
+         ${res.backupDir ? `<p><strong>Gesichertes Backup:</strong> <code>${esc(res.backupDir)}</code></p>` : ""}
+         <div class="tc-banner warn"><strong>Wichtiger Neustart-Hinweis:</strong> ${esc(res.restartHint)}</div>
+         <div class="tc-pre">${esc(res.output || "")}</div>`
+      );
+    }
+    return {
+      status: res.action === "already_up_to_date" ? "already_up_to_date" : "ok",
+      changed: res.action !== "already_up_to_date",
+      message: `${actionLabel}${shaSuffix}`
+    };
   }
 
   async function runOptInScan() {
@@ -1275,6 +1671,7 @@
           badge.classList.add("tc-hidden");
         }
       }
+      if (state.session) renderToolsDashboard();
       if (!silent) showSelfUpdateModal(res);
       return res;
     } catch (err) {
@@ -1447,6 +1844,9 @@
       btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
     });
 
+    if ($("tcBtnUpdateAll")) {
+      $("tcBtnUpdateAll").addEventListener("click", handleUpdateAllTools);
+    }
     $("tcBtnCheckNow").addEventListener("click", checkReadmesNow);
     $("tcBtnShowHowTo").addEventListener("click", showHowToStart);
     $("tcBtnRunScan").addEventListener("click", runOptInScan);
@@ -1488,6 +1888,31 @@
         if (res && !res.canceled && res.path && target) target.value = res.path;
       });
     });
+
+    // Event-Delegation fuer Warteschlange-Panel
+    if ($("tcQueuePanel")) {
+      $("tcQueuePanel").addEventListener("click", (ev) => {
+        if (ev.target.closest("#tcBtnClearQueue")) {
+          clearUpdateQueue();
+          return;
+        }
+        if (ev.target.closest("#tcBtnDismissQueue")) {
+          dismissQueuePanel();
+          return;
+        }
+        const deqBtn = ev.target.closest("[data-dequeue-tool]");
+        if (deqBtn) {
+          removeFromQueue(deqBtn.getAttribute("data-dequeue-tool"));
+          return;
+        }
+        const retryBtn = ev.target.closest("[data-retry-backup-tool]");
+        if (retryBtn) {
+          const tid = retryBtn.getAttribute("data-retry-backup-tool");
+          const mode = retryBtn.getAttribute("data-retry-mode") || "update_only";
+          enqueueToolTask(tid, mode, { allowWithBackup: true, batch: false });
+        }
+      });
+    }
 
     // Event-Delegation fuer dynamische Tabellen & Tool-Karten
     $("tcToolsGrid").addEventListener("click", (ev) => {
@@ -1585,7 +2010,7 @@
           window.FITNESSKIND_CLOUD_CONFIG = state.env.localCloudConfig;
         }
         const shaTag = state.env?.currentCommit ? ` · ${state.env.currentCommit}` : "";
-        $("tcStandBar").textContent = `Stand: ${state.env?.appStand || APP_STAND} · v${state.env?.appVersion || APP_VERSION}${shaTag} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
+        $("tcStandBar").textContent = `Stand: ${APP_STAND || state.env?.appStand} · v${state.env?.appVersion || APP_VERSION}${shaTag} · Windows Desktop (Electron ${state.env?.electronVersion || ""})`;
       } catch (err) {
         showGlobalError("Desktop-Umgebung konnte nicht vollstaendig geladen werden: " + (err?.message || err));
       }
@@ -1614,6 +2039,8 @@
     hashPassword,
     formatBerlinNow,
     decideCodingUserRequest,
+    isToolVerifiedUpToDate,
+    enqueueToolTask,
     DEFAULT_TOOLS
   };
 

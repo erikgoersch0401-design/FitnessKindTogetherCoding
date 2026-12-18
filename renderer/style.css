@@ -355,3 +355,64 @@ body {
   overflow-x: auto;
   white-space: pre-wrap;
 }
+
+.tc-btn.ok {
+  background: #15803d;
+  border-color: #166534;
+  color: #ffffff;
+}
+.tc-btn.ok:hover { background: #166534; }
+
+.tc-queue-panel {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid var(--fk-red);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.tc-queue-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tc-queue-progress-track {
+  background: #e2e8f0;
+  border-radius: 999px;
+  height: 8px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.tc-queue-progress-bar {
+  background: var(--fk-red);
+  height: 100%;
+  width: 0%;
+  transition: width 0.2s ease;
+}
+
+.tc-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tc-queue-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid var(--fk-border);
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
