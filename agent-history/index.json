@@ -1,5 +1,36 @@
 [
   {
+    "id": "ag_2026_12_18_2306",
+    "title": "Bericht 18.12.2026 · Offizielles FitnessKind-App-Icon (Hantel & Gluehbirne) in .exe, Verknuepfungen & Header",
+    "source": "github_report",
+    "createdAt": "18.12.2026, 23:06:00 Uhr (Europe/Berlin)",
+    "createdAtIso": "2026-12-18T22:06:00.000Z",
+    "summary": "Offizielles FitnessKind-Logo (Hantel & Gluehbirne) direkt in FitnessKind Together Coding.exe (signAndEditExecutable: true), resources/icon.ico (extraResources), Desktop-/Startmenue-Verknuepfungen inkl. Windows-Icon-Cache-Refresh (ie4uinit.exe -show in build/installer.nsh) sowie Header & Favicon (renderer/app-icon.png) eingebettet (Commit 3780bd3, CI #50398301697).",
+    "repos": [
+      "FitnessKindTogetherCoding"
+    ],
+    "commits": [
+      "3780bd3"
+    ],
+    "pdfFile": "pdfs/agent-bericht-2026-12-18-2306.pdf",
+    "pdfSizeBytes": 3119,
+    "driveFileId": "1DEB3Bc0ar5_OKBLB2CzymVS6RHsZW0E0",
+    "messages": [
+      {
+        "role": "user",
+        "author": "Erik",
+        "timestamp": "18.12.2026, 23:04 Uhr (Europe/Berlin)",
+        "text": "Das vorhandene offizielle FitnessKind-Logo (Hantel & Gluehbirne) als App-Icon fuer Together Coding verwenden, damit nach dem Update sofort sichtbar ist, dass die neue Version aktiv ist."
+      },
+      {
+        "role": "agent",
+        "author": "Anti-Gravity Agent",
+        "timestamp": "18.12.2026, 23:06 Uhr (Europe/Berlin)",
+        "text": "Ursache gefunden & behoben (Commit 3780bd3, CI #50398301697):\n- signAndEditExecutable auf true in package.json gestellt (vorher false -> electron-builder bettete icon.ico nie in die .exe ein!).\n- Offizielles FitnessKind-Logo in build/icon.ico, build/icon.png, resources/icon.ico und renderer/app-icon.png (Header & Favicon) eingebunden.\n- build/installer.nsh setzt Desktop- & Startmenue-Icon explizit und leert den Windows Icon-Cache (ie4uinit.exe -show)."
+      }
+    ]
+  },
+  {
     "id": "ag_2026_12_18_2255",
     "title": "Bericht 18.12.2026 · Nahtloser 1-Klick-Updater fuer Together Coding (ohne Neuanmeldung & ohne alte Builds)",
     "source": "github_report",
