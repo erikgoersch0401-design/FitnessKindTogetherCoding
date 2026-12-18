@@ -17,6 +17,11 @@ contextBridge.exposeInMainWorld("FKTogetherDesktop", {
   checkSelfUpdate: (opts) => ipcRenderer.invoke("tc:checkSelfUpdate", opts),
   installSelfUpdate: (opts) => ipcRenderer.invoke("tc:installSelfUpdate", opts),
   sendWindowsNotification: (payload) => ipcRenderer.invoke("tc:sendWindowsNotification", payload),
+  launchGhAuthLogin: () => ipcRenderer.invoke("tc:launchGhAuthLogin"),
+  launchGhInstall: () => ipcRenderer.invoke("tc:launchGhInstall"),
+  agentRunDiagnostics: () => ipcRenderer.invoke("tc:agentRunDiagnostics"),
+  agentInspectAllTools: () => ipcRenderer.invoke("tc:agentInspectAllTools"),
+  agentSearchLocalCode: (payload) => ipcRenderer.invoke("tc:agentSearchLocalCode", payload),
   onSelfUpdateProgress: (cb) => {
     if (typeof cb !== "function") return () => {};
     const handler = (_ev, data) => cb(data);

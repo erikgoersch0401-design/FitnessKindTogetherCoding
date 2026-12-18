@@ -12,10 +12,13 @@
       <div class="tc-brand-badge">FK</div>
       <div>
         <h1>FitnessKind Together Coding</h1>
-        <div id="tcStandBar" class="tc-stand-bar">Stand: 18.12.2026 19:55 Uhr MEZ · v1.0.0 · Bereit</div>
+        <div id="tcStandBar" class="tc-stand-bar">Stand: 18.12.2026 20:10 Uhr MEZ · v1.0.0 · Bereit</div>
       </div>
     </div>
     <div class="tc-row">
+      <button id="tcBtnOpenAgentTop" class="tc-btn dark" type="button" title="Oeffnet den FitnessKind Coding-Agent fuer Hilfe, Diagnose & Aenderungs-Radar">
+        Coding-Agent <span id="tcAgentTopBadge" class="tc-badge warn tc-hidden" style="margin-left:6px;">0</span>
+      </button>
       <button id="tcBtnSelfUpdate" class="tc-btn primary" type="button" title="Prueft und installiert neue Updates fuer Together Coding">
         App aktualisieren <span id="tcSelfUpdateBadge" class="tc-badge warn tc-hidden" style="margin-left:6px;">Neu</span>
       </button>
@@ -224,11 +227,24 @@
               <input id="tcGithubOwner" class="tc-input" type="text" value="erikgoersch0401-design" />
             </div>
             <div class="tc-row" style="margin-bottom:10px;">
-              <button id="tcBtnCheckGh" class="tc-btn primary" type="button">GitHub-Verbindung testen</button>
-              <button id="tcBtnGhGuide" class="tc-btn" type="button">Schritt-fuer-Schritt-Anleitung</button>
+              <button id="tcBtnLaunchGhAuth" class="tc-btn primary" type="button">GitHub-Anmeldung starten (gh auth login --web)</button>
+              <button id="tcBtnCheckGh" class="tc-btn" type="button">GitHub-Verbindung testen</button>
+              <button id="tcBtnGhGuide" class="tc-btn" type="button">Vollstaendige Anleitung</button>
             </div>
-            <div class="tc-muted">
-              Offizieller Befehl in PowerShell / Eingabeaufforderung: <code>gh auth login --web</code>
+            <div class="tc-row" style="margin-bottom:10px;">
+              <button id="tcBtnOpenGhDevice" class="tc-btn" type="button">Code-Seite oeffnen (github.com/login/device)</button>
+              <button id="tcBtnLaunchGhInstall" class="tc-btn" type="button">GitHub CLI installieren (winget)</button>
+              <button id="tcBtnOpenGhCliSite" class="tc-btn" type="button">cli.github.com oeffnen</button>
+            </div>
+            <div id="tcGhActionFeedback" class="tc-muted" style="margin-bottom:8px;"></div>
+            <div class="tc-banner info" style="margin-bottom:0;">
+              <strong>So meldest du dich einmalig an (ca. 30 Sekunden):</strong>
+              <ol style="margin:6px 0 0 18px; padding:0;">
+                <li>Klicke oben auf <strong>GitHub-Anmeldung starten</strong> (oeffnet PowerShell mit <code>gh auth login --web</code>).</li>
+                <li>Im Fenster den 8-stelligen Einmal-Code kopieren und <strong>Enter</strong> druecken (oeffnet <code>https://github.com/login/device</code>).</li>
+                <li>Im Browser mit deinem GitHub-Konto anmelden und den Code bestaetigen.</li>
+                <li>Danach hier auf <strong>GitHub-Verbindung testen</strong> klicken — automatische Updates sind sofort frei!</li>
+              </ol>
             </div>
           </div>
 
@@ -340,8 +356,40 @@
     </div>
   </div>
 
+  <!-- Immer erreichbarer FitnessKind Coding-Agent (Floating Button + Slide-Over Drawer) -->
+  <button id="tcAgentFab" class="tc-agent-fab" type="button" title="FitnessKind Coding-Agent oeffnen">
+    Coding-Agent <span id="tcAgentFabBadge" class="tc-badge warn tc-hidden" style="margin-left:6px;">0</span>
+  </button>
+
+  <aside id="tcAgentDrawer" class="tc-agent-drawer tc-hidden" aria-label="FitnessKind Coding-Agent">
+    <div class="tc-agent-header">
+      <div>
+        <strong>FitnessKind Coding-Agent</strong>
+        <div id="tcAgentSubtitle" class="tc-muted" style="color:#cbd5e1;">Kennt alle 5 FitnessKind-Tools, erkennt Aenderungen &amp; hilft live</div>
+      </div>
+      <div class="tc-row">
+        <button id="tcAgentClearBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Leeren</button>
+        <button id="tcAgentCloseBtn" class="tc-btn" type="button" style="padding:4px 8px;font-size:11.5px;">Schliessen</button>
+      </div>
+    </div>
+    <div id="tcAgentQuickBar" class="tc-agent-quickbar">
+      <button class="tc-agent-chip" type="button" data-agent-quick="diagnose">Voll-Diagnose</button>
+      <button class="tc-agent-chip" type="button" data-agent-quick="changes">Aenderungen (5 Tools)</button>
+      <button class="tc-agent-chip" type="button" data-agent-quick="github">GitHub-Login Hilfe</button>
+      <button class="tc-agent-chip" type="button" data-agent-quick="update_all">Alle aktualisieren</button>
+      <button class="tc-agent-chip" type="button" data-agent-quick="context">Hilfe zu diesem Reiter</button>
+      <button class="tc-agent-chip" type="button" data-agent-quick="tools_overview">Alle 5 Tools erklaeren</button>
+    </div>
+    <div id="tcAgentMessages" class="tc-agent-messages"></div>
+    <form id="tcAgentForm" class="tc-agent-form">
+      <input id="tcAgentInput" class="tc-input" type="text" placeholder="Frag alles: z.B. 'Was hat sich geaendert?', 'suche Briefkopf', 'GitHub verbinden'..." autocomplete="off" />
+      <button id="tcAgentSendBtn" class="tc-btn primary" type="submit">Senden</button>
+    </form>
+  </aside>
+
   <!-- Optional lokale Firebase-Config (gitignored, darf fehlen) -->
   <script src="cloud-config.local.js" onerror="window.__TC_NO_LOCAL_CLOUD=true;"></script>
   <script src="app.js"></script>
+  <script src="agent.js"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ if (process.platform === "win32") {
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 19:55 Uhr MEZ";
+const APP_STAND = "18.12.2026 20:10 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -1513,12 +1513,12 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
   if (effectiveMode === "live_renderer") {
     const liveDir = getLiveRendererDir();
     await fsp.mkdir(liveDir, { recursive: true });
-    const filesToPull = ["index.html", "app.js", "style.css"];
+    const filesToPull = ["index.html", "app.js", "agent.js", "style.css"];
     let idx = 0;
     for (const fName of filesToPull) {
       idx += 1;
       emitSelfUpdateProgress({
-        percent: 20 + idx * 20,
+        percent: 20 + idx * 16,
         message: `Lade aktuelle Oberflaeche (${fName})...`
       });
       const res = await execAsync(
@@ -1639,4 +1639,403 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
   child.unref();
   setTimeout(() => app.quit(), 900);
   return { ok: true, mode: "installer", exePath, newCommit: matchedRunSha || check.remoteShortCommit };
+});
+
+// ================= 1-KLICK GITHUB-LOGIN & CODING-AGENT BACKEND =================
+
+ipcMain.handle("tc:launchGhAuthLogin", async () => {
+  const ghVer = await execAsync("gh", ["--version"], { timeout: 4000 });
+  if (!ghVer.ok) {
+    return {
+      ok: false,
+      ghInstalled: false,
+      installUrl: "https://cli.github.com/",
+      deviceUrl: "https://github.com/login/device",
+      error: "GitHub CLI (gh) ist auf diesem PC noch nicht installiert. Bitte zuerst mit 1 Klick installieren (winget oder cli.github.com)."
+    };
+  }
+  cachedGhCheck = { at: 0, ok: false, message: "" };
+  try {
+    if (process.platform === "win32") {
+      const psCmd = [
+        "Write-Host '=== FitnessKind Together Coding: GitHub-Anmeldung ===' -ForegroundColor Cyan;",
+        "Write-Host '1. Einmal-Code kopieren und Enter druecken (Browser oeffnet github.com/login/device).' -ForegroundColor Yellow;",
+        "Write-Host '2. Im Browser mit GitHub-Konto anmelden und Code bestaetigen.' -ForegroundColor Yellow;",
+        "Write-Host '3. Danach in Together Coding auf Verbindung pruefen klicken.' -ForegroundColor Green;",
+        "Write-Host '';",
+        "gh auth login --web -h github.com -p https;",
+        "Write-Host '';",
+        "Write-Host 'Anmelde-Schritt beendet. Du kannst dieses Fenster jetzt schliessen.' -ForegroundColor Green"
+      ].join(" ");
+      const child = spawn("cmd.exe", ["/c", "start", "GitHub Anmeldung", "powershell.exe", "-NoExit", "-Command", psCmd], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: false
+      });
+      child.unref();
+      return {
+        ok: true,
+        ghInstalled: true,
+        deviceUrl: "https://github.com/login/device",
+        message: "PowerShell mit 'gh auth login --web' wurde geoeffnet. Folge den Schritten im Fenster und klicke danach auf 'Verbindung pruefen'."
+      };
+    }
+    return {
+      ok: false,
+      ghInstalled: true,
+      deviceUrl: "https://github.com/login/device",
+      error: "Bitte fuehre 'gh auth login --web' im Terminal aus."
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      ghInstalled: true,
+      deviceUrl: "https://github.com/login/device",
+      error: "PowerShell konnte nicht gestartet werden: " + (err && err.message ? err.message : String(err))
+    };
+  }
+});
+
+ipcMain.handle("tc:launchGhInstall", async () => {
+  try {
+    if (process.platform === "win32") {
+      const psCmd = [
+        "Write-Host '=== Installiere offizielle GitHub CLI (gh) ===' -ForegroundColor Cyan;",
+        "winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements;",
+        "Write-Host '';",
+        "Write-Host 'Installation beendet! Bitte Together Coding danach neu starten oder PowerShell neu oeffnen fuer gh auth login --web.' -ForegroundColor Green"
+      ].join(" ");
+      const child = spawn("cmd.exe", ["/c", "start", "GitHub CLI Installation", "powershell.exe", "-NoExit", "-Command", psCmd], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: false
+      });
+      child.unref();
+      return {
+        ok: true,
+        installUrl: "https://cli.github.com/",
+        message: "PowerShell-Installation fuer GitHub CLI (winget install GitHub.cli) wurde gestartet."
+      };
+    }
+    return { ok: false, installUrl: "https://cli.github.com/", error: "Bitte GitHub CLI ueber https://cli.github.com/ installieren." };
+  } catch (err) {
+    return {
+      ok: false,
+      installUrl: "https://cli.github.com/",
+      error: "Installation konnte nicht gestartet werden: " + (err && err.message ? err.message : String(err))
+    };
+  }
+});
+
+function detectImpactHints(toolId, changedFiles) {
+  const files = Array.isArray(changedFiles) ? changedFiles : [];
+  const hints = [];
+  if (files.some((f) => /^(main\.js|preload\.js|package\.json)$/i.test(f))) {
+    hints.push("Electron-Kern geaendert (Voll-Setup/.exe erforderlich)");
+  } else if (toolId === "FitnessKindTogetherCoding" && files.some((f) => /^renderer\//i.test(f))) {
+    hints.push("Reines Oberflaechen-Update (~2 Sek. Live-Update ohne Neustart)");
+  }
+  if (files.some((f) => /mail-service\//i.test(f))) {
+    hints.push("Mail-Dienst geaendert — lokalen Mail-Dienst neu starten");
+  }
+  if (files.some((f) => /(firestore|storage)\.rules$/i.test(f))) {
+    hints.push("Firebase-Sicherheitsregeln geaendert");
+  }
+  if (files.some((f) => /\.(kt|java|gradle|kts)$/i.test(f))) {
+    hints.push("Android/Kotlin-Code geaendert — Gradle-Sync & Neu-Build in Android Studio");
+  }
+  if (toolId === "WebToolFK" && files.some((f) => /^app\//i.test(f))) {
+    hints.push("WebToolFK/app geaendert — Paritaet mit Windows-Apps pruefen");
+  }
+  return hints;
+}
+
+ipcMain.handle("tc:agentRunDiagnostics", async () => {
+  const checkedAt = formatBerlinNow();
+  const cfg = readConfig();
+  const cloud = readLocalCloudConfig();
+  const buildMeta = readEffectiveBuildMeta();
+  const androidStudio = resolveAndroidStudioExe(cfg);
+
+  const [ghVer, ghAuth, gitVer, nodeVer] = await Promise.all([
+    execAsync("gh", ["--version"], { timeout: 4000 }),
+    checkGhAuthCached(true),
+    execAsync("git", ["--version"], { timeout: 4000 }),
+    execAsync("node", ["--version"], { timeout: 4000 })
+  ]);
+
+  const localRepos = await Promise.all(
+    MANAGED_TOOLS.map(async (tool) => {
+      const localPath = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
+        || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
+      const exists = fs.existsSync(localPath);
+      let head = "";
+      let branch = "";
+      let dirtyFiles = [];
+      if (exists) {
+        const [hRes, bRes, sRes] = await Promise.all([
+          execAsync("git", ["-C", localPath, "rev-parse", "--short", "HEAD"], { timeout: 4000 }),
+          execAsync("git", ["-C", localPath, "branch", "--show-current"], { timeout: 4000 }),
+          execAsync("git", ["-C", localPath, "status", "--porcelain"], { timeout: 5000 })
+        ]);
+        if (hRes.ok) head = hRes.stdout.trim();
+        if (bRes.ok) branch = bRes.stdout.trim();
+        if (sRes.ok && sRes.stdout) dirtyFiles = sRes.stdout.split(/\r?\n/).filter(Boolean).slice(0, 15);
+      }
+      return {
+        id: tool.id,
+        repo: tool.repo,
+        expectedBranch: tool.branch,
+        localPath,
+        exists,
+        head,
+        branch,
+        wrongBranch: Boolean(exists && branch && branch !== tool.branch),
+        dirtyCount: dirtyFiles.length,
+        dirtyFiles
+      };
+    })
+  );
+
+  const issues = [];
+  if (!ghVer.ok) {
+    issues.push({ severity: "err", code: "gh_missing", title: "GitHub CLI (gh) fehlt", detail: "Ohne gh CLI funktionieren automatische In-App-Updates und private GitHub-API-Abrufe nicht.", action: "launch_gh_install" });
+  } else if (!ghAuth.ok) {
+    issues.push({ severity: "err", code: "gh_not_logged_in", title: "GitHub nicht angemeldet", detail: "Einmalige Anmeldung ueber 'gh auth login --web' erforderlich (kein Passwort gespeichert).", action: "launch_gh_auth" });
+  }
+  if (!gitVer.ok) {
+    issues.push({ severity: "err", code: "git_missing", title: "Git nicht gefunden", detail: "Git wird zum Laden und Aktualisieren der 5 FitnessKind-Repositories benoetigt.", action: "switch_tab:paths" });
+  }
+  if (!buildMeta.commit) {
+    issues.push({ severity: "warn", code: "build_meta_missing", title: "Lokale Build-ID unbekannt", detail: "Installiere das neueste Together-Coding-Setup, damit Commit-Vergleiche exakt funktionieren.", action: "open_self_update" });
+  }
+  if (!cloud.exists) {
+    issues.push({ severity: "warn", code: "cloud_config_missing", title: "Firebase-Cloud lokal nicht verbunden", detail: "Optional fuer zentrale Coding-Nutzer-Synchronisation in Verbindungen hinterlegbar.", action: "switch_tab:connections" });
+  }
+  if (!androidStudio) {
+    issues.push({ severity: "warn", code: "android_studio_missing", title: "Android Studio Pfad nicht hinterlegt", detail: "Fuer direkten Start von FitnessKindV6 unter 'PC-Suche & Pfade' eintragen.", action: "switch_tab:paths" });
+  }
+  localRepos.forEach((r) => {
+    if (r.wrongBranch) {
+      issues.push({ severity: "warn", code: "wrong_branch_" + r.id, title: `${r.repo} auf falschem Branch (${r.branch} statt ${r.expectedBranch})`, detail: "Update wechselt automatisch zurueck auf den Ziel-Branch.", action: "update_tool:" + r.id });
+    }
+    if (r.dirtyCount > 0) {
+      issues.push({ severity: "warn", code: "dirty_" + r.id, title: `${r.repo}: ${r.dirtyCount} ungesicherte Aenderung(en)`, detail: r.dirtyFiles.slice(0, 4).join(", "), action: "update_tool:" + r.id });
+    }
+  });
+
+  return {
+    ok: true,
+    checkedAt,
+    ghInstalled: ghVer.ok,
+    ghVersion: ghVer.ok ? ghVer.stdout.split(/\r?\n/)[0] : "",
+    ghAuthenticated: ghAuth.ok,
+    ghMessage: ghAuth.message || "",
+    gitVersion: gitVer.ok ? gitVer.stdout : "",
+    nodeVersion: nodeVer.ok ? nodeVer.stdout : process.versions.node,
+    androidStudioPath: androidStudio,
+    cloudConnected: cloud.exists,
+    buildMeta,
+    notificationsEnabled: cfg.windowsNotificationsEnabled !== false,
+    localRepos,
+    issues
+  };
+});
+
+ipcMain.handle("tc:agentInspectAllTools", async () => {
+  const checkedAt = formatBerlinNow();
+  const cfg = readConfig();
+  const owner = cfg.githubOwner || DEFAULT_OWNER;
+  const ghState = await checkGhAuthCached(true);
+  const selfMeta = readEffectiveBuildMeta();
+
+  const reports = await Promise.all(
+    MANAGED_TOOLS.map(async (tool) => {
+      const localPath = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
+        || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
+      let localExists = fs.existsSync(localPath);
+      let localFullHead = "";
+      let localHead = "";
+      let dirtyFiles = [];
+      let localRecentCommits = [];
+
+      if (localExists) {
+        const [hRes, sRes, logRes] = await Promise.all([
+          execAsync("git", ["-C", localPath, "rev-parse", "HEAD"], { timeout: 4000 }),
+          execAsync("git", ["-C", localPath, "status", "--porcelain"], { timeout: 5000 }),
+          execAsync("git", ["-C", localPath, "log", "-n", "3", "--pretty=format:%h|%s"], { timeout: 4000 })
+        ]);
+        if (hRes.ok && hRes.stdout) {
+          localFullHead = hRes.stdout.trim();
+          localHead = localFullHead.slice(0, 7);
+        }
+        if (sRes.ok && sRes.stdout) dirtyFiles = sRes.stdout.split(/\r?\n/).filter(Boolean).slice(0, 15);
+        if (logRes.ok && logRes.stdout) {
+          localRecentCommits = logRes.stdout.split(/\r?\n/).filter(Boolean).map((line) => {
+            const [sha, ...rest] = line.split("|");
+            return { sha, message: rest.join("|") };
+          });
+        }
+      }
+
+      if (tool.id === "FitnessKindTogetherCoding") {
+        localExists = true;
+        if (selfMeta && selfMeta.commit) {
+          localFullHead = selfMeta.commit;
+          localHead = selfMeta.shortCommit || selfMeta.commit.slice(0, 7);
+        }
+      }
+
+      let remoteFullHead = "";
+      let remoteHead = "";
+      let remoteCommits = [];
+      let aheadBy = 0;
+      let changedFiles = [];
+      let remoteError = "";
+
+      if (ghState.ok) {
+        const listRes = await execAsync(
+          "gh",
+          ["api", `repos/${owner}/${tool.repo}/commits?sha=${tool.branch}&per_page=5`, "-H", "Cache-Control: no-cache"],
+          { timeout: 8000 }
+        );
+        if (listRes.ok && listRes.stdout) {
+          try {
+            const arr = JSON.parse(listRes.stdout);
+            if (Array.isArray(arr) && arr.length) {
+              remoteFullHead = String(arr[0].sha || "");
+              remoteHead = remoteFullHead.slice(0, 7);
+              remoteCommits = arr.map((c) => ({
+                sha: String(c.sha || "").slice(0, 7),
+                message: String(c.commit?.message || "").split("\n")[0].trim(),
+                date: String(c.commit?.committer?.date || "")
+              }));
+            }
+          } catch (_) {}
+        } else {
+          remoteError = listRes.stderr || "GitHub-Commit-Abruf fehlgeschlagen.";
+        }
+
+        if (remoteFullHead && localFullHead && remoteFullHead !== localFullHead) {
+          const cmpRes = await execAsync(
+            "gh",
+            ["api", `repos/${owner}/${tool.repo}/compare/${localFullHead}...${remoteFullHead}`, "-H", "Cache-Control: no-cache"],
+            { timeout: 8000 }
+          );
+          if (cmpRes.ok && cmpRes.stdout) {
+            try {
+              const cmp = JSON.parse(cmpRes.stdout);
+              aheadBy = Number(cmp.ahead_by || 0);
+              changedFiles = (cmp.files || []).slice(0, 25).map((f) => ({
+                filename: String(f.filename || ""),
+                status: String(f.status || ""),
+                additions: Number(f.additions || 0),
+                deletions: Number(f.deletions || 0)
+              }));
+            } catch (_) {}
+          }
+        }
+      } else {
+        const ls = await execAsync("git", ["ls-remote", `https://github.com/${owner}/${tool.repo}.git`, `refs/heads/${tool.branch}`], { timeout: 6000 });
+        if (ls.ok && ls.stdout) {
+          remoteFullHead = ls.stdout.split(/\s+/)[0] || "";
+          remoteHead = remoteFullHead.slice(0, 7);
+        } else {
+          remoteError = "GitHub-Anmeldung (gh auth login --web) fuer Detail-Diff erforderlich.";
+        }
+      }
+
+      const updateAvailable = Boolean(remoteFullHead && (!localExists || !localFullHead || localFullHead !== remoteFullHead));
+      const fileNames = changedFiles.map((f) => f.filename);
+      const impactHints = detectImpactHints(tool.id, fileNames);
+
+      return {
+        id: tool.id,
+        name: tool.name,
+        repo: tool.repo,
+        branch: tool.branch,
+        localExists,
+        localHead,
+        remoteHead,
+        updateAvailable,
+        aheadBy,
+        changedFiles,
+        impactHints,
+        remoteCommits,
+        localRecentCommits,
+        dirtyCount: dirtyFiles.length,
+        dirtyFiles,
+        remoteError
+      };
+    })
+  );
+
+  return {
+    ok: true,
+    checkedAt,
+    ghAuthenticated: ghState.ok,
+    reports
+  };
+});
+
+ipcMain.handle("tc:agentSearchLocalCode", async (_ev, payload) => {
+  const query = String(payload?.query || "").trim();
+  const filterToolId = String(payload?.toolId || "").trim();
+  if (!query || query.length < 2) {
+    return { ok: false, error: "Bitte mindestens 2 Zeichen fuer die Suche eingeben.", matches: [] };
+  }
+  const cfg = readConfig();
+  const needle = query.toLowerCase();
+  const skipDirs = new Set([".git", "node_modules", "dist", "build", ".gradle", "backups", ".idea"]);
+  const textExts = new Set([".js", ".ts", ".kt", ".java", ".html", ".css", ".json", ".md", ".xml", ".yml", ".yaml", ".rules", ".cmd", ".ps1"]);
+  const matches = [];
+  const toolsToScan = filterToolId
+    ? MANAGED_TOOLS.filter((t) => t.id === filterToolId)
+    : MANAGED_TOOLS;
+
+  for (const tool of toolsToScan) {
+    if (matches.length >= 35) break;
+    const rootDir = (cfg.toolPaths && cfg.toolPaths.repos && cfg.toolPaths.repos[tool.id])
+      || path.join(cfg.workspaceRoot || path.join(os.homedir(), "FitnessKind-Projekte"), tool.repo);
+    if (!fs.existsSync(rootDir)) continue;
+
+    const stack = [{ dir: rootDir, depth: 0 }];
+    let visitedFiles = 0;
+    while (stack.length > 0 && matches.length < 35 && visitedFiles < 600) {
+      const cur = stack.pop();
+      if (cur.depth > 5) continue;
+      let entries = [];
+      try { entries = await fsp.readdir(cur.dir, { withFileTypes: true }); } catch (_) { continue; }
+      for (const e of entries) {
+        if (matches.length >= 35) break;
+        const full = path.join(cur.dir, e.name);
+        if (e.isDirectory()) {
+          if (!skipDirs.has(e.name)) stack.push({ dir: full, depth: cur.depth + 1 });
+        } else if (e.isFile()) {
+          const ext = path.extname(e.name).toLowerCase();
+          if (!textExts.has(ext)) continue;
+          visitedFiles += 1;
+          const rel = path.relative(rootDir, full);
+          if (rel.toLowerCase().includes(needle)) {
+            matches.push({ toolId: tool.id, repo: tool.repo, file: rel, line: 0, preview: "Dateiname-Treffer" });
+            continue;
+          }
+          try {
+            const st = await fsp.stat(full);
+            if (st.size > 350000) continue;
+            const raw = await fsp.readFile(full, "utf8");
+            const idx = raw.toLowerCase().indexOf(needle);
+            if (idx >= 0) {
+              const before = raw.slice(0, idx);
+              const lineNo = before.split("\n").length;
+              const lineText = (raw.split("\n")[lineNo - 1] || "").trim().slice(0, 120);
+              matches.push({ toolId: tool.id, repo: tool.repo, file: rel, line: lineNo, preview: lineText });
+            }
+          } catch (_) {}
+        }
+      }
+    }
+  }
+
+  return { ok: true, query, count: matches.length, matches, checkedAt: formatBerlinNow() };
 });

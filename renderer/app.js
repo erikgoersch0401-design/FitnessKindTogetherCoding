@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const APP_STAND = "18.12.2026 19:55 Uhr MEZ";
+  const APP_STAND = "18.12.2026 20:10 Uhr MEZ";
   const APP_VERSION = "1.0.0";
   const LS_USERS_KEY = "fk_tc_coding_users_v1";
   const LS_AUDIT_KEY = "fk_tc_audit_log_v1";
@@ -453,6 +453,7 @@
   }
 
   function switchTab(tabName) {
+    state.activeTab = tabName;
     document.querySelectorAll(".tc-tab").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
     });
@@ -466,6 +467,9 @@
       refreshGitHubStatus();
     }
     if (tabName === "packages") refreshPackages();
+    if (window.FKCodingAgent && typeof window.FKCodingAgent.onTabChanged === "function") {
+      window.FKCodingAgent.onTabChanged(tabName);
+    }
   }
 
   async function saveConfigPatch(patch) {
@@ -626,6 +630,9 @@
       state.checkingReadmes = false;
       setButtonBusy(btn, false);
       renderToolsDashboard();
+      if (window.FKCodingAgent && typeof window.FKCodingAgent.onToolsUpdated === "function") {
+        window.FKCodingAgent.onToolsUpdated(state.tools);
+      }
     }
   }
 
@@ -1796,13 +1803,84 @@
     }
   }
 
+  async function openExternalUrl(url) {
+    const clean = String(url || "").trim();
+    if (!/^https:\/\//i.test(clean)) return;
+    if (state.isDesktop && window.FKTogetherDesktop && typeof window.FKTogetherDesktop.openExternal === "function") {
+      await window.FKTogetherDesktop.openExternal(clean);
+    } else {
+      window.open(clean, "_blank", "noopener");
+    }
+  }
+
+  async function triggerGhAuthLogin(feedbackEl) {
+    const out = feedbackEl || $("tcGhActionFeedback");
+    if (!state.isDesktop || !window.FKTogetherDesktop || typeof window.FKTogetherDesktop.launchGhAuthLogin !== "function") {
+      openExternalUrl("https://github.com/login/device");
+      if (out) out.textContent = "Browser-Modus: Fuehre 'gh auth login --web' in PowerShell aus und gib den Code auf github.com/login/device ein.";
+      return { ok: false, error: "Desktop-Modus erforderlich." };
+    }
+    if (out) { out.style.color = "#475569"; out.textContent = "Starte GitHub-Anmeldung (PowerShell mit gh auth login --web)..."; }
+    const res = await window.FKTogetherDesktop.launchGhAuthLogin();
+    if (res && res.ok) {
+      if (out) { out.style.color = "#166534"; out.textContent = res.message; }
+    } else if (res && res.ghInstalled === false) {
+      if (out) { out.style.color = "#92400e"; out.textContent = res.error; }
+    } else {
+      if (out) { out.style.color = "#991b1b"; out.textContent = res?.error || "GitHub-Anmeldung konnte nicht gestartet werden."; }
+    }
+    return res;
+  }
+
+  async function triggerGhInstall(feedbackEl) {
+    const out = feedbackEl || $("tcGhActionFeedback");
+    if (!state.isDesktop || !window.FKTogetherDesktop || typeof window.FKTogetherDesktop.launchGhInstall !== "function") {
+      openExternalUrl("https://cli.github.com/");
+      return { ok: false };
+    }
+    if (out) { out.style.color = "#475569"; out.textContent = "Starte Installation der offiziellen GitHub CLI (winget install GitHub.cli)..."; }
+    const res = await window.FKTogetherDesktop.launchGhInstall();
+    if (out) {
+      out.style.color = res && res.ok ? "#166534" : "#991b1b";
+      out.textContent = res && res.ok ? res.message : (res?.error || "Bitte ueber https://cli.github.com/ installieren.");
+    }
+    return res;
+  }
+
+  function buildGhAuthHelpHtml(extraNote) {
+    return `
+      <div class="tc-banner warn" style="margin-top:10px;">
+        <strong>Einmalige GitHub-Anmeldung erforderlich (ca. 30 Sekunden — kein Passwort gespeichert):</strong>
+        ${extraNote ? `<div style="margin-top:4px;">${esc(extraNote)}</div>` : ""}
+      </div>
+      <ol style="margin:6px 0 10px 18px; padding:0; font-size:13px;">
+        <li>Klicke unten auf <strong>GitHub-Anmeldung starten (gh auth login --web)</strong> — es oeffnet sich automatisch ein PowerShell-Fenster.</li>
+        <li>Falls dort noch <em>GitHub CLI fehlt</em> erscheint, klicke zuerst auf <strong>GitHub CLI installieren</strong> (oder lade sie auf <a href="#" data-ext-url="https://cli.github.com/">cli.github.com</a> herunter).</li>
+        <li>Kopiere im PowerShell-Fenster den 8-stelligen Einmal-Code, druecke <strong>Enter</strong> (oder oeffne direkt <a href="#" data-ext-url="https://github.com/login/device">github.com/login/device</a>) und bestaetige mit deinem GitHub-Konto.</li>
+        <li>Klicke danach hier auf <strong>Verbindung pruefen &amp; Update fortsetzen</strong>.</li>
+      </ol>
+      <div class="tc-row" style="margin-bottom:8px;">
+        <button class="tc-btn primary" type="button" data-modal-action="launch_gh_auth">GitHub-Anmeldung starten (gh auth login --web)</button>
+        <button class="tc-btn" type="button" data-ext-url="https://github.com/login/device">github.com/login/device oeffnen</button>
+        <button class="tc-btn" type="button" data-modal-action="launch_gh_install">GitHub CLI installieren (winget)</button>
+        <button class="tc-btn" type="button" data-ext-url="https://cli.github.com/">cli.github.com</button>
+        <button class="tc-btn" type="button" data-modal-action="go_connections">Zum Reiter Verbindungen</button>
+      </div>
+      <div id="tcModalGhFeedback" class="tc-muted" style="min-height:18px;"></div>
+    `;
+  }
+
   function showSelfUpdateModal(info) {
     if (!info || !info.ok) {
       openModal(
-        "Together Coding aktualisieren",
-        `<div class="tc-banner warn">${esc(info?.error || "Update-Pruefung derzeit nicht moeglich.")}</div>
+        "Together Coding aktualisieren — GitHub verbinden",
+        `<div class="tc-banner warn">${esc(info?.error || "Update-Pruefung benoetigt einmalig die GitHub-Anmeldung.")}</div>
          <p class="tc-muted">Installierter Stand: Commit <code>${esc(info?.currentCommit || state.env?.currentCommit || "unbekannt")}</code> · Geprueft: ${esc(info?.checkedAt || formatBerlinNow())}</p>
-         <p>Fuehre einmalig <code>gh auth login --web</code> in PowerShell aus, damit Together Coding Updates direkt ueber GitHub laden kann.</p>`
+         ${buildGhAuthHelpHtml("")}`,
+        [
+          { label: "Schliessen", primary: false, onClick: closeModal },
+          { label: "Verbindung pruefen & erneut versuchen", primary: true, onClick: () => { closeModal(); checkSelfUpdate(false); } }
+        ]
       );
       return;
     }
@@ -1820,7 +1898,8 @@
              <div id="tcSelfUpdateProgressBar" style="background:#dc2626;height:100%;width:0%;transition:width .2s;"></div>
            </div>
            <div id="tcSelfUpdateProgressText" class="tc-muted" style="margin-top:6px;">Starte Neuinstallation...</div>
-         </div>`,
+         </div>
+         <div id="tcSelfUpdateGhHelpWrap"></div>`,
         [
           { label: "Trotzdem neu installieren", primary: false, onClick: () => runSelfUpdateInstall(true) },
           { label: "Schliessen", primary: true, onClick: closeModal }
@@ -1830,10 +1909,13 @@
     }
 
     const modeDesc = info.updateMode === "live_renderer"
-      ? "Schnelles Live-Update der Oberflaeche (~2 Sekunden, keine Neuinstallation noetig!)."
+      ? "Schnelles Live-Update der Oberflaeche (~2 Sekunden, ohne Neustart!)."
       : "Vollstaendiges App-Update (laedt den neuesten Windows-Installer automatisch und startet ihn).";
     const missingHint = info.localCommitMissing
-      ? `<div class="tc-banner warn">Hinweis: Die lokale Build-ID war unbekannt — ein vollstaendiges Update wird empfohlen, damit künftige Pruefungen exakt vergleichen koennen.</div>`
+      ? `<div class="tc-banner warn">Hinweis: Die lokale Build-ID war unbekannt — ein vollstaendiges Update wird empfohlen, damit kuenftige Pruefungen exakt vergleichen koennen.</div>`
+      : "";
+    const ghPreHint = info.canHotUpdate === false
+      ? buildGhAuthHelpHtml("Du bist aktuell noch nicht ueber GitHub CLI angemeldet — melde dich unten mit 1 Klick an, damit Together Coding das Update direkt laden kann.")
       : "";
 
     openModal(
@@ -1850,11 +1932,17 @@
            <div id="tcSelfUpdateProgressBar" style="background:#dc2626;height:100%;width:0%;transition:width .2s;"></div>
          </div>
          <div id="tcSelfUpdateProgressText" class="tc-muted" style="margin-top:6px;">Starte Update...</div>
-       </div>`,
-      [
-        { label: "Spaeter", primary: false, onClick: closeModal },
-        { label: "Jetzt automatisch aktualisieren", primary: true, onClick: () => runSelfUpdateInstall(false) }
-      ]
+       </div>
+       <div id="tcSelfUpdateGhHelpWrap">${ghPreHint}</div>`,
+      info.canHotUpdate === false
+        ? [
+            { label: "Spaeter", primary: false, onClick: closeModal },
+            { label: "Verbindung pruefen & Update fortsetzen", primary: true, onClick: () => runSelfUpdateInstall(false) }
+          ]
+        : [
+            { label: "Spaeter", primary: false, onClick: closeModal },
+            { label: "Jetzt automatisch aktualisieren", primary: true, onClick: () => runSelfUpdateInstall(false) }
+          ]
     );
   }
 
@@ -1864,6 +1952,7 @@
     const wrap = $("tcSelfUpdateProgressWrap");
     const bar = $("tcSelfUpdateProgressBar");
     const txt = $("tcSelfUpdateProgressText");
+    const ghWrap = $("tcSelfUpdateGhHelpWrap");
     if (wrap) wrap.classList.remove("tc-hidden");
     if (bar) bar.style.width = "10%";
     if (txt) {
@@ -1874,12 +1963,17 @@
     try {
       const res = await window.FKTogetherDesktop.installSelfUpdate({ force: Boolean(force) });
       if (!res || !res.ok) {
+        const errText = res?.error || "Update fehlgeschlagen.";
         if (txt) {
-          txt.textContent = res?.error || "Update fehlgeschlagen.";
+          txt.textContent = errText;
           txt.style.color = "#991b1b";
+        }
+        if (ghWrap && /gh auth login/i.test(errText)) {
+          ghWrap.innerHTML = buildGhAuthHelpHtml("Fuehre einfach Schritt 1 bis 4 direkt hier aus — kein Neustart und kein Tippen noetig.");
         }
         return;
       }
+      if (ghWrap) ghWrap.innerHTML = "";
       if (res.alreadyCurrent) {
         if (bar) bar.style.width = "100%";
         if (txt) txt.textContent = "Bereits aktuell!";
@@ -1890,7 +1984,7 @@
       if (txt) {
         txt.style.color = "#166534";
         txt.textContent = res.mode === "live_renderer"
-          ? `Live-Update auf ${res.newCommit} geladen — Oberflaeche laedt jetzt neu...`
+          ? `Live-Update auf ${res.newCommit} geladen — Oberflaeche wird ohne Neustart aktualisiert...`
           : `Installer heruntergeladen (${res.newCommit}) und wird gestartet...`;
       }
     } catch (err) {
@@ -1905,14 +1999,13 @@
 
   function showGitHubGuide() {
     openModal(
-      "GitHub sicher verbinden (ohne Passwort-Speicherung)",
-      `<ol>
-        <li>Installiere die offizielle <strong>GitHub CLI (gh)</strong> unter Windows (<code>winget install GitHub.cli</code>).</li>
-        <li>Oeffne PowerShell und fuehre <code>gh auth login --web</code> aus.</li>
-        <li>Bestaetige den Einmal-Code im Browser direkt bei GitHub (offizieller OAuth Device Flow).</li>
-        <li>Klicke danach hier auf <strong>GitHub-Verbindung testen</strong>.</li>
-      </ol>
-      <div class="tc-banner ok">Together Coding speichert niemals dein GitHub-Passwort oder ungeschuetzte Zugangsdaten im Code oder Repo.</div>`
+      "GitHub sicher verbinden (1-Klick-Assistent)",
+      `${buildGhAuthHelpHtml("Together Coding speichert niemals dein GitHub-Passwort — alles laeuft ueber den offiziellen GitHub OAuth Device Flow.")}
+       <div class="tc-banner ok">Sobald die Anmeldung abgeschlossen ist, funktionieren In-App-Updates, Live-Diffs und der Coding-Agent fuer alle 5 privaten Repositories automatisch.</div>`,
+      [
+        { label: "Schliessen", primary: false, onClick: closeModal },
+        { label: "Verbindung jetzt testen", primary: true, onClick: () => { closeModal(); switchTab("connections"); refreshGitHubStatus(); } }
+      ]
     );
   }
 
@@ -2012,6 +2105,18 @@
       await saveConfigPatch({ githubOwner: $("tcGithubOwner").value.trim() || "erikgoersch0401-design" });
       refreshGitHubStatus();
     });
+    if ($("tcBtnLaunchGhAuth")) {
+      $("tcBtnLaunchGhAuth").addEventListener("click", () => triggerGhAuthLogin($("tcGhActionFeedback")));
+    }
+    if ($("tcBtnOpenGhDevice")) {
+      $("tcBtnOpenGhDevice").addEventListener("click", () => openExternalUrl("https://github.com/login/device"));
+    }
+    if ($("tcBtnLaunchGhInstall")) {
+      $("tcBtnLaunchGhInstall").addEventListener("click", () => triggerGhInstall($("tcGhActionFeedback")));
+    }
+    if ($("tcBtnOpenGhCliSite")) {
+      $("tcBtnOpenGhCliSite").addEventListener("click", () => openExternalUrl("https://cli.github.com/"));
+    }
     $("tcBtnGhGuide").addEventListener("click", showGitHubGuide);
     $("tcBtnSaveCloud").addEventListener("click", saveCloudConfig);
     $("tcBtnSavePkgConfig").addEventListener("click", async () => {
@@ -2132,6 +2237,30 @@
       appendAudit("coding_user_permissions_changed", `Coding-Nutzer ${target.email} Rechte: ${target.permissions.join(", ") || "keine"}.`);
     });
 
+    // Event-Delegation fuer direkte Links & 1-Klick-Aktionen innerhalb von Modals
+    if ($("tcModalBody")) {
+      $("tcModalBody").addEventListener("click", (ev) => {
+        const extEl = ev.target.closest("[data-ext-url]");
+        if (extEl) {
+          ev.preventDefault();
+          openExternalUrl(extEl.getAttribute("data-ext-url"));
+          return;
+        }
+        const actEl = ev.target.closest("[data-modal-action]");
+        if (!actEl) return;
+        const act = actEl.getAttribute("data-modal-action");
+        const fb = $("tcModalGhFeedback");
+        if (act === "launch_gh_auth") {
+          triggerGhAuthLogin(fb);
+        } else if (act === "launch_gh_install") {
+          triggerGhInstall(fb);
+        } else if (act === "go_connections") {
+          closeModal();
+          if (state.session) switchTab("connections");
+        }
+      });
+    }
+
     $("tcModalCloseBtn").addEventListener("click", closeModal);
     $("tcModalBackdrop").addEventListener("click", (ev) => {
       if (ev.target === $("tcModalBackdrop")) closeModal();
@@ -2229,6 +2358,31 @@
     enqueueToolTask,
     syncAllStateLive,
     setToolProgress,
+    switchTab,
+    handleUpdateAllTools,
+    handleUpdateAndOpenTool,
+    handleToolDownloadOrUpdate,
+    checkSelfUpdate,
+    refreshGitHubStatus,
+    triggerGhAuthLogin,
+    triggerGhInstall,
+    openExternalUrl,
+    showGitHubGuide,
+    getStateSnapshot: () => ({
+      isDesktop: state.isDesktop,
+      activeTab: state.activeTab || "tools",
+      loggedIn: Boolean(state.session && state.session.id),
+      role: state.session ? state.session.role : "",
+      userName: state.session ? state.session.name : "",
+      tools: state.tools.length ? state.tools : DEFAULT_TOOLS,
+      queueRunning: state.queueRunning,
+      queueLength: state.updateQueue.length,
+      activeQueueItem: state.activeQueueItem,
+      lastReadmeCheckAt: state.lastReadmeCheckAt,
+      env: state.env,
+      config: state.config,
+      lastSelfUpdateInfo
+    }),
     DEFAULT_TOOLS
   };
 
