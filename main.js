@@ -6,13 +6,57 @@ const os = require("os");
 const http = require("http");
 const { execFile, spawn } = require("child_process");
 
+function logMainProcessError(tag, err) {
+  try {
+    const msg = err && err.stack ? err.stack : String(err || "Unbekannter Fehler");
+    const logDir = app && typeof app.getPath === "function" ? app.getPath("userData") : os.tmpdir();
+    const logFile = path.join(logDir, "main-error.log");
+    fs.appendFileSync(logFile, `[${new Date().toISOString()}] [${tag}] ${msg}\n`, "utf8");
+  } catch (_) {}
+}
+
+process.on("uncaughtException", (err) => {
+  logMainProcessError("uncaughtException", err);
+});
+
+process.on("unhandledRejection", (reason) => {
+  logMainProcessError("unhandledRejection", reason);
+});
+
+function resolvePowerShellExe() {
+  if (process.platform === "win32") {
+    const sysRoot = process.env.SystemRoot || "C:\\Windows";
+    const full = path.join(sysRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    try {
+      if (fs.existsSync(full)) return full;
+    } catch (_) {}
+  }
+  return "powershell.exe";
+}
+
+function safeSpawnDetached(cmd, args, opts = {}) {
+  try {
+    const child = spawn(cmd, args, opts);
+    child.on("error", (err) => {
+      logMainProcessError(`spawn:${cmd}`, err);
+    });
+    if (opts && opts.detached && typeof child.unref === "function") {
+      try { child.unref(); } catch (_) {}
+    }
+    return { ok: true, child };
+  } catch (err) {
+    logMainProcessError(`spawn-sync:${cmd}`, err);
+    return { ok: false, error: err && err.message ? err.message : String(err) };
+  }
+}
+
 if (process.platform === "win32") {
   try {
     app.setAppUserModelId("de.fitnesskind.togethercoding.desktop");
   } catch (_) {}
 }
 
-const APP_STAND = "18.12.2026 23:36 Uhr MEZ";
+const APP_STAND = "18.12.2026 23:44 Uhr MEZ";
 const DEFAULT_OWNER = "erikgoersch0401-design";
 const SELF_REPO_NAME = "FitnessKindTogetherCoding";
 
@@ -448,21 +492,29 @@ function readEffectiveBuildMeta() {
 
 function emitToolUpdateProgress(toolId, payload) {
   if (!toolId) return;
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send("tc:tool-update-progress", {
-      toolId,
-      percent: Math.max(0, Math.min(100, Number(payload?.percent || 0))),
-      message: String(payload?.message || ""),
-      error: Boolean(payload?.error),
-      done: Boolean(payload?.done),
-      updatedAt: formatBerlinNow()
-    });
+  try {
+    if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send("tc:tool-update-progress", {
+        toolId,
+        percent: Math.max(0, Math.min(100, Number(payload?.percent || 0))),
+        message: String(payload?.message || ""),
+        error: Boolean(payload?.error),
+        done: Boolean(payload?.done),
+        updatedAt: formatBerlinNow()
+      });
+    }
+  } catch (err) {
+    logMainProcessError("emitToolUpdateProgress", err);
   }
 }
 
 function emitSelfUpdateProgress(payload) {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send("tc:self-update-progress", payload);
+  try {
+    if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send("tc:self-update-progress", payload);
+    }
+  } catch (err) {
+    logMainProcessError("emitSelfUpdateProgress", err);
   }
   emitToolUpdateProgress("FitnessKindTogetherCoding", payload);
 }
@@ -1289,7 +1341,7 @@ $payload | ConvertTo-Json -Depth 4 -Compress
 
   const encoded = Buffer.from(psScript, "utf16le").toString("base64");
   const probe = await execAsync(
-    "powershell.exe",
+    resolvePowerShellExe(),
     ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
     { timeout: 6000 }
   );
@@ -1363,7 +1415,7 @@ if ([FkFocusOnly]::Focus(${hwndNum})) { Write-Output 'FOCUSED' } else { Write-Ou
 `.trim();
       const focusEnc = Buffer.from(focusPs, "utf16le").toString("base64");
       const focusRes = await execAsync(
-        "powershell.exe",
+        resolvePowerShellExe(),
         ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", focusEnc],
         { timeout: 5000 }
       );
@@ -1409,7 +1461,7 @@ function abortAllActiveDownloads(reason = "Download abgebrochen.") {
   for (const child of Array.from(activeDownloadProcesses)) {
     try {
       if (process.platform === "win32" && child.pid) {
-        spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+        safeSpawnDetached("taskkill", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
       } else {
         child.kill("SIGTERM");
       }
@@ -1799,8 +1851,7 @@ async function launchToolCore(tool, targetDir, cfg) {
     }
 
     if (studioExe) {
-      const child = spawn(studioExe, [targetDir], { detached: true, stdio: "ignore", windowsHide: false });
-      child.unref();
+      safeSpawnDetached(studioExe, [targetDir], { detached: true, stdio: "ignore", windowsHide: false });
 
       // Fall B: Android Studio läuft zwar, aber NUR mit anderen Projekten -> dieses Projekt gezielt darin öffnen
       if (studioCheck.studioRunning) {
@@ -1880,13 +1931,12 @@ async function launchToolCore(tool, targetDir, cfg) {
     const exeInfo = findWindowsAppExecutable(targetDir, tool);
 
     if (exeInfo.installedExe) {
-      const child = spawn(exeInfo.installedExe, [], {
+      safeSpawnDetached(exeInfo.installedExe, [], {
         cwd: path.dirname(exeInfo.installedExe),
         detached: true,
         stdio: "ignore",
         windowsHide: false
       });
-      child.unref();
       return {
         ok: true,
         launchMode: "installed_exe",
@@ -1897,13 +1947,12 @@ async function launchToolCore(tool, targetDir, cfg) {
     }
 
     if (exeInfo.localElectronExe && fs.existsSync(targetDir)) {
-      const child = spawn(exeInfo.localElectronExe, [targetDir], {
+      safeSpawnDetached(exeInfo.localElectronExe, [targetDir], {
         cwd: targetDir,
         detached: true,
         stdio: "ignore",
         windowsHide: true
       });
-      child.unref();
       return {
         ok: true,
         launchMode: "local_electron_direct",
@@ -2857,15 +2906,16 @@ ipcMain.handle("tc:installSelfUpdate", async (_ev, opts) => {
         "Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force -ErrorAction SilentlyContinue"
       ].join("\r\n");
       await fsp.writeFile(psHelperPath, psScript, "utf8");
-      const helper = spawn(
-        "powershell.exe",
+      const helperRes = safeSpawnDetached(
+        resolvePowerShellExe(),
         ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-File", psHelperPath],
         { detached: true, stdio: "ignore", windowsHide: true }
       );
-      helper.unref();
+      if (!helperRes.ok) {
+        safeSpawnDetached(exePath, installerArgs, { detached: true, stdio: "ignore", windowsHide: false });
+      }
     } else {
-      const child = spawn(exePath, installerArgs, { detached: true, stdio: "ignore", windowsHide: false });
-      child.unref();
+      safeSpawnDetached(exePath, installerArgs, { detached: true, stdio: "ignore", windowsHide: false });
     }
 
     setTimeout(() => app.quit(), 450);
@@ -2909,12 +2959,11 @@ ipcMain.handle("tc:launchGhAuthLogin", async () => {
         "Write-Host '';",
         "Write-Host 'Anmelde-Schritt beendet. Du kannst dieses Fenster jetzt schließen.' -ForegroundColor Green"
       ].join(" ");
-      const child = spawn("cmd.exe", ["/c", "start", "GitHub Anmeldung", "powershell.exe", "-NoExit", "-Command", psCmd], {
+      safeSpawnDetached("cmd.exe", ["/c", "start", "GitHub Anmeldung", resolvePowerShellExe(), "-NoExit", "-Command", psCmd], {
         detached: true,
         stdio: "ignore",
         windowsHide: false
       });
-      child.unref();
       return {
         ok: true,
         ghInstalled: true,
@@ -2947,12 +2996,11 @@ ipcMain.handle("tc:launchGhInstall", async () => {
         "Write-Host '';",
         "Write-Host 'Installation beendet! Bitte Together Coding danach neu starten oder PowerShell neu öffnen für gh auth login --web.' -ForegroundColor Green"
       ].join(" ");
-      const child = spawn("cmd.exe", ["/c", "start", "GitHub CLI Installation", "powershell.exe", "-NoExit", "-Command", psCmd], {
+      safeSpawnDetached("cmd.exe", ["/c", "start", "GitHub CLI Installation", resolvePowerShellExe(), "-NoExit", "-Command", psCmd], {
         detached: true,
         stdio: "ignore",
         windowsHide: false
       });
-      child.unref();
       return {
         ok: true,
         installUrl: "https://cli.github.com/",
