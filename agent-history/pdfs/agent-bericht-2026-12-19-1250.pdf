@@ -1,0 +1,70 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj
+6 0 obj << /Length 5054 >> stream
+BT /F2 14 Tf 42 800.0 Td (FitnessKind Agent-Arbeitsbericht - 19.12.2026, 12:50 Uhr \(MEZ\)) Tj ET
+BT /F2 10.5 Tf 42 782.0 Td (Goal erreicht: Community Map v4.0 mit BitMes \(Referenzvideo) Tj ET
+BT /F2 10.5 Tf 42 767.0 Td (1_bYHnwt58Et0oMCiRTH_ik9bGF5GC9-V\)) Tj ET
+BT /F2 11 Tf 42 746.0 Td (1. Erledigte Aufgaben \(Abnahme-Checkliste 1-11\)) Tj ET
+BT /F1 9.3 Tf 42 731.0 Td (- Referenzvideo FitnessKind_BitMe_Referenz_Community_Map.mp4 \(82,3 s\) per Frame-Sheets) Tj ET
+BT /F1 9.3 Tf 42 718.5 Td (analysiert.) Tj ET
+BT /F1 9.3 Tf 42 706.0 Td (- Leere beige Google-Map in Android dauerhaft behoben: native CommunityMapCanvasView.kt) Tj ET
+BT /F1 9.3 Tf 42 693.5 Td (\(CartoDB Dark + OSM-Fallback + Disk-Cache, 0 neue .so-Libs, 16-KB 8/8 PASS, 0 GLBs, 0 UI-) Tj ET
+BT /F1 9.3 Tf 42 681.0 Td (Emojis\).) Tj ET
+BT /F1 9.3 Tf 42 668.5 Td (- Kein Zwang 'Bitte Studio waehlen' \(nicht-blockierender Studio-Filter oben\), Standort-aus) Tj ET
+BT /F1 9.3 Tf 42 656.0 Td (Normalzustand mit Knopf 'Standort freigeben', sichtbare deutsche Berechtigungs- & Ladefehler) Tj ET
+BT /F1 9.3 Tf 42 643.5 Td (inkl. 'Einstellungen oeffnen', 'Nicht mehr fragen'-Erkennung & Sofort-Pruefung bei Rueckkehr.) Tj ET
+BT /F1 9.3 Tf 42 631.0 Td (- Vollkoerper-BitMes live \(BitMeRenderer / FKBitMe, einheitlich gross, Live-Updates ohne) Tj ET
+BT /F1 9.3 Tf 42 618.5 Td (Neustart\), Tippen oeffnet feste scrollbare Community-Karte \(Nachricht, Profil, Studio,) Tj ET
+BT /F1 9.3 Tf 42 606.0 Td (befreundet seit\).) Tj ET
+BT /F1 9.3 Tf 42 593.5 Td (- Intelligente Freunde-Cluster mit echter Anzahl, Quelle & Zeitpunkt; Reinzoomen loest sauber) Tj ET
+BT /F1 9.3 Tf 42 581.0 Td (auf, eigener BitMe bleibt frei.) Tj ET
+BT /F1 9.3 Tf 42 568.5 Td (- Echtes Open-Meteo Live-Wetter mit abschaltbarer Regen-/Schnee-/Wolken-/Sonnen-Animation \(0) Tj ET
+BT /F1 9.3 Tf 42 556.0 Td (Fake-Werte; bei Ausfall ehrlich 'Wetter gerade nicht verfuegbar'\).) Tj ET
+BT /F1 9.3 Tf 42 543.5 Td (- Anonymisierte Heatmap \(server- & clientseitig >= 3 Personen\) mit Legende, Quelle &) Tj ET
+BT /F1 9.3 Tf 42 531.0 Td (Zeitpunkt; Studios anklickbar darueber.) Tj ET
+BT /F1 9.3 Tf 42 518.5 Td (- Stufenloser Zoom Strasse -> Stadt -> Land -> drehbarer 3D-Globus \(Erde\) mit astronomischer) Tj ET
+BT /F1 9.3 Tf 42 506.0 Td (Tag/Nacht-Seite & sanftem Ruecksprung auf die Karte.) Tj ET
+BT /F1 9.3 Tf 42 493.5 Td (- Ehrliches Opt-in 'Entdeckt Prozent' \(Standard Aus, gespeichert in owner-only) Tj ET
+BT /F1 9.3 Tf 42 481.0 Td (users/{uid}/private_map/settings\) mit Erklaerung & Loeschknopf.) Tj ET
+BT /F1 9.3 Tf 42 468.5 Td (- Datenschutz: Standard Niemand, Ungefaehr \(Stadtteil, empfohlen\), Geist-Modus sofort,) Tj ET
+BT /F1 9.3 Tf 42 456.0 Td (Datenschutz-Erklaerung vor erster Freigabe; Studio Manager zeigt nur Studios + Heatmap >= 3) Tj ET
+BT /F1 9.3 Tf 42 443.5 Td (\(keine privaten Kundenstandorte\).) Tj ET
+BT /F1 9.3 Tf 42 431.0 Td (- C.Map-Menue enthaelt ausschliesslich C.Map-Einstellungen \(kein allgemeines App-Menue\);) Tj ET
+BT /F1 9.3 Tf 42 418.5 Td (Zurueck landet auf exakt gleicher Position & Zoomstufe.) Tj ET
+BT /F2 11 Tf 42 400.0 Td (2. Gehaertete Firestore Security Rules \(Audit-Score 4/5\)) Tj ET
+BT /F1 9.3 Tf 42 385.0 Td (- WebToolFK/firestore.rules: owner-only users/{uid}/private_map/settings, Null-Staff-Zugriff) Tj ET
+BT /F1 9.3 Tf 42 372.5 Td (auf community_map_presence + 5-Min.-expiresAt-Toleranz, k-Anonymitaet >= 3 auf) Tj ET
+BT /F1 9.3 Tf 42 360.0 Td (community_map_heatmap, Consent-Schutz auf friendships, aktive Member-QR-Check-in-Sync.) Tj ET
+BT /F1 9.3 Tf 42 347.5 Td (- Hinweis Live-DB fitnessapp-c2e81: Live-Regeln absichtlich unveraendert gelassen, da Clients) Tj ET
+BT /F1 9.3 Tf 42 335.0 Td (derzeit Custom-Firestore-Login ohne FirebaseAuth nutzen \(Deployment erst bei FirebaseAuth-) Tj ET
+BT /F1 9.3 Tf 42 322.5 Td (Aktivierung\).) Tj ET
+BT /F2 11 Tf 42 304.0 Td (3. Repositories, Commits & Gruene CI-Builds \(Stand: 19.12.2026, 12:50 Uhr MEZ\)) Tj ET
+BT /F1 9.3 Tf 42 289.0 Td (- FitnessKindV6 \(master @ 30b03b3\): CI #50483250171 success \(5m 10s\), Release v2.1-b7) Tj ET
+BT /F1 9.3 Tf 42 276.5 Td (\(versionCode 7, 95.009.504 Bytes / 90,61 MB, SHA-256) Tj ET
+BT /F1 9.3 Tf 42 264.0 Td (9bfc4475bea04484fc6c7122732b5084e574b550fcd921be237d031a71989a8b, 16-KB 8/8 PASS, feste) Tj ET
+BT /F1 9.3 Tf 42 251.5 Td (Release-Signatur\).) Tj ET
+BT /F1 9.3 Tf 42 239.0 Td (- WebToolFK \(master @ d0643c8\): webapp-studios-map.js v4.0, cloud-sync.js, webapp.html,) Tj ET
+BT /F1 9.3 Tf 42 226.5 Td (index.html, script.js, firestore.rules \(node -c OK, 0 UI-Emojis\).) Tj ET
+BT /F1 9.3 Tf 42 214.0 Td (- WebToolFKWindowsApp \(main @ f212954\): 1:1 Sync \(diff identisch, mail-service unveraendert\),) Tj ET
+BT /F1 9.3 Tf 42 201.5 Td (CI #50483255453 success.) Tj ET
+BT /F1 9.3 Tf 42 189.0 Td (- WebAppFKWindowsApp \(main @ 37c108c\): 1:1 Sync \(diff identisch\), CI #50483258055 success.) Tj ET
+BT /F1 9.3 Tf 42 176.5 Td (- FitnessKindTogetherCoding \(main\): README.md, agent-history/index.json & dieses PDF + Google-) Tj ET
+BT /F1 9.3 Tf 42 164.0 Td (Drive-Upload.) Tj ET
+endstream endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000348 00000 n 
+0000000450 00000 n 
+trailer << /Size 7 /Root 1 0 R >>
+startxref
+5556
+%%EOF
