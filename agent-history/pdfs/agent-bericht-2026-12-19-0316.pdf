@@ -1,0 +1,137 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 6333 >>
+stream
+BT
+/F2 15 Tf 1 0 0 1 48 790 Tm (FitnessKind Agent-Historie Abschlussbericht \(Aufgaben 1-8\)) Tj
+/F2 9.5 Tf 1 0 0 1 48 766 Tm (Datum & Zeit: 19.12.2026, 03:16 Uhr \(MEZ / Europe/Berlin\) | Status: Goal erreicht) Tj
+/F2 9.5 Tf 1 0 0 1 48 753 Tm (Betroffene Repositories \(alle gepusht & verifiziert\):) Tj
+/F1 9.5 Tf 1 0 0 1 48 740 Tm (WebToolFK \(master @ 9aebd03\) | FitnessKindV6 \(master @ b11d342\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 727 Tm (WebToolFKWindowsApp \(main @ cda73b1\) | WebAppFKWindowsApp \(main @ f37b0b9\)) Tj
+/F2 11.5 Tf 1 0 0 1 48 708 Tm (1. Moderner Cloud-Anrufbeantworter & Tickets/Transkription/Rueckrufe) Tj
+/F2 11.5 Tf 1 0 0 1 48 693 Tm (\(Aufgaben 1 & 2\)) Tj
+/F1 9.2 Tf 1 0 0 1 48 676 Tm (- Neues Modul app/voicemail-module.js direkt im Ticket Management \(Unterkategorien) Tj
+/F1 9.2 Tf 1 0 0 1 48 663.5 Tm (Anrufbeantworter & Rueckrufe; alter Platzhalter 'Noch in Entwicklung' entfernt\).) Tj
+/F1 9.2 Tf 1 0 0 1 48 651.0 Tm (- 6 moderne Cloud-Telefonie-Anbieter ohne Alt-Hardware: Twilio \(empfohlen\), sipgate, Placetel,) Tj
+/F1 9.2 Tf 1 0 0 1 48 638.5 Tm (easybell, 3CX/SIP-Trunk allgemein, Manuelle Weiterleitung.) Tj
+/F1 9.2 Tf 1 0 0 1 48 626.0 Tm (- Einrichtungs-Assistent \(Eignung, ehrliche Kosten, deutsche Schritt-fuer-Schritt-Anleitung,) Tj
+/F1 9.2 Tf 1 0 0 1 48 613.5 Tm (Rufnummer, maskierte Schluessel, kopierbare geschuetzte Webhook-URL, Verbindungstest,) Tj
+/F1 9.2 Tf 1 0 0 1 48 601.0 Tm (Testanruf-Simulation mit abspielbarem WAV-Audio, Online/Offline-Status + MEZ-Stand,) Tj
+/F1 9.2 Tf 1 0 0 1 48 588.5 Tm (Fehleranzeige, Trennen\).) Tj
+/F1 9.2 Tf 1 0 0 1 48 576.0 Tm (- Geschuetzte Cloud Function voicemailWebhook \(functions/index.js, europe-west3, cors:false\):) Tj
+/F1 9.2 Tf 1 0 0 1 48 563.5 Tm (prueft X-FK-Webhook-Signature \(HMAC-SHA256\) oder X-Twilio-Signature \(HMAC-SHA1\) mit) Tj
+/F1 9.2 Tf 1 0 0 1 48 551.0 Tm (timingSafeEqual, laedt Secret ausschliesslich aus Env/webtool_secrets \(keine offenen Webhooks\).) Tj
+/F1 9.2 Tf 1 0 0 1 48 538.5 Tm (- Anrufablauf, Datenschutz & Bot: Begruessung \(TTS/Audio-Upload\), zentrale Oeffnungszeiten,) Tj
+/F1 9.2 Tf 1 0 0 1 48 526.0 Tm (DTMF-Menue \(1 Training, 2 Vertrag, 3 Rueckruf, 0 Mitarbeiter\), zwingende Datenschutz- &) Tj
+/F1 9.2 Tf 1 0 0 1 48 513.5 Tm (Einwilligungsansage vor Aufnahme/Transkription \(ohne Einwilligung kein Transkript\),) Tj
+/F1 9.2 Tf 1 0 0 1 48 501.0 Tm (konfigurierbare Aufbewahrungsfrist, echtes Loeschen in Firestore+Storage, Audit-Log, Bot-) Tj
+/F1 9.2 Tf 1 0 0 1 48 488.5 Tm (Transparenz \(gibt sich nie als Mensch aus\).) Tj
+/F1 9.2 Tf 1 0 0 1 48 476.0 Tm (- Posteingang: Audio-Player \(0.75x-2x\), deutsches Transkript, Zusammenfassung, Kundenkarte) Tj
+/F1 9.2 Tf 1 0 0 1 48 463.5 Tm (\(Studiofoto, Status, Dubletten-Warnung, Vertrag/offene Zahlungen nur mit Finanzen-Recht,) Tj
+/F1 9.2 Tf 1 0 0 1 48 451.0 Tm (manuelle Zuordnung\), Click-to-Call/tel:, Rueckruf-Protokoll \('Nicht erreicht' erzeugt echte) Tj
+/F1 9.2 Tf 1 0 0 1 48 438.5 Tm (Wiedervorlage in webtool_followups\), Spam-Blocklist, Nachrichtenversand ueber verbundene) Tj
+/F1 9.2 Tf 1 0 0 1 48 426.0 Tm (Kanaele nur nach Mitarbeiter-Freigabe.) Tj
+/F2 11.5 Tf 1 0 0 1 48 407.5 Tm (2. Bezahlung & Finanzen - Einrichtung & 9 Unterkategorien \(Aufgabe 3\)) Tj
+/F1 9.2 Tf 1 0 0 1 48 390.5 Tm (- app/payments-module.js in exakter Reihenfolge: \(1\) Uebersicht inkl. grossem Button) Tj
+/F1 9.2 Tf 1 0 0 1 48 378.0 Tm ('Bezahlungstool einrichten' + klickbare KPIs, \(2\) Zahlungsanbieter einrichten \(Stripe) Tj
+/F1 9.2 Tf 1 0 0 1 48 365.5 Tm (empfohlen, PayPal, Mollie, Klarna, SumUp, Adyen, VR Payment + gleichwertiges Eigenes) Tj
+/F1 9.2 Tf 1 0 0 1 48 353.0 Tm (SEPA-/Rechnungssystem\), \(3\) Vertraege-Verwaltung \(Vertrags-PDF mit Briefkopf, Wiedervorlage vor) Tj
+/F1 9.2 Tf 1 0 0 1 48 340.5 Tm (Fristende, KEIN Kuendigungsrisiko-Alarm\), \(4\) Bankverbindungen \(maskierte Kunden-SEPA-Mandate &) Tj
+/F1 9.2 Tf 1 0 0 1 48 328.0 Tm (Studio-Bankkonto nur mit Finanzen-Recht\), \(5\) SEPA-Lastschriften \(pain.008 XML &) Tj
+/F1 9.2 Tf 1 0 0 1 48 315.5 Tm (Ruecklastschriften\), \(6\) Rechnungen \(Briefkopf+Langname, PDF, Storno, Gutschrift\), \(7\) Offene) Tj
+/F1 9.2 Tf 1 0 0 1 48 303.0 Tm (Posten & Mahnwesen \(Mahnstufen 1-3 mit expliziter Freigabe\), \(8\) Kasse & manuelle Zahlungen) Tj
+/F1 9.2 Tf 1 0 0 1 48 290.5 Tm (\(Bar/EC/Gutschein, Tagesabschluss, GoBD-Schutz, Quittung\), \(9\) Berichte & Export) Tj
+/F1 9.2 Tf 1 0 0 1 48 278.0 Tm (\(DATEV/Steuerberater-CSV, historische Trennung, Audit-Log\).) Tj
+/F1 9.2 Tf 1 0 0 1 48 265.5 Tm (- Member WebApp & Android bleiben streng Anzeige/Mitglied-werden \(kein Anbieter-Setup\).) Tj
+/F2 11.5 Tf 1 0 0 1 48 247.0 Tm (3. Dashboard-Themen unter Studios + Daten zusammenfassen \(Aufgabe 4\)) Tj
+/F1 9.2 Tf 1 0 0 1 48 230.0 Tm (- Dashboard Themen und Daten zusammenfassen in app/script.js unter Studio verwalten -> Studios) Tj
+/F1 9.2 Tf 1 0 0 1 48 217.5 Tm (eingeordnet \(waehlbar pro Studio oder alle Studios zusammen, Zeitraum Heute/Woche/Monat mit) Tj
+/F1 9.2 Tf 1 0 0 1 48 205.0 Tm (sauber getrenntem Vorperioden-Vergleich\).) Tj
+/F1 9.2 Tf 1 0 0 1 48 192.5 Tm (- Sub-Tabs: Daten zusammenfassen, Auslastung, Tickets & Anrufe, Finanzen-Kurzueberblick \(nur) Tj
+/F1 9.2 Tf 1 0 0 1 48 180.0 Tm (mit Finanzen-Recht\). Alle alten Mock-Zahlen entfernt; jede Kennzahl klickbar mit Quelle &) Tj
+/F1 9.2 Tf 1 0 0 1 48 167.5 Tm (Europe/Berlin-Zeitstempel. Startscreen Dashboard verlinkt direkt dorthin.) Tj
+/F2 11.5 Tf 1 0 0 1 48 149.0 Tm (4. Check-in Live-Historie - rein visuelle Tabellen-Vorbereitung \(Aufgabe) Tj
+/F2 11.5 Tf 1 0 0 1 48 134.0 Tm (5\)) Tj
+/F1 9.2 Tf 1 0 0 1 48 117.0 Tm (- renderCheckInVisualPreparedTable\(\) + window.FKCheckInTablePreview in app/script.js: Spalten) Tj
+/F1 9.2 Tf 1 0 0 1 48 104.5 Tm (Zeit, Nutzer \(Foto & Name\), Studio, Eingang, Art \(QR/Chip/manuell\), Ergebnis \(erlaubt/abgelehnt) Tj
+/F1 9.2 Tf 1 0 0 1 48 92.0 Tm (mit Grund\), Suche/Filter, verstellbare Spaltenbreiten/Trennlinien & festes Detail-Popup.) Tj
+/F1 9.2 Tf 1 0 0 1 48 79.5 Tm (- Bewusst OHNE Cloud-Anbindung, OHNE Listener und OHNE Fake-Zeilen \('Tabelle vorbereitet,) Tj
+/F1 9.2 Tf 1 0 0 1 48 67.0 Tm (Cloud-Anbindung folgt'\). Drehkreuz & Zugangskontrolle \(app/access-control.js\) zu 100 %) Tj
+/F1 8 Tf 1 0 0 1 48 32 Tm (FitnessKind Agent-Historie | 19.12.2026 03:16 MEZ | Seite 1 von 2) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 3602 >>
+stream
+BT
+/F1 9.2 Tf 1 0 0 1 48 790 Tm (unberuehrt!) Tj
+/F2 11.5 Tf 1 0 0 1 48 771.5 Tm (5. Einheitliche Nutzerverwaltung & System-Mails im Ticket Management) Tj
+/F2 11.5 Tf 1 0 0 1 48 756.5 Tm (\(Aufgabe 6\)) Tj
+/F1 9.2 Tf 1 0 0 1 48 739.5 Tm (- Einheitliche Reihenfolge unter Nutzer verwalten: \(1\) Uebersicht, \(2\) Warnungen \(inkl.) Tj
+/F1 9.2 Tf 1 0 0 1 48 727.0 Tm (verpasste Anrufe/Rueckrufe & offene Posten, kein Kuendigungsrisiko-Alarm\), \(3\) Ticket) Tj
+/F1 9.2 Tf 1 0 0 1 48 714.5 Tm (Management mit allen echten Unterkategorien \(Alle Tickets, E-Mail, Chat, WhatsApp, Telegram,) Tj
+/F1 9.2 Tf 1 0 0 1 48 702.0 Tm (Anrufbeantworter, Wiedervorlagen, System-Mails [hierher verschoben], Bot & Freigaben, Umfragen,) Tj
+/F1 9.2 Tf 1 0 0 1 48 689.5 Tm (Rueckrufe, Unzugeordnet, Archiv\), \(4\) Kategorie Nutzer mit Kunden & Intern.) Tj
+/F2 11.5 Tf 1 0 0 1 48 671.0 Tm (6. Anwendungen Uebersicht -> Mein Fitnessstudio \(Aufgabe 7\)) Tj
+/F1 9.2 Tf 1 0 0 1 48 654.0 Tm (- Neues Modul app/brand-hub.js \(admin_config/brand_profile\) als zentrale Single Source of) Tj
+/F1 9.2 Tf 1 0 0 1 48 641.5 Tm (Truth: Vollstaendiger Firmenname + waehl-/anpassbare Rechtsform \(Langname fuer) Tj
+/F1 9.2 Tf 1 0 0 1 48 629.0 Tm (Briefkopf/Vertraege/Rechnungen\), Kurzname \(App-Kopf/Chat\), unbegrenzte Medien-Galerie unter) Tj
+/F1 9.2 Tf 1 0 0 1 48 616.5 Tm (brand_media/ \(getrennt von Nutzerfotos\), Basisdaten, Briefkopf-Sync, Admin-Only-Schutz &) Tj
+/F1 9.2 Tf 1 0 0 1 48 604.0 Tm (brand_audit_log.) Tj
+/F1 9.2 Tf 1 0 0 1 48 591.5 Tm (- Live angebunden in WebTool, Member WebApp \(webapp.html\), beiden Windows-Apps & Android) Tj
+/F1 9.2 Tf 1 0 0 1 48 579.0 Tm (\(CloudContentSyncManager.brandProfile + HomeFragment.kt\).) Tj
+/F2 11.5 Tf 1 0 0 1 48 560.5 Tm (7. Sicherheit, Tests & Offene Live-Einrichtungshinweise \(Aufgabe 8\)) Tj
+/F1 9.2 Tf 1 0 0 1 48 543.5 Tm (- Verifikation: Alle JS-Dateien + functions/index.js + webapp.html Inline-Script per node -c /) Tj
+/F1 9.2 Tf 1 0 0 1 48 531.0 Tm (Parser geprueft; access-control.js Diff leer; 1:1 Diff WebToolFK <-> Windows-Apps identisch;) Tj
+/F1 9.2 Tf 1 0 0 1 48 518.5 Tm (FitnessKindV6 :app:compileDebugKotlin BUILD SUCCESSFUL; 0 UI-Emojis in neuen Modulen; 0) Tj
+/F1 9.2 Tf 1 0 0 1 48 506.0 Tm (Geheimschluessel im Repo.) Tj
+/F1 9.2 Tf 1 0 0 1 48 493.5 Tm (- Security Rules Audit: firestore.rules ueber firestore-rules-author gehaertet, 1:1 nach) Tj
+/F1 9.2 Tf 1 0 0 1 48 481.0 Tm (FitnessKindV6 gespiegelt und durch unabhaengigen firebase-rules-auditor mit Score 4/5 \(0) Tj
+/F1 9.2 Tf 1 0 0 1 48 468.5 Tm (kritische, 0 grosse, 0 mittlere Funde\) abgenommen. storage.rules um geschuetztes) Tj
+/F1 9.2 Tf 1 0 0 1 48 456.0 Tm (voicemail_audio/ \(nicht oeffentlich\) und brand_media/ erweitert.) Tj
+/F1 9.2 Tf 1 0 0 1 48 443.5 Tm (- Ehrlicher Live-Status & Deployment-Hinweise:) Tj
+/F1 9.2 Tf 1 0 0 1 48 431.0 Tm (  1\) Cloud-Anrufbeantworter & Zahlungsanbieter: Bereit, Live-Verbindung braucht Einrichtung) Tj
+/F1 9.2 Tf 1 0 0 1 48 418.5 Tm (\(Anbieter-Zugangsdaten/Rufnummer/Webhook-Secret in Studio Manager & Env/webtool_secrets\).) Tj
+/F1 9.2 Tf 1 0 0 1 48 406.0 Tm (  2\) firestore.rules in Firebase Console -> Firestore Database -> Regeln veroeffentlichen.) Tj
+/F1 9.2 Tf 1 0 0 1 48 393.5 Tm (  3\) storage.rules in Firebase Console -> Storage -> Regeln \(NICHT Firestore!\)) Tj
+/F1 9.2 Tf 1 0 0 1 48 381.0 Tm (veroeffentlichen.) Tj
+/F1 9.2 Tf 1 0 0 1 48 368.5 Tm (  4\) Cloud Function voicemailWebhook mit 'firebase deploy --only functions' ausrollen.) Tj
+/F1 8 Tf 1 0 0 1 48 32 Tm (FitnessKind Agent-Historie | 19.12.2026 03:16 MEZ | Seite 2 von 2) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000217 00000 n 
+0000006602 00000 n 
+0000006738 00000 n 
+0000010392 00000 n 
+0000010528 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+10577
+%%EOF
