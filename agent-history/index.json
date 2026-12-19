@@ -1,6 +1,33 @@
 {
-  "updatedAt": "2026-12-19T01:30:49.276873+01:00",
+  "updatedAt": "2026-12-19T01:39:45.466235+01:00",
   "entries": [
+    {
+      "id": "session-2026-12-19-0139-studio-address-maps-pin",
+      "title": "Studio hinzufuegen: Adresse sortiert, Google-Maps-Pin automatisch, Auslastung & Foto raus",
+      "createdAt": "2026-12-19T01:39:45.466235+01:00",
+      "createdAtFormatted": "19.12.2026, 01:39 Uhr (MEZ)",
+      "summary": "Aktuelle Auslastung und Studiofoto aus 'Studio hinzufuegen' entfernt, Adresse wie bei der Mitgliedschaftserstellung sortiert (Strasse, Hausnummer, PLZ, Stadt) und automatische Google-Maps-Link- & Community-Map-Pin-Aufloesung eingebaut (Browser & Windows 1:1).",
+      "repos": [
+        "WebToolFK (master @ 1cad03f)",
+        "WebToolFKWindowsApp (main @ bc9a8af)"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-19-0139.pdf",
+      "pdfPath": "agent-history/pdfs/agent-bericht-2026-12-19-0139.pdf",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "19.12.2026, 01:39 Uhr (MEZ)",
+          "text": "Aktuelle Auslastung und Studiofoto aus Studio hinzufuegen entfernen; Adresse wie bei Mitgliedschaft erstellen (Strasse, Hausnummer, PLZ, Stadt) sortieren und ueber Google Maps automatisch den richtigen Link & Pin fuer die Community Map in die Cloud geben."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "19.12.2026, 01:39 Uhr (MEZ)",
+          "text": "1:1 in WebToolFK & WebToolFKWindowsApp umgesetzt und verifiziert: Auslastung & Studiofoto entfernt, strukturierte Adresse (Strasse, Hausnummer, PLZ, Stadt) mit automatischem Google-Maps-Link, Pin-Koordinaten-Extraktion aus Maps-Links und automatischer Geokodierung beim Speichern."
+        }
+      ]
+    },
     {
       "id": "session-2026-12-19-0130-studio-form-hours-cloud-sync",
       "title": "Studio hinzufuegen: Fokus-Fix, Oeffnungszeiten (24/7 & Wochentage) & Live-Cloud-Studios",
