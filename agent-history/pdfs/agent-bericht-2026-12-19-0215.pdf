@@ -1,0 +1,63 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj
+5 0 obj << /Length 3103 >> stream
+BT
+/F1 13 Tf
+42 790 Td
+(FitnessKind Agent-Historie - Alle Alt-Studios & Fallbacks entfernt) Tj
+/F1 9 Tf
+0 -14 Td (Zeitpunkt: 19.12.2026, 02:15 Uhr \(MEZ\)) Tj
+0 -14 Td () Tj
+0 -14 Td (1. Ausgangslage & Ziel) Tj
+0 -14 Td (   - Pruefung aller Member-Apps ergab: Live-Firestore-Sync \('studios'\) war aktiv,) Tj
+0 -14 Td (     aber die 7 alten Standard-Studios \(Bendorf, Bergheim, Euskirchen, Gross-Gerau,) Tj
+0 -14 Td (     Koblenz, Lohmar, Muelheim-Kaerlich\) sowie 'Bergheim'-Fallbacks waren noch als) Tj
+0 -14 Td (     Start-Array bzw. Fallback im Code hinterlegt.) Tj
+0 -14 Td (   - Auftrag: Alle hart einprogrammierten Alt-Studios & Fallbacks komplett entfernen,) Tj
+0 -14 Td (     sodass ausschliesslich Live-Studios aus Firestore \('studios'\) angezeigt werden.) Tj
+0 -14 Td () Tj
+0 -14 Td (2. Member WebApp & Windows Apps \(1:1 Synchron\)) Tj
+0 -14 Td (   WebToolFK \(master @ 6d0ba60\)) Tj
+0 -14 Td (   WebAppFKWindowsApp \(main @ 249ceeb\) | WebToolFKWindowsApp \(main @ 9a203bf\)) Tj
+0 -14 Td (   - app/webapp.html: STUDIOS_DATA auf [] geleert; subscribeStudios spiegelt Firestore) Tj
+0 -14 Td (     1:1 \(auch bei 0 Studios\); Kontaktkarten \(renderStudioContactCards\) live-reaktiv;) Tj
+0 -14 Td (     saubere Leerzustaende in Studios-Seite, Kontaktkarten, Check-in & CrownBot;) Tj
+0 -14 Td (     alle 'Bergheim'/'Koblenz'-Fallbacks entfernt.) Tj
+0 -14 Td (   - app/webapp-studios-map.js: STUDIO_COORDS \(7 Alt-Studios\) komplett entfernt,) Tj
+0 -14 Td (     Quelle auf 'Cloud \(studios\)', Koordinaten-Guard gegen \(0,0\)-Pins, Leerzustaende.) Tj
+0 -14 Td (   - Beide Windows-Apps 1:1 synchronisiert; GitHub-Actions 'Build Windows Setup') Tj
+0 -14 Td (     erfolgreich abgeschlossen \(Release v1.0.0 Installer aktualisiert\).) Tj
+0 -14 Td () Tj
+0 -14 Td (3. Android Member App \(FitnessKindV6, master @ 88b957e\)) Tj
+0 -14 Td (   - CommunityMapActivity.kt: gymLocations \(7 Alt-Studios\) komplett entfernt;) Tj
+0 -14 Td (     Studio-Leiste, Dialog, Marker-Klick, Umkreissuche & Check-in nutzen nur noch) Tj
+0 -14 Td (     Live-Cloud-Studios aus Firestore \('studios'\) + lokales Room.) Tj
+0 -14 Td (   - CloudContentSyncManager.kt: lat/lng-Fallback-Felder unterstuetzt und veraltete) Tj
+0 -14 Td (     lokale Room-Studios werden auch bei leerem Server-Snapshot bereinigt.) Tj
+0 -14 Td (   - OtherUserStudiosActivity.kt: gymCoordinates durch Live-Firestore-Abfrage ersetzt.) Tj
+0 -14 Td (   - StudiosActivity.kt, CommunityFragment.kt, MessagesActivity.kt, MenuHelper.kt:) Tj
+0 -14 Td (     Legacy-Listen und 'Bergheim'-Standardwerte entfernt.) Tj
+0 -14 Td () Tj
+0 -14 Td (4. Tests & Verifizierung) Tj
+0 -14 Td (   - JS-Syntaxpruefung \(webapp.html Inline-Script & webapp-studios-map.js\): OK.) Tj
+0 -14 Td (   - diff WebToolFK/app vs. WebAppFKWindowsApp & WebToolFKWindowsApp: 1:1 identisch.) Tj
+0 -14 Td (   - Android Gradle: sh gradlew :app:compileDebugKotlin --no-daemon -> BUILD SUCCESSFUL.) Tj
+0 -14 Td (   - Windows Installer CI \(WebAppFKWindowsApp & WebToolFKWindowsApp\): success.) Tj
+0 -14 Td (   - Alle READMEs mit MEZ-Zeitstempel + Goal erreicht aktualisiert und gepusht.) Tj
+ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000338 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+3492
+%%EOF

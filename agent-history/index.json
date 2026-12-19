@@ -1,6 +1,44 @@
 {
-  "updatedAt": "2026-12-19T01:42:41.684518+01:00",
+  "updatedAt": "2026-12-19T02:15:00+01:00",
   "entries": [
+    {
+      "id": "session-2026-12-19-0215-remove-hardcoded-studios",
+      "title": "Member Apps (WebApp, Windows & Android): Alle hart einprogrammierten Alt-Studios & Fallbacks entfernt",
+      "source": "github_report",
+      "createdAt": "2026-12-19T02:15:00+01:00",
+      "createdAtIso": "2026-12-19T02:15:00+01:00",
+      "createdAtFormatted": "19.12.2026, 02:15 Uhr (MEZ)",
+      "summary": "Alle 7 hart einprogrammierten Alt-Studios sowie Bergheim-/Koblenz-Fallbacks aus Member WebApp, beiden Windows-Apps und Android App komplett entfernt. Alle Standorte kommen jetzt zu 100 % live aus Firestore (studios) inkl. sauberer Leerzustaende und verifizierter Builds.",
+      "repos": [
+        "WebToolFK (master @ 6d0ba60)",
+        "WebAppFKWindowsApp (main @ 249ceeb)",
+        "WebToolFKWindowsApp (main @ 9a203bf)",
+        "FitnessKindV6 (master @ 88b957e)"
+      ],
+      "commits": [
+        "WebToolFK@6d0ba60",
+        "WebAppFKWindowsApp@249ceeb",
+        "WebToolFKWindowsApp@9a203bf",
+        "FitnessKindV6@88b957e"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-19-0215.pdf",
+      "pdfPath": "agent-history/pdfs/agent-bericht-2026-12-19-0215.pdf",
+      "pdfSizeBytes": 3676,
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "19.12.2026, 02:01 Uhr (MEZ)",
+          "text": "Alle restlichen hart einprogrammierten Alt-Studios und Fallbacks in den Member-Anwendungen (WebApp, Windows App, Android App) komplett entfernen, sodass ausschliesslich Live-Studios aus Firestore erscheinen."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "19.12.2026, 02:15 Uhr (MEZ)",
+          "text": "In WebToolFK, WebAppFKWindowsApp, WebToolFKWindowsApp und FitnessKindV6 komplett umgesetzt, per JS-Check, Android compileDebugKotlin (BUILD SUCCESSFUL) und Windows-Setup-CI verifiziert, gepusht und als PDF archiviert."
+        }
+      ]
+    },
     {
       "id": "session-2026-12-19-0142-anrufbeantworter-under-studios",
       "title": "Studiomanager: Anrufbeantworter als Unterkategorie unter Studios -> Studio hinzufuegen",
