@@ -1,0 +1,129 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 5513 >>
+stream
+BT
+/F2 11 Tf 1 0 0 1 48 790 Tm (FITNESSKIND AGENT-BERICHT - GOAL ERREICHT) Tj
+/F1 9.5 Tf 1 0 0 1 48 772 Tm (Erstellt: 19.12.2026, 13:50 Uhr \(MEZ\) | Zeitraum: 19.12.2026 | Status: Goal erreicht) Tj
+/F1 9.5 Tf 1 0 0 1 48 759 Tm (Fokus: Karten-API-Key \(C.Map\), Android-Updater-Haertung & BitMe Meshy-Abgleich) Tj
+/F1 9.5 Tf 1 0 0 1 48 746 Tm (\(14-Seiten-PDF\)) Tj
+/F2 11 Tf 1 0 0 1 48 725 Tm (1. URSACHE & LOESUNG KARTEN-API-KEY \(C.MAP - AUFGABE 10\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 707 Tm (- Ursache eindeutig geklaert \(Live-Verifizierung 19.12.2026\): CARTO Basemaps) Tj
+/F1 9.5 Tf 1 0 0 1 48 694 Tm (\(basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png\) liefert ohne ?key= HTTP 200 mit einer) Tj
+/F1 9.5 Tf 1 0 0 1 48 681 Tm (2.513-Byte-PNG-Wasserzeichen-Kachel \(ETag: wm-da89c20e77c1-dark, Text: API KEY REQUIRED) Tj
+/F1 9.5 Tf 1 0 0 1 48 668 Tm (/ carto.com/basemaps/apikey\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 655 Tm (- Ein zentraler Admin-Einrichtungsort im Studio Manager \(Browser & Windows 1:1\):) Tj
+/F1 9.5 Tf 1 0 0 1 48 642 Tm (Einstellungen -> Karten & API \(app/map-api-settings.js, app/cloud-sync.js,) Tj
+/F1 9.5 Tf 1 0 0 1 48 629 Tm (app/script.js, app/index.html\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 616 Tm (- Idiotensicherer 5-Schritte-Assistent fuer CARTO Basemaps) Tj
+/F1 9.5 Tf 1 0 0 1 48 603 Tm (\(https://carto.com/basemaps/apikey/\), Einfuegen-Button, Auge-Umschalter,) Tj
+/F1 9.5 Tf 1 0 0 1 48 590 Tm (Inline-Formatpruefung, kopierbare Einschraenkungsdaten \(Web-Host,) Tj
+/F1 9.5 Tf 1 0 0 1 48 577 Tm (com.example.fitnesskindv6, oeffentlicher Release-SHA-256\), echter Doppelkachel-Live-Test) Tj
+/F1 9.5 Tf 1 0 0 1 48 564 Tm (\(Stadt vs. Ozean, HTTP 401/403/429 & wm- Wasserzeichenpruefung\) sowie) Tj
+/F1 9.5 Tf 1 0 0 1 48 551 Tm (Admin-Loeschfunktion.) Tj
+/F1 9.5 Tf 1 0 0 1 48 538 Tm (- Zentrale Speicherung in Firestore admin_config/map_config \(niemals im Git-Repo,) Tj
+/F1 9.5 Tf 1 0 0 1 48 525 Tm (niemals im README, niemals im Audit-Log oder Android-Logcat\). Gehaertete firestore.rules) Tj
+/F1 9.5 Tf 1 0 0 1 48 512 Tm (ueber firestore-rules-author erstellt und durch firebase-rules-auditor unabhaengig mit) Tj
+/F1 9.5 Tf 1 0 0 1 48 499 Tm (Score 4/5 abgenommen.) Tj
+/F1 9.5 Tf 1 0 0 1 48 486 Tm (- Live-Verteilung an alle Karten ohne Neuinstallation: Android) Tj
+/F1 9.5 Tf 1 0 0 1 48 473 Tm (\(CloudContentSyncManager.kt, CommunityMapCanvasView.kt, CommunityMapActivity.kt\), Member) Tj
+/F1 9.5 Tf 1 0 0 1 48 460 Tm (WebApp & Windows Member App \(webapp-studios-map.js\) und Studio Manager Karte.) Tj
+/F1 9.5 Tf 1 0 0 1 48 447 Tm (Alt-Wasserzeichen-Cache \(fk_map_tiles_v4 -> fk_map_tiles_v5\) wird automatisch geleert.) Tj
+/F1 9.5 Tf 1 0 0 1 48 434 Tm (- Nie wieder schwarze API-KEY-REQUIRED-Kacheln: Fehlt oder scheitert der Key, erscheint) Tj
+/F1 9.5 Tf 1 0 0 1 48 421 Tm (ein eigenes deutsches API-Key-Banner mit Erneut pruefen \(und Einrichtung oeffnen fuer) Tj
+/F1 9.5 Tf 1 0 0 1 48 408 Tm (Admins\), strikt getrennt von Standort-Berechtigungsfehlern. In Mein Fitnessstudio &) Tj
+/F1 9.5 Tf 1 0 0 1 48 395 Tm (C.Map-Einstellungen nur ehrlicher Status + Admin-Sprungbutton.) Tj
+/F2 11 Tf 1 0 0 1 48 374 Tm (2. ANDROID-UPDATER HAERTUNG \(MOBILFUNK & RELEASE-WORKFLOW\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 356 Tm (- Rate-Limit-freier Direkt-Fallback in AppUpdateHelper.kt: Bei GitHub-API-HTTP-403 \(z.B.) Tj
+/F1 9.5 Tf 1 0 0 1 48 343 Tm (Mobilfunk-NAT\) liest der Updater automatisch direkt) Tj
+/F1 9.5 Tf 1 0 0 1 48 330 Tm (https://github.com/erikgoersch0401-design/FitnessKindV6/releases/latest/download/release-meta.json) Tj
+/F1 9.5 Tf 1 0 0 1 48 317 Tm (\(HTTP 200 ohne API-Limit\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 304 Tm (- Download-Stabilitaet: readTimeout von 15s auf 45s erhoeht \(connectTimeout 15s\) fuer) Tj
+/F1 9.5 Tf 1 0 0 1 48 291 Tm (die ~90,65 MB grosse Release-APK, saubere EOF-Pruefung \(read < 0\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 278 Tm (- Sofortiges Update-Badge beim App-Start: Automatische Hintergrund-Pruefung) Tj
+/F1 9.5 Tf 1 0 0 1 48 265 Tm (checkForUpdatesIfStale\(context, 60_000L\) in ProfileActivity.kt & LoginActivity.kt.) Tj
+/F1 9.5 Tf 1 0 0 1 48 252 Tm (- Release-Workflow-Fix \(.github/workflows/build-android-apk.yml\): previousReleaseTag) Tj
+/F1 9.5 Tf 1 0 0 1 48 239 Tm (wird jetzt nach hoechstem versionCode ermittelt -> Release v2.1-b9 zeigt sauber) Tj
+/F1 9.5 Tf 1 0 0 1 48 226 Tm (previousReleaseTag = v2.1-b8 und commitCount = 1.) Tj
+/F2 11 Tf 1 0 0 1 48 205 Tm (3. BITME MESHY-ABGLEICH \(TEIL C - 1:1 WEB, WINDOWS & ANDROID\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 187 Tm (- Echte Meshy-GLB-Referenzmodelle aus Eriks Google Drive \(Ordner) Tj
+/F1 9.5 Tf 1 0 0 1 48 174 Tm (1az00CTKsZZBQmJAchmFTRiaiWa3RTc3C, u.a. female_fitness.glb & male_stylized.glb\) lokal im) Tj
+/F1 9.5 Tf 1 0 0 1 48 161 Tm (Scratch-Ordner gerendert und verglichen \(0 .glb-Dateien in den Apps/Repos, 0) Tj
+/F1 9.5 Tf 1 0 0 1 48 148 Tm (16-KB-Fehler\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 135 Tm (- 1:1 Umsetzung in WebToolFK/app/bitme-engine.js \(synced zu beiden Windows-Apps\) und) Tj
+/F1 9.5 Tf 1 0 0 1 48 122 Tm (FitnessKindV6/.../BitMeRenderer.kt: weiche Stoff-Faltenwuerfe & Brust-Glanz am Torso,) Tj
+/F1 9.5 Tf 1 0 0 1 48 109 Tm (Schluesselbein-/Hals-Tiefe, feine Gesichtskontur + Stirn-/Wangen-Speculars, geformte) Tj
+/F1 9.5 Tf 1 0 0 1 48 96 Tm (Haende mit Daumen, mehrlagige Sneaker \(Bodenschatten, Mittelsohlen-Rille,) Tj
+/F1 9.5 Tf 1 0 0 1 48 83 Tm (Zehenkappen-Glanz, Fersenkragen, Schnuersenkel\).) Tj
+/F1 8 Tf 1 0 0 1 48 30 Tm (FitnessKind Agent-Historie | Seite 1/2 | 19.12.2026, 13:50 Uhr \(MEZ\)) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 2548 >>
+stream
+BT
+/F2 11 Tf 1 0 0 1 48 790 Tm (4. REPOSITORIES, COMMITS & CI-RELEASES \(STAND 19.12.2026\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 772 Tm (- WebToolFK \(master @ 2b60e7d\): Map API-Key Einstellungen, Live-Test, Fehler-Trennung,) Tj
+/F1 9.5 Tf 1 0 0 1 48 759 Tm (BitMe Meshy-Abgleich, firestore.rules \(Score 4/5\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 746 Tm (- WebToolFKWindowsApp \(main @ ea5a885\): 1:1-Sync mit WebToolFK@2b60e7d, CI Run) Tj
+/F1 9.5 Tf 1 0 0 1 48 733 Tm (#50488942652 GRUEN.) Tj
+/F1 9.5 Tf 1 0 0 1 48 720 Tm (- WebAppFKWindowsApp \(main @ 7bbcac7\): 1:1-Sync mit WebToolFK@2b60e7d, CI Run) Tj
+/F1 9.5 Tf 1 0 0 1 48 707 Tm (#50488945739 GRUEN.) Tj
+/F1 9.5 Tf 1 0 0 1 48 694 Tm (- FitnessKindV6 \(master @ bbc8e0d\): Release v2.1-b9 \(versionCode = 9, versionName =) Tj
+/F1 9.5 Tf 1 0 0 1 48 681 Tm (2.1.9\), CI Run #50488948195 GRUEN.) Tj
+/F1 9.5 Tf 1 0 0 1 48 668 Tm (APK: FitnessKindV6-release-b9.apk | 95.053.396 Bytes \(90,65 MB\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 655 Tm (APK SHA-256: 55e0f3e223738b5e91857b486d5f818b8da79a018f689ca0aa80f8e77bee418d) Tj
+/F1 9.5 Tf 1 0 0 1 48 642 Tm (Release-Signatur SHA-256 \(identisch b3..b9\):) Tj
+/F1 9.5 Tf 1 0 0 1 48 629 Tm (bb54247a7c1f68478ae632dbd46b73572156cecac016707c2aad5a0ad370b49f) Tj
+/F1 9.5 Tf 1 0 0 1 48 616 Tm (16-KB ELF Check: 8/8 PASS | zipalign -c -P 16 PASS | 0 UI-Emojis | 0 GLBs | 0 Secrets im) Tj
+/F1 9.5 Tf 1 0 0 1 48 603 Tm (Repo.) Tj
+/F2 11 Tf 1 0 0 1 48 582 Tm (5. LIVE-TEST-ANLEITUNG FUER ERIK \(1 MINUTE\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 564 Tm (1\) Android: App oeffnen -> Menue -> App-Update -> v2.1-b9 herunterladen & installieren) Tj
+/F1 9.5 Tf 1 0 0 1 48 551 Tm (\(oder direkt ueber GitHub Release v2.1-b9\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 538 Tm (2\) Studio Manager \(Browser Strg+F5 oder Windows-Update\): Einstellungen -> Karten & API) Tj
+/F1 9.5 Tf 1 0 0 1 48 525 Tm (oeffnen.) Tj
+/F1 9.5 Tf 1 0 0 1 48 512 Tm (3\) Auf https://carto.com/basemaps/apikey/ kostenlosen CARTO Basemaps Key anfordern) Tj
+/F1 9.5 Tf 1 0 0 1 48 499 Tm (\(E-Mail reicht, sofort aktiv\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 486 Tm (4\) Key unter Einstellungen -> Karten & API einfuegen -> Speichern und Karte testen) Tj
+/F1 9.5 Tf 1 0 0 1 48 473 Tm (klicken -> Gruene Vorschaukachel bestaetigt Erfolg.) Tj
+/F1 9.5 Tf 1 0 0 1 48 460 Tm (5\) C.Map in Android, WebApp & Studio Manager oeffnen -> dunkle Karte laedt sofort live) Tj
+/F1 9.5 Tf 1 0 0 1 48 447 Tm (ohne Neuinstallation und ohne API-KEY-REQUIRED-Wasserzeichen.) Tj
+/F1 8 Tf 1 0 0 1 48 30 Tm (FitnessKind Agent-Historie | Seite 2/2 | 19.12.2026, 13:50 Uhr \(MEZ\)) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000217 00000 n 
+0000005782 00000 n 
+0000005918 00000 n 
+0000008518 00000 n 
+0000008654 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+8703
+%%EOF

@@ -1,6 +1,44 @@
 {
-  "updatedAt": "2026-12-19T13:17:00+01:00",
+  "updatedAt": "2026-12-19T13:50:07+01:00",
   "entries": [
+    {
+      "id": "session-2026-12-19-1350-map-api-key-updater-bitme-meshy",
+      "title": "Karten-API-Key (CARTO Einstellungen & Live-Test), Android-Updater-Haertung & BitMe Meshy-Abgleich (Release v2.1-b9)",
+      "source": "github_report",
+      "createdAt": "2026-12-19T13:50:07+01:00",
+      "createdAtIso": "2026-12-19T13:50:07+01:00",
+      "createdAtFormatted": "19.12.2026, 13:50 Uhr (MEZ)",
+      "summary": "Ursache fuer API KEY REQUIRED auf C.Map geklaert (CARTO Basemaps liefert ohne ?key= 2.513-Byte-Wasserzeichen ETag wm-). Neuer zentraler Admin-Bereich Studio Manager -> Einstellungen -> Karten & API (Browser & Windows 1:1) mit 5-Schritte-Assistent, Einfuegen/Auge-Toggle, kopierbaren Beschraenkungsdaten, Doppelkachel-Live-Test & Speicherung in admin_config/map_config (gehaertete firestore.rules Score 4/5). Live-Verteilung an alle Karten ohne Neuinstallation, klares deutsches API-Key-Banner getrennt von Standort-Berechtigung. Android-Updater mobilfunkfest gehaertet (rate-limit-freier release-meta.json Direkt-Fallback, 45s-Timeout, automatische Start-Pruefung, previousReleaseTag-Fix). BitMe-Engine in Web/Windows/Android 1:1 gegen Eriks Meshy-GLB-Referenzen aus Drive geschärft (0 GLBs). Alle 3 CI-Builds gruen: Android v2.1-b9 (#50488948195), WebToolFKWindowsApp (#50488942652), WebAppFKWindowsApp (#50488945739).",
+      "repos": [
+        "FitnessKindV6 (master @ bbc8e0d)",
+        "WebToolFK (master @ 2b60e7d)",
+        "WebToolFKWindowsApp (main @ ea5a885)",
+        "WebAppFKWindowsApp (main @ 7bbcac7)"
+      ],
+      "commits": [
+        "FitnessKindV6@bbc8e0d",
+        "WebToolFK@2b60e7d",
+        "WebToolFKWindowsApp@ea5a885",
+        "WebAppFKWindowsApp@7bbcac7"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-19-1350.pdf",
+      "pdfPath": "agent-history/pdfs/agent-bericht-2026-12-19-1350.pdf",
+      "pdfSizeBytes": 8947,
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "19.12.2026, 13:20 Uhr (MEZ)",
+          "text": "Fokus auf API-Key fuer Map und Android Updater, aber grundsaetzlich alles pruefen was im 14-Seiten-PDF steht (Teil A, B, C inkl. Aufgabe 10 Karten-API-Key & BitMe Meshy-Abgleich)."
+        },
+        {
+          "role": "agent",
+          "author": "Antigravity",
+          "timestamp": "19.12.2026, 13:50 Uhr (MEZ)",
+          "text": "Goal erreicht in allen 5 Repositories. CARTO Basemaps API-Key-Ursache geklaert & 1 zentraler Admin-Ort Einstellungen -> Karten & API gebaut; firestore.rules Audit-Score 4/5; Android-Updater mit rate-limit-freiem release-meta.json Direkt-Fallback & Start-Pruefung gehaertet; BitMe 1:1 an Meshy-Referenzen angeglichen (0 GLBs). WebToolFK@2b60e7d, WebToolFKWindowsApp@ea5a885 (CI #50488942652 gruen), WebAppFKWindowsApp@7bbcac7 (CI #50488945739 gruen), FitnessKindV6@bbc8e0d (Release v2.1-b9, versionCode=9, CI #50488948195 gruen, 16-KB 8/8 PASS, feste Release-Signatur)."
+        }
+      ]
+    },
     {
       "id": "session-2026-12-19-1317-mein-fitnessstudio-legal-cmap",
       "title": "Mein Fitnessstudio eigener Reiter, Idiotensicher Brand Hub v2.0, Cloud-Rechtstexte ohne Hardcoding & C.Map Verbindung (Release v2.1-b8)",
