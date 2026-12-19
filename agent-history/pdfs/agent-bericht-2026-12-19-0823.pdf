@@ -1,0 +1,184 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 6 0 R 8 0 R ] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 6118 >>
+stream
+0.11 0.14 0.20 rg
+0 746 595 96 re f
+0.86 0.19 0.22 rg
+0 742 595 4 re f
+1 1 1 rg BT /F2 15.5 Tf
+1 0 0 1 46 798 Tm (FitnessKind Abschlussbericht: App-Updater Restpunkte \(v2.1-b4\)) Tj ET
+0.85 0.88 0.93 rg BT /F1 9.5 Tf
+1 0 0 1 46 776 Tm (Stand: 19.12.2026, 08:23 Uhr \(MEZ\) | WebTool Release-Metadaten | SHA-Pflicht | Keystore-Schutz | Signatur b3=b4) Tj ET
+0.94 0.95 0.97 rg
+46 704 503 20 re f
+0.86 0.19 0.22 rg
+46 704 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 710 Tm (1. Ziel & Gesamtstatus \(Goal erreicht - 19.12.2026, 08:23 Uhr \(MEZ\)\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 692 Tm (- Alle 4 App-Updater-Restpunkte vollstaendig umgesetzt, verifiziert und ueber alle 5) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 679 Tm (  Repositories gepusht: WebTool Release-Metadaten, SHA-256- & Groessen-Pflicht, Keystore-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 666 Tm (  Schutz in .gitignore und Signatur-Kontinuitaet ueber zwei Release-Laeufe \(v2.1-b3 ->) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 653 Tm (  v2.1-b4\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 637 Tm (- Alle bestehenden Bereiche \(BitMe, Community, Chat, Ticket Management, Bezahlung,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 624 Tm (  Dashboard, Mein Fitnessstudio, Cloud-Sync, accountStatus-Regel, App-Updater 1-9\) blieben) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 611 Tm (  100 % unberuehrt.) Tj ET
+0.94 0.95 0.97 rg
+46 571 503 20 re f
+0.86 0.19 0.22 rg
+46 571 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 577 Tm (2. Punkt 1: WebTool Inhalt-Editor Release-Metadaten \(nur Manager/Admin\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 559 Tm (- Neuer Bereich 'App-Update / Release-Metadaten' \(cat === 'app_release'\) in) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 546 Tm (  WebToolFK/app/android-content-editor.js + getAppReleaseMetadata\(\) /) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 533 Tm (  saveAppReleaseMetadata\(\) in app/cloud-sync.js \(nur Studio Manager / index.html; Member) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 520 Tm (  webapp.html bleibt streng Anzeige ohne Verwaltungszugriff\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 504 Tm (- Alle 8 Felder \(versionCode, versionName, Tag, Commit-Zahl, Download-Link, Dateigroesse) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 491 Tm (  Bytes, SHA-256, Release-Notizen\) plus updatedAt werden per merge:true in) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 478 Tm (  admin_config/global_dashboard gespeichert und direkt zurueckgeladen, ohne Community-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 465 Tm (  oder Banner-Inhalte zu ueberschreiben.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 449 Tm (- Validierung: versionCode positive ganze Zahl >= 1, Download-Link https://, SHA-256 genau) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 436 Tm (  64 Hex-Zeichen oder leer mit expliziter Sicherheitswarnung, sichtbare Quelle \(Firestore) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 423 Tm (  admin_config/global_dashboard\) & Zeitpunkt \(Europe/Berlin\), plus 1-Klick-Vorbefuellung) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 410 Tm (  aus GitHub Latest Release. 1:1 synchronisiert nach WebToolFKWindowsApp &) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 397 Tm (  WebAppFKWindowsApp.) Tj ET
+0.94 0.95 0.97 rg
+46 357 503 20 re f
+0.86 0.19 0.22 rg
+46 357 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 363 Tm (3. Punkt 2: SHA-256 & Dateigroesse PFLICHT in Android \(GitHub + Cloud\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 345 Tm (- AppUpdateHelper.kt: Neue Pflichtpruefung validateMandatoryIntegrityMetadata\(\) lehnt) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 332 Tm (  Download und Installation strikt ab, wenn https://-URL, Dateigroesse \(>= 1 MB\) oder) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 319 Tm (  64-stellige Hex-SHA-256 fehlen oder ungueltig sind - gilt fuer GitHub- UND) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 306 Tm (  Firestore/Cloud-Pfad.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 290 Tm (- Fehlerhafte, halbe oder unvollstaendige APK-Dateien \(.part / .apk\) werden sofort geloescht) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 277 Tm (  und ein sichtbarer deutscher Fehler mit Ursache und naechstem Schritt im Updater-Dialog) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 264 Tm (  angezeigt.) Tj ET
+0.94 0.95 0.97 rg
+46 224 503 20 re f
+0.86 0.19 0.22 rg
+46 224 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 230 Tm (4. Punkt 3 & 4: Keystore-Schutz \(.gitignore\) & Signatur ueber zwei Laeufe) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 212 Tm (- FitnessKindV6/.gitignore ergaenzt um *.jks, *.keystore, *.p12, *.pfx, *.bks, *.pem, *.key,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 199 Tm (  keystore.properties, signing.properties, debug.keystore sowie lokale Keystore-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 186 Tm (  Namensmuster. Repo-Audit ueber alle 5 Repositories: 0 getrackte Keystores, Schluessel) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 173 Tm (  oder Passwoerter.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 157 Tm (- Zweiter Release-Lauf CI #50458795502 \(v2.1-b4, versionCode 4 > 3, Tag v2.1-b4\): RELEASE) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 144 Tm (  CERTIFICATE CONTINUITY PASS: identisch zu v2.1-b3 \(Cert-SHA-256 bb54247a...b49f\). 16-KB) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 131 Tm (  ELF 8/8 PASS, zipalign -P 16 PASS, kein Debug-Build.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 115 Tm (- Release v2.1-b4 APK: FitnessKindV6-release-b4.apk | Groesse: 90,36 MB \(94.746.218 Bytes\) |) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 102 Tm (  SHA-256: f5cd89fe8af88eb07b5dd27ba31852828c7574c226801610045cc998be165f3b) Tj ET
+0.82 0.84 0.88 RG 0.5 w
+46 38 m 549 38 l S
+0.42 0.46 0.52 rg BT /F1 8 Tf
+1 0 0 1 46 25 Tm (FitnessKind Agent-Historie | Quelle: GitHub Actions + Gradle + Repo-Audit | 19.12.2026 \(Europe/Berlin\)) Tj ET
+1 0 0 1 489 25 Tm (Seite 1 von 2) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 1543 >>
+stream
+0.11 0.14 0.20 rg
+0 806 595 36 re f
+1 1 1 rg BT /F2 9.5 Tf
+1 0 0 1 46 819 Tm (FitnessKind Abschlussbericht: App-Updater Restpunkte \(v2.1-b4\)) Tj ET
+0.94 0.95 0.97 rg
+46 768 503 20 re f
+0.86 0.19 0.22 rg
+46 768 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 774 Tm (5. Betroffene Repositories & Live-Test-Anleitung) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 756 Tm (- FitnessKindV6 \(master @ 96e2161 + README\) | WebToolFK \(master @ 077df32\) |) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 743 Tm (  WebToolFKWindowsApp \(main @ eacb851\) | WebAppFKWindowsApp \(main @ 6f2a90c\) |) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 730 Tm (  FitnessKindTogetherCoding \(main\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 714 Tm (- Live-Test fuer Erik: \(1\) Pull + Strg+F5 im Browser. \(2\) Release-APK v2.1-b4 einmalig) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 701 Tm (  installieren \(falls noch Debug-App installiert ist, vorher einmalig deinstallieren\). \(3\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 688 Tm (  App oeffnen -> App-Updater oeffnen -> zeigt 'Aktuell' \(Build 4\). \(4\) Im Studio Manager) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 675 Tm (  -> Inhalt-Editor -> 'App-Update / Release-Metadaten' pruefen, laden & speichern.) Tj ET
+0.82 0.84 0.88 RG 0.5 w
+46 38 m 549 38 l S
+0.42 0.46 0.52 rg BT /F1 8 Tf
+1 0 0 1 46 25 Tm (FitnessKind Agent-Historie | Quelle: GitHub Actions + Gradle + Repo-Audit | 19.12.2026 \(Europe/Berlin\)) Tj ET
+1 0 0 1 489 25 Tm (Seite 2 von 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000129 00000 n 
+0000000226 00000 n 
+0000000328 00000 n 
+0000006497 00000 n 
+0000006633 00000 n 
+0000008227 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+8363
+%%EOF
