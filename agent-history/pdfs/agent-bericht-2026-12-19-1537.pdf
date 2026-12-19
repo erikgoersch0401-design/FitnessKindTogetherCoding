@@ -1,0 +1,107 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 5702 >>
+stream
+BT
+/F2 14 Tf 1 0 0 1 48 781 Tm (FitnessKind Agent-Abschlussbericht - Restpunkte 1-8 plus Homescreen) Tj
+/F2 14 Tf 1 0 0 1 48 761 Tm (\(v2.1-b11\)) Tj
+/F1 9 Tf 1 0 0 1 48 741 Tm (Erstellt: 19.12.2026, 15:37 Uhr \(MEZ\) | Quelle: Live-GitHub-Repos & CI-Builds | Status: Goal) Tj
+/F1 9 Tf 1 0 0 1 48 728 Tm (erreicht) Tj
+/F2 11 Tf 1 0 0 1 48 707 Tm (1. Uebersicht & Betroffene Repositories) Tj
+/F1 9.5 Tf 1 0 0 1 48 691 Tm (- WebToolFK \(master @ d1c4b7d\): Aufgaben 1-6 \(9c46880\) + Aufgabe 7 \(Homescreen Foto<->BitMe) Tj
+/F1 9.5 Tf 1 0 0 1 48 678 Tm (Coin-Flip, festes Popup, Studio-Auslastung-Fix, lesende Anzeige im Studio Manager\) + Aufgabe 8) Tj
+/F1 9.5 Tf 1 0 0 1 48 665 Tm (\(Neues Studio anlegen mit Vorbefuellung aus Mein Fitnessstudio\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 652 Tm (- WebToolFKWindowsApp \(main @ 72fb736, CI #50498993378 gruen\): 1:1-Sync mit WebToolFK@d1c4b7d) Tj
+/F1 9.5 Tf 1 0 0 1 48 639 Tm (per diff verifiziert) Tj
+/F1 9.5 Tf 1 0 0 1 48 626 Tm (- WebAppFKWindowsApp \(main @ 62d35c3, CI #50498996927 gruen\): 1:1-Sync mit WebToolFK@d1c4b7d) Tj
+/F1 9.5 Tf 1 0 0 1 48 613 Tm (per diff verifiziert) Tj
+/F1 9.5 Tf 1 0 0 1 48 600 Tm (- FitnessKindV6 \(master @ e3ea914, Release v2.1-b11, versionCode=11, CI #50499110176 gruen\):) Tj
+/F1 9.5 Tf 1 0 0 1 48 587 Tm (Homescreen Foto<->BitMe Coin-Flip, dialog_home_profile_display.xml, Studio-Auslastung ohne) Tj
+/F1 9.5 Tf 1 0 0 1 48 574 Tm (Ueberlappung/Doppelung, Meshy-Abgleich 10/27-10/12-10/11) Tj
+/F2 11 Tf 1 0 0 1 48 553 Tm (2. Neu umgesetzte Aufgaben 7 & 8 \(auf Basis Aufgaben 1-6\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 537 Tm (Aufgabe 7 \(Homescreen Profilbild <-> BitMe & Studio-Auslastung\): Grauer BitMe-Kreis am) Tj
+/F1 9.5 Tf 1 0 0 1 48 524 Tm (Profilbild und graues Status-Etikett \(First_Level User / INTERESSENT\) in Android) Tj
+/F1 9.5 Tf 1 0 0 1 48 511 Tm (\(fragment_home.xml, HomeFragment.kt\), WebApp & Windows Member \(webapp.html\) entfernt; Cloud-) Tj
+/F1 9.5 Tf 1 0 0 1 48 498 Tm (Status-/Level-Daten bleiben unveraendert. Live-Cloud-Sync ueber users/{uid} \(profilePicUrl,) Tj
+/F1 9.5 Tf 1 0 0 1 48 485 Tm (bitMeImageUrl, profileDisplayMode, profileDisplayModeUpdatedAt\) mit lokalem Cache und) Tj
+/F1 9.5 Tf 1 0 0 1 48 472 Tm (deutschem Fehlerbanner + Erneut versuchen. Ruhige 3D-Muenzen-Drehanimation nach links \(Erst-) Tj
+/F1 9.5 Tf 1 0 0 1 48 459 Tm (Wechsel 2,6 s, BitMe 3,6 s sichtbar, 15 s Takt; pausiert bei Popup, Scrollen, Beruehrung &) Tj
+/F1 9.5 Tf 1 0 0 1 48 446 Tm (Hintergrund; respektiert Animationen reduzieren; keine Drehung ohne BitMe\). Klick aufs) Tj
+/F1 9.5 Tf 1 0 0 1 48 433 Tm (Profilbild oeffnet grosses Popup \(Web feste Groesse min\(920px,94vw\) x min\(88vh,940px\)\) mit) Tj
+/F1 9.5 Tf 1 0 0 1 48 420 Tm (Foto + BitMe, 3 sofort gespeicherten Modi \(Mein Foto / Mein BitMe / Abwechselnd\) sowie BitMe) Tj
+/F1 9.5 Tf 1 0 0 1 48 407 Tm (bearbeiten/erstellen und Foto aendern. Studio Manager \(user-management.js\) zeigt Nutzer-) Tj
+/F1 9.5 Tf 1 0 0 1 48 394 Tm (Auswahl rein lesend ohne zweite Pflege. Studio-Auslastung ohne Ueberlappung des Live-Etiketts) Tj
+/F1 9.5 Tf 1 0 0 1 48 381 Tm (und ohne doppeltes gut besucht, mit Quelle & MEZ-Stand.) Tj
+/F1 9.5 Tf 1 0 0 1 48 368 Tm (Aufgabe 8 \(Neues Studio anlegen - Vorbefuellung aus Mein Fitnessstudio\): brand-hub.js) Tj
+/F1 9.5 Tf 1 0 0 1 48 355 Tm (\(getBrandSnapshot/isAdminUser\) & script.js \(renderStudioFormView, saveStudioFormSubmission\):) Tj
+/F1 9.5 Tf 1 0 0 1 48 342 Tm (Beim Anlegen eines neuen Studios \(nur Admins\) werden leere Felder aus) Tj
+/F1 9.5 Tf 1 0 0 1 48 329 Tm (admin_config/brand_profile vorbefuellt \(Name, Telefon, Webseite, getrennte Adresse) Tj
+/F1 9.5 Tf 1 0 0 1 48 316 Tm (street/houseNumber/zipCode/city inkl. Altdaten-Aufteilung mit bitte pruefen, Oeffnungszeiten\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 303 Tm (mit sichtbarer Markierung Aus Mein Fitnessstudio uebernommen + Quelle/MEZ-Stand und) Tj
+/F1 9.5 Tf 1 0 0 1 48 290 Tm (Hinweisbanner oben \(kein Auto-Speichern\). Eingetippte Werte werden nie ueberschrieben,) Tj
+/F1 9.5 Tf 1 0 0 1 48 277 Tm (Markierung verschwindet bei Aenderung; fehlende Felder bleiben ehrlich leer mit klickbarer) Tj
+/F1 9.5 Tf 1 0 0 1 48 264 Tm (Fehlt-noch-Liste & Knopf In Mein Fitnessstudio ergaenzen; Verwerfen fragt nach; bestehende) Tj
+/F1 9.5 Tf 1 0 0 1 48 251 Tm (Studios werden beim Oeffnen nie still umschrieben \(nur optionaler Vorschlag) Tj
+/F1 9.5 Tf 1 0 0 1 48 238 Tm (Uebernehmen/Verwerfen an leeren Feldern\).) Tj
+/F2 11 Tf 1 0 0 1 48 217 Tm (3. Verifikation & CI-Ergebnisse) Tj
+/F1 9.5 Tf 1 0 0 1 48 201 Tm (- JS-Syntax \(cloud-sync.js, user-management.js, brand-hub.js, script.js\) & HTML-Inline-Skripte) Tj
+/F1 9.5 Tf 1 0 0 1 48 188 Tm (\(webapp.html, index.html\): alle bestanden, 0 neue UI-Emojis, 0 GLBs.) Tj
+/F1 9.5 Tf 1 0 0 1 48 175 Tm (- Android Gradle lokal: :app:compileReleaseKotlin & :app:compileDebugKotlin BUILD SUCCESSFUL.) Tj
+/F1 9.5 Tf 1 0 0 1 48 162 Tm (- Android Release v2.1-b11 \(CI #50499110176 gruen\): FitnessKindV6-release-b11.apk \(95.106.185) Tj
+/F1 9.5 Tf 1 0 0 1 48 149 Tm (Bytes / 90,70 MB\), versionCode=11, previousReleaseTag=v2.1-b10, 16-KB ELF 8/8 PASS, festes) Tj
+/F1 9.5 Tf 1 0 0 1 48 136 Tm (Release-Zertifikat bb54247a...b49f \(identisch b3-b11\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 123 Tm (- Windows CI gruen: WebToolFKWindowsApp #50498993378 & WebAppFKWindowsApp #50498996927.) Tj
+/F2 11 Tf 1 0 0 1 48 102 Tm (4. Entscheidungs-Notiz) Tj
+/F1 9.5 Tf 1 0 0 1 48 86 Tm (1\) Coin-Flip-Takt & Geltungsbereich: Erst-Wechsel nach 2,6 s, BitMe 3,6 s sichtbar, danach 15) Tj
+/F1 9.5 Tf 1 0 0 1 48 73 Tm (s Ruhe-Takt. Community-Karte, Chat & Freunde behalten unveraendert ihre bisherige einheitliche) Tj
+/F1 9.5 Tf 1 0 0 1 48 60 Tm (BitMe-Groesse.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 677 >>
+stream
+BT
+/F1 9.5 Tf 1 0 0 1 48 785 Tm (2\) Studio-Vorbefuellung: Nur wirklich vorhandene Felder des Studio-Formulars werden aus) Tj
+/F1 9.5 Tf 1 0 0 1 48 772 Tm (admin_config/brand_profile vorbefuellt \(keine Parallel-Felder\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 759 Tm (3\) Meshy-Abgleich \(BITME_MESHY_ABGLEICH_2026-12-19.md\): Alle 18 aus fk.erik23@gmail.com) Tj
+/F1 9.5 Tf 1 0 0 1 48 746 Tm (exportierten Ganzkoerper-GLBs decken 10/27, 10/12 & 10/11 ab \(2 graue Koepfe auf Seite 1) Tj
+/F1 9.5 Tf 1 0 0 1 48 733 Tm (ignoriert\); direkter Live-Login auf meshy.ai ist auf dieser Remote-VM nicht eingerichtet) Tj
+/F1 9.5 Tf 1 0 0 1 48 720 Tm (\(Passwoerter werden niemals abgefragt\).) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000217 00000 n 
+0000005971 00000 n 
+0000006107 00000 n 
+0000006835 00000 n 
+0000006971 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+7020
+%%EOF
