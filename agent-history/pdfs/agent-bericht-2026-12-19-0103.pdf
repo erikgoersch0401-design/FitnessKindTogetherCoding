@@ -1,0 +1,46 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Length 1935 >> stream
+BT
+/F1 13 Tf
+42 790 Td
+(FitnessKind Agent-Historie - Direkte Windows-Installer auf GitHub Releases) Tj
+/F1 8.8 Tf
+0 -18 Td
+(Zeitpunkt: 19.12.2026, 01:03 Uhr \(MEZ\)) Tj
+0 -13.5 Td () Tj
+0 -13.5 Td (1. Ursache behoben: Warum vorher kein Installer auf GitHub sichtbar war) Tj
+0 -13.5 Td (   - Weder WebToolFKWindowsApp noch WebAppFKWindowsApp hatten bisher ein GitHub Release.) Tj
+0 -13.5 Td (   - Die Builds lagen nur als versteckte Actions-ZIP-Artefakte vor, und 'Code -> Download ZIP') Tj
+0 -13.5 Td (     laedt immer nur den Quellcode ohne gebaute .exe herunter.) Tj
+0 -13.5 Td () Tj
+0 -13.5 Td (2. Eindeutig benannte Direkt-Installer \(kein ZIP-Entpacken mehr noetig!\)) Tj
+0 -13.5 Td (   - FitnessKind Studio Manager \(WebToolFKWindowsApp main @ bbcca43, Build #50414544372\):) Tj
+0 -13.5 Td (     HIER-KLICKEN-FitnessKind-Studio-Manager-INSTALLER.exe \(406 MB, GitHub Release v1.0.0\)) Tj
+0 -13.5 Td (     https://github.com/erikgoersch0401-design/WebToolFKWindowsApp/releases/download/v1.0.0/HIER-KLICKEN-FitnessKind-Studio-Manager-INSTALLER.exe) Tj
+0 -13.5 Td (   - FitnessKind Member App \(WebAppFKWindowsApp main @ 1182ec0, Build #50413232971\):) Tj
+0 -13.5 Td (     HIER-KLICKEN-FitnessKind-Member-App-INSTALLER.exe \(406 MB, GitHub Release v1.0.0\)) Tj
+0 -13.5 Td (     https://github.com/erikgoersch0401-design/WebAppFKWindowsApp/releases/download/v1.0.0/HIER-KLICKEN-FitnessKind-Member-App-INSTALLER.exe) Tj
+0 -13.5 Td () Tj
+0 -13.5 Td (3. Dauerhafte Automatisierung & READMEs aktualisiert) Tj
+0 -13.5 Td (   - .github/workflows/build-windows-setup.yml in beiden Windows-Repos erweitert:) Tj
+0 -13.5 Td (     Bei jedem App-Push auf main baut GitHub Actions automatisch das NSIS-Setup, benennt es) Tj
+0 -13.5 Td (     eindeutig in HIER-KLICKEN-...-INSTALLER.exe um und aktualisiert Release v1.0.0 direkt.) Tj
+0 -13.5 Td (   - Beide README.md ganz oben um 1-Klick-Direktlinks & Zeitstempel \(Goal erreicht\) ergaenzt.) Tj
+ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+2298
+%%EOF
