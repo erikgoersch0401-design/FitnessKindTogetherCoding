@@ -1,0 +1,86 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 5362 >>
+stream
+0.80 0.09 0.09 rg 48 818 499 3 re f 0 0 0 rg
+BT /F2 15.5 Tf 48 790.0 Td (FitnessKind Agent-Historie | BitMe Avatar Manager v3.1.0) Tj ET
+BT /F1 9 Tf 48 767.0 Td (Datum / Uhrzeit: 19.12.2026, 12:15 Uhr \(MEZ / Europe/Berlin\) | Status: Goal erreicht) Tj ET
+BT /F1 9 Tf 48 753.5 Td (Auftrag: /goal BitMe Avatar Manager Upgrade \(Aufgabe 5b Detail-Video & Meshy-Konto fk.erik23@gmail.com\)) Tj ET
+BT /F2 11.5 Tf 48 728.0 Td (1. Auswertung Zweites Referenzvideo \(Detail\) & Buehnen-Optimierung) Tj ET
+BT /F1 9.8 Tf 48 711.0 Td (Das zweite Referenzvideo FitnessKind_BitMe_Referenz_Snapchat_Avatar_Manager_Detail.mp4) Tj ET
+BT /F1 9.8 Tf 48 697.5 Td (\(Google Drive ID 1WMGgy875V0YY8VoX4EgKJFU0atwK4n9s, 106,8 s\) wurde Bild fuer Bild) Tj ET
+BT /F1 9.8 Tf 48 684.0 Td (ausgewertet. Die Kopf-Ueberlappung aus der oberen Leiste wurde behoben: oben nur noch) Tj ET
+BT /F1 9.8 Tf 48 670.5 Td (Abbrechen links und Speichern rechts, die Zoom-Leiste liegt sauber unter der Buehne. 100 %) Tj ET
+BT /F1 9.8 Tf 48 657.0 Td (eigenstaendige FitnessKind-Assets, 0 UI-Emojis, 0 SceneView/Filament, 0 Alt-GLBs.) Tj ET
+BT /F2 11.5 Tf 48 631.5 Td (2. Alle Detail-Kategorien aus Aufgabe 5b \(1:1 Android, WebApp & Windows\)) Tj ET
+BT /F1 9.5 Tf 52 614.5 Td (- 6 klare Haupt-Reiter: Fashion, Kleiderschrank, Avatar, Selfie, Haustier, Szenerie \(+) Tj ET
+BT /F1 9.5 Tf 52 601.5 Td (  Studio Rendersystem im WebTool\) mit automatischem Zoom je Kategorie.) Tj ET
+BT /F1 9.5 Tf 52 586.5 Td (- Selfie: 8 Selfie-Posen, Kamera-Ausschnitt \(Gesicht / Oberkoerper\) und Selfie-) Tj ET
+BT /F1 9.5 Tf 52 573.5 Td (  Hintergruende getrennt waehlbar.) Tj ET
+BT /F1 9.5 Tf 52 558.5 Td (- Posen & Szenerie getrennt: Szenerien & Orte \(inkl. neuer Lounge cozy_room\),) Tj ET
+BT /F1 9.5 Tf 52 545.5 Td (  Farbverlaeufe \(inkl. gradient_sky, gradient_sunset, transparent\) sowie 9 Posen \(inkl.) Tj ET
+BT /F1 9.5 Tf 52 532.5 Td (  neuer Sitz-Pose sit auf Studio-Hocker\) unabhaengig voneinander waehlbar.) Tj ET
+BT /F1 9.5 Tf 52 517.5 Td (- Haustier: 5 eigene 3D-Look-Haustiere neben der Figur \(Hund/Welpe, Katze, Sport-Hund,) Tj ET
+BT /F1 9.5 Tf 52 504.5 Td (  Kaninchen, Papagei\) x 6 Farben, einheitliche Position & einheitliche Community-Karten-) Tj ET
+BT /F1 9.5 Tf 52 491.5 Td (  Groesse.) Tj ET
+BT /F1 9.5 Tf 52 476.5 Td (- Kamera / Gesicht & Haut / Ohren: 5 Gesichtsformen \(oval, round, square, heart, diamond\),) Tj ET
+BT /F1 9.5 Tf 52 463.5 Td (  12 eigene m1-m6/f1-f6 Archetypen, 8 Hautfarben, 4 Ohrenformen \(standard, small, large,) Tj ET
+BT /F1 9.5 Tf 52 450.5 Td (  pointed\), Hoergeraet \(L/R/L+R\), Sommersprossen, Falten.) Tj ET
+BT /F1 9.5 Tf 52 435.5 Td (- Bart, Piercings & Koerperbau: 6 Bartformen + Bartfarbe, Ohr-/Nasen-/Brauen-Piercings x 5) Tj ET
+BT /F1 9.5 Tf 52 422.5 Td (  Farben \(Silber, Gold, Rosegold, Schwarz, FK Akzent\), Brille mit/ohne Toenung sowie 5) Tj ET
+BT /F1 9.5 Tf 52 409.5 Td (  Koerperbau-Kacheln inkl. lean_fit + Groessenregler \(92-108 %\).) Tj ET
+BT /F1 9.5 Tf 52 394.5 Td (- Kompaktes 27-Key-Cloud-Schema \(face/layer/acc/selfie, <= 35 Keys Firestore Rules, 100 %) Tj ET
+BT /F1 9.5 Tf 52 381.5 Td (  verlustfreier Roundtrip Android/Web/Windows; normales Profilfoto profilePicUrl bleibt) Tj ET
+BT /F1 9.5 Tf 52 368.5 Td (  unberuehrt\).) Tj ET
+BT /F2 11.5 Tf 48 341.5 Td (3. Aufgabe 8: Meshy-Konto & Vorlagen m1-m5 / f1-f5) Tj ET
+BT /F1 9.5 Tf 52 324.5 Td (- Dokumentiert in FitnessKindV6 & WebToolFK) Tj ET
+BT /F1 9.5 Tf 52 311.5 Td (  docs/memory/BITME_ASSETS_LICENSE_2026-12-19.md: Eriks Meshy-Profil fk.erik23@gmail.com) Tj ET
+BT /F1 9.5 Tf 52 298.5 Td (  \(bestaetigt 19.12.2026, PayPal Meshy Pro 19,00 EUR am 11.10.2026; 0 Passwoerter\).) Tj ET
+BT /F1 9.5 Tf 52 283.5 Td (- Alle 10 Alt-GLBs \(m1-m5, f1-f5\) bleiben rein als Stil-Messlatte in Git-Historie) Tj ET
+BT /F1 9.5 Tf 52 270.5 Td (  \(b11d342, 9aebd03, cda73b1, f37b0b9\) & Drive-ZIPs 17.12.; 0 GLBs in Live-Apps \(kein) Tj ET
+BT /F1 9.5 Tf 52 257.5 Td (  16-KB-Fehler\).) Tj ET
+BT /F2 11.5 Tf 48 230.5 Td (4. Repositories, Commits & CI-Ergebnisse \(Stand 19.12.2026, 12:15 MEZ\)) Tj ET
+BT /F1 9.5 Tf 52 213.5 Td (- FitnessKindV6 \(master @ 0b6c04e\): Lokal Release & Debug BUILD SUCCESSFUL; CI) Tj ET
+BT /F1 9.5 Tf 52 200.5 Td (  #50480032820 GRUEN \(4m 33s\) -> Release v2.1-b6 \(versionCode 6,) Tj ET
+BT /F1 9.5 Tf 52 187.5 Td (  FitnessKindV6-release-b6.apk, 94.877.304 Bytes / 90,48 MB, APK-SHA-256) Tj ET
+BT /F1 9.5 Tf 52 174.5 Td (  e11bafe7131e6a62972d7a071b723fc60ffe14d4576ca1950a2f84938940a217, Cert-SHA-256) Tj ET
+BT /F1 9.5 Tf 52 161.5 Td (  bb54247a...b49f identisch zu b3-b5, 16-KB ELF 8/8 PASS\).) Tj ET
+BT /F1 9.5 Tf 52 146.5 Td (- WebToolFK \(master @ 2bfa1eb\): bitme-engine.js v3.1.0, index.html, webapp.html,) Tj ET
+BT /F1 9.5 Tf 52 133.5 Td (  BITME_ASSETS_LICENSE_2026-12-19.md, README.md \(27-Key Roundtrip PASS, 0 UI-Emojis\).) Tj ET
+BT /F1 9.5 Tf 52 118.5 Td (- WebToolFKWindowsApp \(main @ 2ba9bbd\): 1:1-Sync verifiziert; CI #50480027395 GRUEN.) Tj ET
+BT /F1 9.5 Tf 52 103.5 Td (- WebAppFKWindowsApp \(main @ 7f91409\): 1:1-Sync verifiziert; CI #50480029724 GRUEN.) Tj ET
+BT /F1 9.5 Tf 52 88.5 Td (- FitnessKindTogetherCoding \(main\): PDF, index.json & README.md aktualisiert + Google) Tj ET
+BT /F1 9.5 Tf 52 75.5 Td (  Drive Upload.) Tj ET
+0.45 0.48 0.55 rg BT /F1 8 Tf 48 34 Td (FitnessKind Agent-Historie | 19.12.2026 12:15 MEZ | Seite 1/1) Tj ET 0 0 0 rg
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000005733 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+5869
+%%EOF
