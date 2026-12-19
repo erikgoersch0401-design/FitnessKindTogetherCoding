@@ -1,0 +1,303 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 6 0 R 8 0 R 10 0 R ] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 6377 >>
+stream
+0.11 0.14 0.20 rg
+0 746 595 96 re f
+0.86 0.19 0.22 rg
+0 742 595 4 re f
+1 1 1 rg
+BT /F2 16 Tf
+1 0 0 1 46 798 Tm (FitnessKind Abschlussbericht: BitMe Neu, Rendersystem & 16-KB Fix) Tj ET
+0.85 0.88 0.93 rg
+BT /F1 9.5 Tf
+1 0 0 1 46 776 Tm (Erstellt am 19.12.2026 um 03:46 Uhr \(MEZ\) | Alle 5 Repositories gepusht | 16-KB 8/8 PASS | Audit 4/5) Tj ET
+0.94 0.95 0.97 rg
+46 704 503 20 re f
+0.86 0.19 0.22 rg
+46 704 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 710 Tm (1. Ziel & Gesamtstatus \(Goal erreicht - 19.12.2026, 03:46 Uhr MEZ\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 692 Tm (- Vollstaendige Umsetzung von '/goal BitMe neu: manueller Editor, Rendersystem, 16-KB-Fehler) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 679 Tm (  endgueltig raus' sowie Pruefung & Freischaltung des APK-Downloads ohne USB-Debugging) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 666 Tm (  ueber alle 5 FitnessKind-Repositories.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 650 Tm (- Alle bestehenden Module \(Community, Chat, Profilbilder, Ticket Management, Bezahlung,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 637 Tm (  Studio-Dashboard, Mein Fitnessstudio, Cloud-Sync, accountStatus-Regel\) blieben 100 %) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 624 Tm (  unberuehrt und funktionsfaehig.) Tj ET
+0.94 0.95 0.97 rg
+46 584 503 20 re f
+0.86 0.19 0.22 rg
+46 584 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 590 Tm (2. Aufgabe 1: Alt-BitMe Sicherung ausserhalb der App & Inventar) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 572 Tm (- Vollstaendiges Inventar erstellt: 11 .glb-Dateien in Android \(446,05 MB gesamt: 10x) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 559 Tm (  BitME_Standard_F1..F5/M1..M5 + Anatomic_3D_Modell_for_TP.glb; plus je 10 Kopien in) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 546 Tm (  WebToolFK, WebToolFKWindowsApp, WebAppFKWindowsApp\), 5 Alt-Kotlin-Activities/Klassen, 5) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 533 Tm (  Alt-Layouts, 64 Alt-BitMe-XML-Drawables.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 517 Tm (- Externe Sicherung erstellt & in Eriks Google-Drive-Ordner) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 504 Tm (  \(1v0GTrlDL7IlYPs70mTGbwjk35cBqLTDz\) hochgeladen: bitme-legacy-sources-2026-12-19.tar.gz) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 491 Tm (  \(33.436 Bytes, Drive-ID: 1vm7Yv6gDTqJIpQwC8nEiDo0J9N0Ht-qW\) und) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 478 Tm (  BITME_LEGACY_BACKUP_2026-12-19.md \(Drive-ID: 1luGtSLNYtiz3pl181Y3zlNCX198wse9G\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 462 Tm (- Dauerhafte Git-Rollback-Referenz dokumentiert \(FitnessKindV6 @ b11d342, WebToolFK @) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 449 Tm (  9aebd03\). Erst nach bestaetigter Sicherung wurden alle Alt-Dateien und 446 MB .glb-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 436 Tm (  Binaerdateien sauber entfernt.) Tj ET
+0.94 0.95 0.97 rg
+46 396 503 20 re f
+0.86 0.19 0.22 rg
+46 396 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 402 Tm (3. Aufgaben 2-4: Neuer BitMe-Editor & Prompt-Rendersystem \(PNG & GIF89a\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 384 Tm (- WebToolFK \(app/bitme-engine.js, cloud-sync.js, android-content-editor.js, webapp.html\):) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 371 Tm (  100 % eigenstaendige, rechtefreie FitnessKind-Vektor-Engine \(kein Bitmoji-/Snapchat-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 358 Tm (  Klon, Lizenz dokumentiert, 0 UI-Emojis\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 342 Tm (- Vollstaendiger manueller Editor in WebTool Inhalt-Editor \('BitMe Editor & Rendersystem'\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 329 Tm (  sowie fuer Mitglieder in Member WebApp, Windows Member App und Android App) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 316 Tm (  \(BitMeEditorActivity.kt + BitMeRenderer.kt\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 300 Tm (- Kategorien: Haare \(Stile & Farben\), Hautton, Augen, Mund, Bart, Accessoires) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 287 Tm (  hinzufuegen/entfernen \(Brille gelb/schwarz/weitere mit & ohne Toenung, Uhr) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 274 Tm (  links/rechts/beidseitig, Rucksack mit/ohne, Kopfbedeckung\), Kleidung) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 261 Tm (  \(Oberteil/Hose/Schuhe/Farben + Studio-/Fitness-Outfits\), Hintergrund \(transparent oder) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 248 Tm (  waehlbar\), Live-Vorschau \(1:1, Handy 9:16, Community-Karte\), Rueckgaengig, Zufall,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 235 Tm (  Zuruecksetzen, Speichern, Abbrechen mit Warnung bei ungespeicherten Aenderungen.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 219 Tm (- Prompt-Rendersystem: Strukturierter Deutsch/Englisch-Parser wandelt Freitext-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 206 Tm (  Beschreibungen direkt in echte PNG- \(512x512\) oder animierte GIF89a-Dateien \(Pure-JS-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 193 Tm (  Encoder\) um, speichert Versionierung + Quelle/Zeitstempel \(Europe/Berlin\) in der Cloud.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 180 Tm (  Optionaler KI-Anbieter-Assistent speichert maskierte Einstellungen ehrlich als 'Bereit,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 167 Tm (  Live-Verbindung braucht Einrichtung' \(kein Fake-Render, keine Keys im Repo\).) Tj ET
+0.94 0.95 0.97 rg
+46 127 503 20 re f
+0.86 0.19 0.22 rg
+46 127 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 133 Tm (4. Aufgabe 5: Einheitliche Cloud-Anzeige, Profilfoto-Schutz & Security Rules) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 115 Tm (- Cloud-Struktur pro Mitglied unter users/{uid}: bitMeProfile, bitMeImageUrl,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 102 Tm (  bitMeImagePath, useBitMeAvatar, bitMeUpdatedAt. Gerenderte Dateien liegen in Storage) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 89 Tm (  unter bitme_renders/{uid}/ und bitme_templates/.) Tj ET
+0.82 0.84 0.88 RG 0.5 w
+46 38 m 549 38 l S
+0.42 0.46 0.52 rg BT /F1 8 Tf
+1 0 0 1 46 25 Tm (FitnessKind Agent-Historie | Quelle: GitHub + lokaler Build/16-KB-Test | 19.12.2026 \(Europe/Berlin\)) Tj ET
+1 0 0 1 489 25 Tm (Seite 1 von 3) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 6766 >>
+stream
+0.11 0.14 0.20 rg
+0 806 595 36 re f
+1 1 1 rg BT /F2 9.5 Tf
+1 0 0 1 46 819 Tm (FitnessKind Abschlussbericht: BitMe Neu, Rendersystem & 16-KB Fix) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 784 Tm (- Einheitliche Darstellung ueber Community-Karte \(120px Kreis-Marker\), Profil, Freunde,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 771 Tm (  Home-Avatar und Chat. Das normale Profilfoto \(profilePicUrl\) wird NIEMALS) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 758 Tm (  ueberschrieben; beim Loeschen des BitMe erscheint sofort wieder das Originalfoto.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 742 Tm (- Security Rules: storage.rules um bitme_renders/{userId}/{fileName} \(Owner-Write,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 729 Tm (  PNG/GIF/WebP <10 MB\) und bitme_templates/{fileName} erweitert. firestore.rules) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 716 Tm (  \(WebToolFK & FitnessKindV6 byte-identisch\) gehaertet und unabhaengig auditiert: Audit-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 703 Tm (  Score 4/5 \(0 Critical, 0 Major, 0 Moderate\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 687 Tm (- WICHTIG fuer Firebase Console: storage.rules gehoert unter Firebase Console -> Storage ->) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 674 Tm (  Regeln \(NICHT Firestore!\), firestore.rules unter Firestore Database -> Regeln.) Tj ET
+0.94 0.95 0.97 rg
+46 634 503 20 re f
+0.86 0.19 0.22 rg
+46 634 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 640 Tm (5. Aufgabe 6: 16-KB-Fehler endgueltig behoben \(Android APK verifiziert\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 622 Tm (- SceneView 0.10.0, Filament 1.51.0 \(filament-android, gltfio-android, filament-utils-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 609 Tm (  android\) und alle 11 Alt-.glb-Dateien vollstaendig aus app/build.gradle.kts und Assets) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 596 Tm (  entfernt; jniLibs.useLegacyPackaging = false gesetzt; versionCode = 2, versionName =) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 583 Tm (  'Beta / 2.0 / BitMe-16KB'.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 567 Tm (- Realer Gradle-Build \(:app:assembleDebug\) erfolgreich \(19.12.2026, 03:40 Uhr MEZ\). APK-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 554 Tm (  Groesse sank von ~560 MB auf 114 MB \(-446 MB eingespart\); 0 Filament-, 0 SceneView-, 0) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 541 Tm (  .glb-Eintraege im APK.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 525 Tm (- Reale 16-KB-ELF-Pruefung \(readelf -lW auf alle 8 verbliebenen .so-Dateien: arm64-v8a,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 512 Tm (  armeabi-v7a, x86_64, x86\): 8/8 PASS mit LOAD Align = 0x4000 \(16.384 Bytes\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 496 Tm (- Reale zipalign-Pruefung \(/opt/android-sdk/build-tools/35.0.0/zipalign -c -P 16 -v 4 app-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 483 Tm (  debug.apk\): 'Verification succesful' - alle 8 .so-Dateien unkomprimiert auf exakten) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 470 Tm (  16-KB-Offsets.) Tj ET
+0.94 0.95 0.97 rg
+46 430 503 20 re f
+0.86 0.19 0.22 rg
+46 430 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 436 Tm (6. App-Download ohne USB-Debugging & Android Studio \(Ehrlicher Status\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 418 Tm (- AndroidManifest.xml enthaelt jetzt REQUEST_INSTALL_PACKAGES; AppUpdateHelper.kt prueft) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 405 Tm (  automatisch GitHub Releases) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 392 Tm (  \(api.github.com/repos/erikgoersch0401-design/FitnessKindV6/releases/latest\) als) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 379 Tm (  Fallback, wenn in Firestore kein neueres APK hinterlegt ist; GitHub-Actions-Workflow) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 366 Tm (  .github/workflows/build-android-apk.yml baut und prueft die APK automatisch.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 350 Tm (- GitHub Actions CI \(#50433382187\) erfolgreich in 3m45s: Release v2.0.0-16kb LIVE mit) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 337 Tm (  FitnessKindV6-latest-16kb.apk \(118,63 MB, 16-KB-geprueft, SHA256 7b8768e7698b3fcc...\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 321 Tm (- Wichtiger Android-Signatur-Hinweis: Die aktuell per USB-Debugging auf dem Handy) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 308 Tm (  installierte Alt-App \(versionCode 1\) wurde mit dem lokalen PC-debug.keystore signiert) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 295 Tm (  und hatte noch kein REQUEST_INSTALL_PACKAGES. Ein direktes Drueberinstallieren lehnt) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 282 Tm (  Android wegen unterschiedlicher Signatur ab.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 266 Tm (- Loesung 100 % ohne USB-Debugging & ohne PC: \(1\) Alte App einmal auf dem Handy) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 253 Tm (  deinstallieren \(alle Nutzer- und Studiodaten liegen sicher in der Cloud\). \(2\) Direktlink) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 240 Tm (  auf dem Handy oeffnen:) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 227 Tm (  https://github.com/erikgoersch0401-design/FitnessKindV6/releases/latest ->) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 214 Tm (  FitnessKindV6-latest-16kb.apk herunterladen & installieren. Ab v2.0 funktionieren In-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 201 Tm (  App-Update-Pruefung & Download direkt aus der App.) Tj ET
+0.94 0.95 0.97 rg
+46 161 503 20 re f
+0.86 0.19 0.22 rg
+46 161 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 167 Tm (7. Betroffene Repositories, Commits & CI-Builds \(alle gepusht\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 149 Tm (- WebToolFK \(master @ 6376733\): BitMe-Engine, Prompt-Renderer PNG/GIF89a, Inhalt-Editor,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 136 Tm (  Member WebApp, Alt-GLBs entfernt, storage.rules & firestore.rules \(Audit 4/5\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 120 Tm (- FitnessKindV6 \(master @ 56b79ef + CI-Fix eefaec6\): Nativer BitMeEditor + BitMeRenderer,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 107 Tm (  Cloud-Sync, SceneView/Filament & 446 MB Alt-GLBs entfernt, 16-KB 8/8 PASS,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 94 Tm (  AppUpdateHelper GitHub-Fallback & build-android-apk.yml.) Tj ET
+0.82 0.84 0.88 RG 0.5 w
+46 38 m 549 38 l S
+0.42 0.46 0.52 rg BT /F1 8 Tf
+1 0 0 1 46 25 Tm (FitnessKind Agent-Historie | Quelle: GitHub + lokaler Build/16-KB-Test | 19.12.2026 \(Europe/Berlin\)) Tj ET
+1 0 0 1 489 25 Tm (Seite 2 von 3) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 1173 >>
+stream
+0.11 0.14 0.20 rg
+0 806 595 36 re f
+1 1 1 rg BT /F2 9.5 Tf
+1 0 0 1 46 819 Tm (FitnessKind Abschlussbericht: BitMe Neu, Rendersystem & 16-KB Fix) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 784 Tm (- WebToolFKWindowsApp \(main @ b207b84\): 1:1 Sync WebToolFK + Alt-GLBs entfernt; CI Build) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 771 Tm (  Windows Setup \(#50433225977\) erfolgreich.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 755 Tm (- WebAppFKWindowsApp \(main @ 6843c98\): 1:1 Sync WebToolFK + sync-from-webtool.js erweitert +) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 742 Tm (  Alt-GLBs entfernt; CI Build Windows Setup \(#50433232253\) erfolgreich.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 726 Tm (- FitnessKindTogetherCoding \(main\): Agent-Historie PDF, index.json & README.md aktualisiert) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 713 Tm (  und in Google Drive archiviert.) Tj ET
+0.82 0.84 0.88 RG 0.5 w
+46 38 m 549 38 l S
+0.42 0.46 0.52 rg BT /F1 8 Tf
+1 0 0 1 46 25 Tm (FitnessKind Agent-Historie | Quelle: GitHub + lokaler Build/16-KB-Test | 19.12.2026 \(Europe/Berlin\)) Tj ET
+1 0 0 1 489 25 Tm (Seite 3 von 3) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000136 00000 n 
+0000000233 00000 n 
+0000000335 00000 n 
+0000006763 00000 n 
+0000006899 00000 n 
+0000013716 00000 n 
+0000013852 00000 n 
+0000015076 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+15213
+%%EOF
