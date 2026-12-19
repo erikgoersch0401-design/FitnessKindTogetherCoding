@@ -1,6 +1,44 @@
 {
-  "updatedAt": "2026-12-19T13:50:07+01:00",
+  "updatedAt": "2026-12-19T14:49:35+01:00",
   "entries": [
+    {
+      "id": "session-2026-12-19-1449-restpunkte-14uhr-v21-b10",
+      "title": "Restpunkte 1-6 geschlossen: Adressen, Webseite-Erkennung, Rechtstexte, Karten in Mein Fitnessstudio, Meshy-Abgleich & App-Updater (v2.1-b10)",
+      "source": "github_report",
+      "createdAt": "2026-12-19T14:49:35+01:00",
+      "createdAtIso": "2026-12-19T14:49:35+01:00",
+      "createdAtFormatted": "19.12.2026, 14:49 Uhr (MEZ)",
+      "summary": "Alle 6 Restpunkte aus dem 14-Uhr-Prompt geschlossen: (1) Adressen ueberall getrennt inkl. Briefkopf, Payments live aus brand_profile (0 Hardcode) & Studio-Formular; (2) websiteDomainUrl + window.CLOUD_STUDIOS verdrahtet, Erik-Regel, sourceUrl + MEZ & legalFormCustom; (3) formatLiveLegal repariert, einheitliche Rechtstext-Keys (teilnahmebedingungen, preisliste_hinweise), webseite.html Footer-Links live an Cloud (0 Hardcode), Pre-Login-Read strikt nur brand_profile & legal_texts; (4) Karten & API in Mein Fitnessstudio eingebettet, strenges Admin-Gate, Pflichtschritt Beschraenkung, harter Google-Maps-Key aus Android entfernt & JoinActivity auf C.Map umgestellt, kein Klartext-Key-Cache; (5) BitMe Meshy-Abgleich-Tabelle (18 Drive-GLBs), totes .bitme-glb-viewer-CSS entfernt, 0 GLBs; (6) App-Updater mit echtem SigningInfo-Vergleich, Signaturwechsel-Warnung vor Download, No-Cache & Multi-Release-Fallback. firestore.rules Re-Audit Score 4/5 (ohne Anonymous-Auth). Alle 3 CI-Builds gruen: Android v2.1-b10 (#50494508570), WebToolFKWindowsApp (#50494502480), WebAppFKWindowsApp (#50494505369).",
+      "repos": [
+        "FitnessKindV6 (master @ 0ddc8ca)",
+        "WebToolFK (master @ 9c46880)",
+        "WebToolFKWindowsApp (main @ 4f30e41)",
+        "WebAppFKWindowsApp (main @ e897bf9)"
+      ],
+      "commits": [
+        "FitnessKindV6@0ddc8ca",
+        "WebToolFK@9c46880",
+        "WebToolFKWindowsApp@4f30e41",
+        "WebAppFKWindowsApp@e897bf9"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-19-1449.pdf",
+      "pdfPath": "agent-history/pdfs/agent-bericht-2026-12-19-1449.pdf",
+      "pdfSizeBytes": 8179,
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "19.12.2026, 14:00 Uhr (MEZ)",
+          "text": "Restpunkte 1-6 schliessen (aktualisiert nach GitHub-Auslesung 19.12.2026, 14 Uhr): Adressen ueberall getrennt, Webseite/Editor-Erkennung, Rechtstexte & Pre-Login, Karten & API in Mein Fitnessstudio + Admin-Gate/Auth/Rules/Maps-Key, BitMe Meshy-Abgleich-Tabelle & CSS-Bereinigung, Android App-Updater Restpunkte."
+        },
+        {
+          "role": "agent",
+          "author": "Antigravity",
+          "timestamp": "19.12.2026, 14:49 Uhr (MEZ)",
+          "text": "Goal erreicht in allen 5 Repositories. WebToolFK@9c46880, WebToolFKWindowsApp@4f30e41 (CI #50494502480 gruen), WebAppFKWindowsApp@e897bf9 (CI #50494505369 gruen), FitnessKindV6@0ddc8ca (Release v2.1-b10, versionCode=10, CI #50494508570 gruen, 16-KB 8/8 PASS, feste Release-Signatur identisch b3-b10). firestore.rules Re-Audit Score 4/5 (0 kritisch/gross). Sicherheitshinweis: alten Google-Maps-Key in Google Cloud Console rotieren/einschraenken."
+        }
+      ]
+    },
     {
       "id": "session-2026-12-19-1350-map-api-key-updater-bitme-meshy",
       "title": "Karten-API-Key (CARTO Einstellungen & Live-Test), Android-Updater-Haertung & BitMe Meshy-Abgleich (Release v2.1-b9)",

@@ -1,0 +1,114 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 5909 >>
+stream
+BT
+/F2 14 Tf 1 0 0 1 48 781 Tm (FitnessKind Agent-Abschlussbericht - Restpunkte 1-6 \(14-Uhr-Stand\)) Tj
+/F1 9 Tf 1 0 0 1 48 761 Tm (Erstellt: 19.12.2026, 14:49 Uhr \(MEZ\) | Quelle: Live-GitHub-Repos & CI-Builds | Status: Goal) Tj
+/F1 9 Tf 1 0 0 1 48 748 Tm (erreicht) Tj
+/F2 11 Tf 1 0 0 1 48 727 Tm (1. Uebersicht & Betroffene Repositories) Tj
+/F1 9.5 Tf 1 0 0 1 48 711 Tm (- WebToolFK \(master @ 9c46880\): Adressen, Webseite-Erkennung, Rechtstexte, Karten & API in) Tj
+/F1 9.5 Tf 1 0 0 1 48 698 Tm (Mein Fitnessstudio, Meshy-Abgleich, firestore.rules \(Audit 4/5\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 685 Tm (- WebToolFKWindowsApp \(main @ 4f30e41, CI #50494502480 gruen\): 1:1-Sync mit WebToolFK@9c46880) Tj
+/F1 9.5 Tf 1 0 0 1 48 672 Tm (\(11 Renderer-Dateien per diff verifiziert\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 659 Tm (- WebAppFKWindowsApp \(main @ e897bf9, CI #50494505369 gruen\): 1:1-Sync mit WebToolFK@9c46880) Tj
+/F1 9.5 Tf 1 0 0 1 48 646 Tm (\(cloud-sync, webapp-studios-map, webapp.html, webseite.html\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 633 Tm (- FitnessKindV6 \(master @ 0ddc8ca, Release v2.1-b10, versionCode=10, CI #50494508570 gruen\):) Tj
+/F1 9.5 Tf 1 0 0 1 48 620 Tm (AppUpdater Cert/UX/No-Cache/Fallback, Google-Maps-Key entfernt & JoinActivity auf C.Map, kein) Tj
+/F1 9.5 Tf 1 0 0 1 48 607 Tm (Klartext-Key-Cache, Meshy-Abgleich, firestore.rules 1:1) Tj
+/F2 11 Tf 1 0 0 1 48 586 Tm (2. Erledigte Aufgaben \(1-6\)) Tj
+/F1 9.5 Tf 1 0 0 1 48 570 Tm (Aufgabe 1 \(Adressen ueberall getrennt\): studiomanager-extensions.js \(Briefkopf) Tj
+/F1 9.5 Tf 1 0 0 1 48 557 Tm (street/houseNumber/zipCode/city + Altdaten-Heilung\), payments-module.js \(hardcodierte) Tj
+/F1 9.5 Tf 1 0 0 1 48 544 Tm (Hauptstrasse 1 entfernt, live aus admin_config/brand_profile\), script.js & cloud-sync.js) Tj
+/F1 9.5 Tf 1 0 0 1 48 531 Tm (\(Studio-Formular speichert/mappt getrennte Adressfelder + website + window.CLOUD_STUDIOS\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 518 Tm (Aufgabe 2 \(Webseite/Editor-Erkennung\): Echtes Feld websiteDomainUrl im Webseite-Editor) Tj
+/F1 9.5 Tf 1 0 0 1 48 505 Tm (\(website-builder.js, script.js, webtool_config/webseite\), tote localStorage-Keys in brand-) Tj
+/F1 9.5 Tf 1 0 0 1 48 492 Tm (hub.js entfernt, window.CLOUD_STUDIOS verdrahtet, Erik-Regel \(gefuelltes Feld = Vorschlag) Tj
+/F1 9.5 Tf 1 0 0 1 48 479 Tm (komplett weg\), volle sourceUrl + MEZ-Zeitstempel & legalFormCustom-Vorschlag.) Tj
+/F1 9.5 Tf 1 0 0 1 48 466 Tm (Aufgabe 3 \(Rechtstexte & Pre-Login\): formatLiveLegal in webapp.html repariert \({available,) Tj
+/F1 9.5 Tf 1 0 0 1 48 453 Tm (text}\), einheitliche Manager-Keys \(teilnahmebedingungen, preisliste_hinweise\) mit Legacy-) Tj
+/F1 9.5 Tf 1 0 0 1 48 440 Tm (Alias-Normalisierung in WebApp & Android, alle 7 Footer-Links in webseite.html live an) Tj
+/F1 9.5 Tf 1 0 0 1 48 427 Tm (admin_config/legal_texts \(0 Hardcode\), Pre-Login-Read in firestore.rules strikt nur auf) Tj
+/F1 9.5 Tf 1 0 0 1 48 414 Tm (brand_profile & legal_texts.) Tj
+/F1 9.5 Tf 1 0 0 1 48 401 Tm (Aufgabe 4 \(Karten & API, Admin-Gate & Sicherheit\): Vollstaendiger Abschnitt 6. Karten und API) Tj
+/F1 9.5 Tf 1 0 0 1 48 388 Tm (direkt in Mein Fitnessstudio eingebettet \(Einstellungen -> Karten & API = direkte) Tj
+/F1 9.5 Tf 1 0 0 1 48 375 Tm (Weiterleitung\), strenges Admin-Gate ohne !user/!actor-Fallback, gefuehrter Pflichtschritt) Tj
+/F1 9.5 Tf 1 0 0 1 48 362 Tm (Anbieter-Beschraenkung, kein Klartext-mapApiKey-Cache in Android-SharedPreferences, harter) Tj
+/F1 9.5 Tf 1 0 0 1 48 349 Tm (Google-Maps-Key aus AndroidManifest.xml entfernt & JoinActivity.kt auf CommunityMapCanvasView) Tj
+/F1 9.5 Tf 1 0 0 1 48 336 Tm (\(CARTO\) umgestellt.) Tj
+/F1 9.5 Tf 1 0 0 1 48 323 Tm (Aufgabe 5 \(BitMe Meshy-Abgleich & CSS\): Konkrete Abgleich-Tabelle aller 18 aus Meshy) Tj
+/F1 9.5 Tf 1 0 0 1 48 310 Tm (\(fk.erik23@gmail.com\) nach Google Drive \(1az00CTKsZZBQmJAchmFTRiaiWa3RTc3C\) exportierten GLB-) Tj
+/F1 9.5 Tf 1 0 0 1 48 297 Tm (Modelle \(docs/memory/BITME_MESHY_ABGLEICH_2026-12-19.md\), totes .bitme-glb-viewer-CSS in) Tj
+/F1 9.5 Tf 1 0 0 1 48 284 Tm (webapp.html entfernt, 0 GLBs in allen Apps.) Tj
+/F1 9.5 Tf 1 0 0 1 48 271 Tm (Aufgabe 6 \(Android App-Updater\): Echter PackageManager/SigningInfo-Zertifikatsvergleich vor) Tj
+/F1 9.5 Tf 1 0 0 1 48 258 Tm (Installer-Start & im Status-Label, Vor-Download-Warnung mit Bestaetigung bei Signaturwechsel) Tj
+/F1 9.5 Tf 1 0 0 1 48 245 Tm (\(Link sichern/Browser -> Deinstallieren -> Release-APK installieren -> neu anmelden\), kein) Tj
+/F1 9.5 Tf 1 0 0 1 48 232 Tm (falscher Signaturfehler bei Nutzer-Abbruch, explizites No-Cache-HTTP, Multi-Release-Scan \(8) Tj
+/F1 9.5 Tf 1 0 0 1 48 219 Tm (Releases\) + release-meta.json Direkt-Fallback, sichtbare Firestore-Fehler & deutsche) Tj
+/F1 9.5 Tf 1 0 0 1 48 206 Tm (Was/Warum/Naechster-Schritt-Fehler.) Tj
+/F2 11 Tf 1 0 0 1 48 185 Tm (3. Verifikation, CI-Builds & Security-Audit) Tj
+/F1 9.5 Tf 1 0 0 1 48 169 Tm (- JS-Syntax \(8 Dateien\) + HTML-Inline-Skripte \(index.html, webapp.html, webseite.html\): alle) Tj
+/F1 9.5 Tf 1 0 0 1 48 156 Tm (bestanden, 0 neue UI-Emojis, 0 GLB/Keystore-Dateien.) Tj
+/F1 9.5 Tf 1 0 0 1 48 143 Tm (- Firestore Security Rules Re-Audit \(firebase-rules-auditor\): Score 4/5 \(deployable\), 0) Tj
+/F1 9.5 Tf 1 0 0 1 48 130 Tm (kritische & 0 grosse Befunde; Anonymous Auth komplett entfernt.) Tj
+/F1 9.5 Tf 1 0 0 1 48 117 Tm (- Android Gradle lokal: :app:compileReleaseKotlin & :app:compileDebugKotlin BUILD SUCCESSFUL.) Tj
+/F1 9.5 Tf 1 0 0 1 48 104 Tm (- Android Release v2.1-b10 \(CI #50494508570 gruen\): FitnessKindV6-release-b10.apk \(95.069.713) Tj
+/F1 9.5 Tf 1 0 0 1 48 91 Tm (Bytes / 90,67 MB\), versionCode=10, previousReleaseTag=v2.1-b9, 16-KB ELF 8/8 PASS, festes) Tj
+/F1 9.5 Tf 1 0 0 1 48 78 Tm (Release-Zertifikat bb54247a...b49f \(identisch b3-b10\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 65 Tm (- Windows CI gruen: WebToolFKWindowsApp #50494502480 & WebAppFKWindowsApp #50494505369.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 1384 >>
+stream
+BT
+/F2 11 Tf 1 0 0 1 48 785 Tm (4. Entscheidungs-Notiz & Sicherheitshinweise fuer Erik) Tj
+/F1 9.5 Tf 1 0 0 1 48 769 Tm (1\) Auth/Rules-Rollout \(fitnessapp-c2e81\): Live-Projekt hat identitytoolkit.googleapis.com noch) Tj
+/F1 9.5 Tf 1 0 0 1 48 756 Tm (nicht aktiv. Gehaertete firestore.rules \(Score 4/5, ohne Anonymous-Auth, Pre-Login nur) Tj
+/F1 9.5 Tf 1 0 0 1 48 743 Tm (brand_profile & legal_texts\) liegen 1:1 in Git bereit; erst nach Aktivierung von Firebase) Tj
+/F1 9.5 Tf 1 0 0 1 48 730 Tm (E-Mail/Passwort-Auth und Client-Rollout live schalten.) Tj
+/F1 9.5 Tf 1 0 0 1 48 717 Tm (2\) Google-Maps-API-Key Rotation: Der frueher in AndroidManifest.xml gespeicherte Google-Maps-) Tj
+/F1 9.5 Tf 1 0 0 1 48 704 Tm (API-Key lag in der oeffentlichen Git-Historie und ist jetzt aus dem Code entfernt. Bitte) Tj
+/F1 9.5 Tf 1 0 0 1 48 691 Tm (diesen alten Key in der Google Cloud Console rotieren/deaktivieren bzw. auf App/Referrer) Tj
+/F1 9.5 Tf 1 0 0 1 48 678 Tm (einschraenken \(Key wird hier bewusst nicht wiederholt\).) Tj
+/F1 9.5 Tf 1 0 0 1 48 665 Tm (3\) Meshy Web-Galerie: Auf dieser Remote-VM existiert kein eingeloggter interaktiver Browser) Tj
+/F1 9.5 Tf 1 0 0 1 48 652 Tm (\(Passwort wird niemals angefordert\). Abgleich erfolgte ehrlich ueber alle 18 exportierten) Tj
+/F1 9.5 Tf 1 0 0 1 48 639 Tm (Meshy-GLBs im Google-Drive-Ordner 1az00CTKsZZBQmJAchmFTRiaiWa3RTc3C.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000217 00000 n 
+0000006178 00000 n 
+0000006314 00000 n 
+0000007750 00000 n 
+0000007886 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+7935
+%%EOF
