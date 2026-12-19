@@ -1,6 +1,70 @@
 {
-  "updatedAt": "2026-12-19T17:32:00+01:00",
+  "updatedAt": "2026-12-19T19:10:00+01:00",
   "entries": [
+    {
+      "id": "session-2026-12-19-1910-bitme-cloud-generierung-v21-b14",
+      "title": "BitMe Cloud-Generierung (API-Vertrag v1.0.0, Audit 4/5 & 5/5 + Emulator 3/3, Cloud Run Worker europe-west3, WebApp/Studio Manager/Android/Windows, v2.1-b14)",
+      "source": "github_report",
+      "status": "partial",
+      "statusLabel": "Teilweise erledigt",
+      "completedTasks": 5,
+      "totalTasks": 8,
+      "completedChecklist": 10,
+      "totalChecklist": 14,
+      "openItems": [
+        "Erik legt MESHY_API_KEY (oder TRIPO_API_KEY) im Google Cloud Secret Manager (fitnessapp-c2e81) an und bindet ihn an fitnesskind-bitme-3d-worker (hasMotorASecret aktuell false).",
+        "Interner Admin-End-to-End-Test mit Test-Credits gegen Motor A (Meshy/Tripo3D), waehrend System fuer Mitglieder deaktiviert bleibt.",
+        "Eriks physischer Geraete-Live-Test mit Android v2.1-b14 & Windows-Installern; erst danach Freischaltung fuer aktive Mitglieder im Studio Manager."
+      ],
+      "createdAt": "2026-12-19T19:10:00+01:00",
+      "createdAtIso": "2026-12-19T19:10:00+01:00",
+      "createdAtFormatted": "19.12.2026, 19:10 Uhr (MEZ)",
+      "summary": "Teilweise erledigt (5 von 8 Aufgaben, 10 von 14 Abnahme-Punkten): Vollstaendige 1-Klick Foto-zu-3D-BitMe Cloud-Pipeline auf Basis des verbindlichen API-Vertrags v1.0.0 (WebToolFK & FitnessKindV6) gebaut, geprueft und deployt. Sicherheitsregeln ueber 4 unabhaengige Audit-Runden gehaertet (firestore.rules 4/5, storage.rules 5/5, 0 kritisch/gross/mittel), im Firebase Emulator bestanden (3/3 PASS) und live deployt (Firestore 8a3f6e97, Storage 4eaf86a2) inkl. 24h-GCS-Lifecycle auf bitme_selfie_inputs/ und getrennter public_config/bitme_generator (System strikt Deaktiviert: enabled=false). Asynchroner Cloud Run Worker in europe-west3 live (https://fitnesskind-bitme-3d-worker-528142173067.europe-west3.run.app) mit Cloud Pub/Sub Push Queue (bitme-generation-jobs), 7/7 Worker-Tests PASS, realem GLB-Sprite-Render-Test PASS, Live-Health 200 / Unauth 401 / CORS PASS. WebApp Member-Tab Foto zu 3D, Studio Manager Admin-Panel (ohne Klartext-Keys), Android BitMeGeneratorClient + Job-Wiederaufnahme (v2.1-b14, 16-KB PASS, feste Signatur b3-b14) und 1:1 Windows-Sync (CI gruen, 0 GLB/STL ueber alle 5 Repos). Offen (durch Erik): Secret Manager Key anlegen, interner Admin-E2E-Test mit Test-Credits, Geraete-Live-Test vor Mitglieder-Freischaltung.",
+      "repos": [
+        "FitnessKindV6 (master @ 27e8c01, Release v2.1-b14, CI #50520967389)",
+        "WebToolFK (master @ c5cdc92)",
+        "WebToolFKWindowsApp (main @ 9b0d2ed, Windows CI #50520971362)",
+        "WebAppFKWindowsApp (main @ dc542eb, Windows CI #50520975441)",
+        "FitnessKindTogetherCoding (main @ this commit)"
+      ],
+      "commits": [
+        "FitnessKindV6@27e8c01",
+        "WebToolFK@c5cdc92",
+        "WebToolFKWindowsApp@9b0d2ed",
+        "WebAppFKWindowsApp@dc542eb",
+        "FitnessKindTogetherCoding@main"
+      ],
+      "releaseTag": "v2.1-b14",
+      "releaseVersionCode": 14,
+      "pdfFilename": "agent-bericht-2026-12-19-1910.pdf",
+      "pdfFile": "pdfs/agent-bericht-2026-12-19-1910.pdf",
+      "pdfPath": "agent-history/pdfs/agent-bericht-2026-12-19-1910.pdf",
+      "pdfSizeBytes": 668220,
+      "pdfPages": 8,
+      "driveFolderId": "1h7w1YD4zDSbQma-yghqtHt7U7JIAHKSl",
+      "driveFileIds": {
+        "agentBerichte": "1dxe3tAE5iwiPAeR3nYv5Z2UvkI7QjLxO",
+        "pdfHistorie": "1EDCq7dEoThhz58jCTC-HYlMoCJquXXgf"
+      },
+      "driveFolders": [
+        "1h7w1YD4zDSbQma-yghqtHt7U7JIAHKSl",
+        "1tyd4xCvr9fkLedVh9KIbMdL8qf4vDbcg"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "19.12.2026, 18:14 Uhr (MEZ)",
+          "text": "Proceed mit Prompt-PDF antigravity-prompt-bitme-cloud-generierung-19-dezember.pdf: Motor A zuerst (Secret Manager), Vertex-AI-Stilisierung, Limit 3/Monat je Tarif (Admins unbegrenzt), API-Vertrag zuerst, Sicherheitsregeln >= 4/5 & Emulator vor Upload, asynchroner Worker europe-west3, System startet Deaktiviert."
+        },
+        {
+          "role": "agent",
+          "author": "Antigravity",
+          "timestamp": "19.12.2026, 19:10 Uhr (MEZ)",
+          "text": "Teilweise erledigt (5/8 Aufgaben, 10/14 Abnahme-Punkte): API-Vertrag v1.0.0, Sicherheitsregeln (Audit 4/5 & 5/5, Emulator 3/3 PASS, live deployt), Cloud Run Worker europe-west3 + Pub/Sub Queue (7/7 Tests PASS, live Health 200), WebApp/Studio Manager/Android (v2.1-b14, 16-KB PASS)/Windows 1:1-Sync fertig (0 GLB/STL, System strikt Deaktiviert). Rueckgabe-PDF agent-bericht-2026-12-19-1910.pdf (8 Seiten, alle Seiten visuell geprueft) in GitHub & beiden Drive-Ordnern abgelegt. Offen fuer Erik: Secret Manager Key, Admin-E2E-Test, Geraete-Live-Test vor Freischaltung."
+        }
+      ]
+    },
     {
       "id": "session-2026-12-19-1725-meshy-bitme-cloud-v21-b13",
       "title": "/goal Meshy BitMe Cloud – Dateien benennen und synchronisieren (18 GLB in Firebase Storage + 36 PNG-Sprites, 7 STL geprüft, v2.1-b13)",
