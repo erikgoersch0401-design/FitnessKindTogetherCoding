@@ -1,0 +1,45 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Length 1851 >> stream
+BT
+/F1 13 Tf
+42 790 Td
+(FitnessKind Agent-Historie - Studiomanager: Studios & Studio hinzufuegen) Tj
+/F1 8.8 Tf
+0 -18 Td
+(Zeitpunkt: 19.12.2026, 01:15 Uhr \(MEZ\)) Tj
+0 -13.5 Td () Tj
+0 -13.5 Td (1. Bereinigung unter 'Studio verwalten' \(WebToolFK & WebToolFKWindowsApp 1:1\)) Tj
+0 -13.5 Td (   WebToolFK \(master @ 4ea6166\) | WebToolFKWindowsApp \(main @ 0fc2769\) | WebAppFKWindowsApp \(main @ 62b2db7\)) Tj
+0 -13.5 Td (   - Die 7 vorgegebenen Demo-Studio-Reiter \(Euskirchen, Bergheim, Lohmar, Bendorf, Koblenz,) Tj
+0 -13.5 Td (     Muehlheim-Kaerlich, Gross-Gerau\) komplett entfernt.) Tj
+0 -13.5 Td (   - Die 6 alten Unter-Reiter \(Check-Ins, Kurse, Mitarbeiter, Mitglieder, Service Anfragen,) Tj
+0 -13.5 Td (     Service Chats\) komplett aus dem Bereich entfernt.) Tj
+0 -13.5 Td (   - Suchzeile 'Mitglieder suchen...' und Button '+ Neues Mitglied' aus Studios entfernt.) Tj
+0 -13.5 Td () Tj
+0 -13.5 Td (2. Neue Struktur im rechten Menue & Cloud-Anbindung \(Firestore 'studios'\)) Tj
+0 -13.5 Td (   - Erster Reiter im rechten Menue umbenannt von 'Studios verwalten' zu 'Studios'.) Tj
+0 -13.5 Td (   - Neue Unterkategorie direkt darunter: 'Studio hinzufuegen' \(.right-menu-item.is-sub\).) Tj
+0 -13.5 Td (   - Live-Uebersicht 'Studios' zeigt nur noch echte Cloud-Studios mit Suche, Quelle/Zeitstempel,) Tj
+0 -13.5 Td (     sichtbarer Listener-Fehleranzeige, Bearbeiten- und Loeschen-Buttons sowie Leer-Zustand.) Tj
+0 -13.5 Td (   - Formular 'Studio hinzufuegen' / 'Studio bearbeiten' speichert ueber FKCloud.saveStudioAdmin) Tj
+0 -13.5 Td (     \(Name, Adresse, Telefon, Oeffnungszeiten, Auslastung, Lat/Lng, Maps-/Bewertungs-Link,) Tj
+0 -13.5 Td (     Studio-Foto per URL oder Direkt-Upload ueber FKCloud.uploadBannerMedia\).) Tj
+0 -13.5 Td (   - Automatischer Windows-Release-Build aktualisiert HIER-KLICKEN-...-INSTALLER.exe auf v1.0.0.) Tj
+ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+2214
+%%EOF

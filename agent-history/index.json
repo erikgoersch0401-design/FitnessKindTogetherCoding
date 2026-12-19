@@ -1,6 +1,34 @@
 {
-  "updatedAt": "2026-12-19T01:03:05.210586+01:00",
+  "updatedAt": "2026-12-19T01:15:19.876612+01:00",
   "entries": [
+    {
+      "id": "session-2026-12-19-0115-studios-management-cleanup",
+      "title": "Studiomanager: 'Studios' & Unterkategorie 'Studio hinzufuegen' (bereinigt)",
+      "createdAt": "2026-12-19T01:15:19.876612+01:00",
+      "createdAtFormatted": "19.12.2026, 01:15 Uhr (MEZ)",
+      "summary": "Alte 7 Demo-Studio-Reiter, 6 Sub-Tabs sowie Mitglieder-Suche/+ Neues Mitglied entfernt. Rechter Reiter heisst jetzt 'Studios' mit Unterkategorie 'Studio hinzufuegen' direkt an Firestore 'studios' angebunden (Browser & Windows-App 1:1).",
+      "repos": [
+        "WebToolFK (master @ 4ea6166)",
+        "WebToolFKWindowsApp (main @ 0fc2769)",
+        "WebAppFKWindowsApp (main @ 62b2db7)"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-19-0115.pdf",
+      "pdfPath": "agent-history/pdfs/agent-bericht-2026-12-19-0115.pdf",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "19.12.2026, 01:15 Uhr (MEZ)",
+          "text": "Im Studiomanager unter Studio verwalten die alten Studio-Reiter (Euskirchen, Bergheim etc.), die 6 Sub-Tabs (Check-ins, Kurse, Mitarbeiter, Mitglieder, Serviceanfragen, Service-Chats) und 'Mitglieder suchen / + Neues Mitglied' komplett rausnehmen. Rechter Reiter soll 'Studios' heissen mit Unterkategorie 'Studio hinzufuegen'."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "19.12.2026, 01:15 Uhr (MEZ)",
+          "text": "1:1 umgesetzt in WebToolFK & WebToolFKWindowsApp (SHA-256 verifiziert): Rechter Reiter 'Studios' + Unterkategorie 'Studio hinzufuegen', alte Studio-Reiter/Sub-Tabs/Mitglieder-Leiste komplett entfernt, live an Firestore 'studios' angebunden (Anlegen, Bearbeiten, Loeschen, Foto-Upload, Quelle/Zeitstempel & Fehleranzeige)."
+        }
+      ]
+    },
     {
       "id": "session-2026-12-19-0103-direct-windows-releases",
       "title": "Direkte Windows-Installer auf GitHub Releases (ohne ZIP-Entpacken)",
