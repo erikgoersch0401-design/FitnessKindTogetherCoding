@@ -8,9 +8,9 @@
   - **Sichtbare Haken & Notizfelder:** Jede Aufgabe und jeder Abnahme-Punkt erhaelt einen sichtbaren Haken (erledigt = angehakt, offen/teilweise = leer; kein Haken ohne Beleg). Direkt unter jeder Aufgabe steht ein abgegrenztes Feld `Agent-Notiz zu Aufgabe X:` (was erledigt, Repos/Dateien, Commit/Release, Pruefung, und falls offen: was fehlt, warum, naechster Schritt fuer Erik/Muse).
   - **Visuelle Seitenpruefung vor Upload:** Jede erzeugte PDF-Seite vor dem Hochladen visuell pruefen (keine abgeschnittene Ueberschrift, Haken und Notizfelder vollstaendig sichtbar, keine leere Seite am Ende).
   - **Ehrlichkeit:** „Goal erreicht“ darf **nur** geschrieben werden, wenn alle Aufgaben und alle Abnahme-Punkte angehakt sind; sonst ehrlich **„Teilweise erledigt“** mit den offenen Punkten.
-- **Zwei feste Ablageorte (gleiche Datei, gleicher Dateiname):**
+- **Zwei feste Ablageorte (gleiche Datei, gleicher Dateiname; FitnessKind-Stil-Vorlage immer exakt so beibehalten):**
   - GitHub (`FitnessKindTogetherCoding`, Branch `main`): `agent-history/pdfs/agent-bericht-YYYY-MM-DD-HHMM.pdf` (`Europe/Berlin`) + Eintrag in `agent-history/index.json` (mit Dateiname, Datum/Uhrzeit, Goal-Titel, erledigt/offen-Zahlen und Commit-Staenden aller 5 Repos).
-  - Google Drive: Ordner `1v0GTrlDL7IlYPs70mTGbwjk35cBqLTDz` (identische Datei & Dateiname).
+  - Google Drive (`05_FitnessKindTogetherCoding/Agent-Berichte` ID `1h7w1YD4zDSbQma-yghqtHt7U7JIAHKSl` UND `05_FitnessKindTogetherCoding/PDF-Historie` ID `1tyd4xCvr9fkLedVh9KIbMdL8qf4vDbcg`, identische Datei & Dateiname).
   - **Dateiname in allen 5 READMEs:** Im aktuellen Goal-Eintrag aller 5 `README.md` immer den genauen Dateinamen der Rueckgabe-PDF nennen, damit Muse sie ohne Suchen ueber GitHub oder Drive findet.
 
 ## 2. Weitere verbindliche Konventionen

@@ -1,6 +1,62 @@
 {
-  "updatedAt": "2026-12-19T15:45:00+01:00",
+  "updatedAt": "2026-12-19T16:25:00+01:00",
   "entries": [
+    {
+      "id": "session-2026-12-19-1620-app-updater-live-anzeige-v21-b12",
+      "title": "/goal App-Updater Live-Anzeige: zuletzt ausgelesen, zuletzt geupdatet, manuell sofort ohne Cooldown (v2.1-b12)",
+      "source": "github_report",
+      "status": "completed",
+      "statusLabel": "Goal erreicht",
+      "completedTasks": 4,
+      "totalTasks": 4,
+      "completedChecklist": 12,
+      "totalChecklist": 12,
+      "openItems": [],
+      "createdAt": "2026-12-19T16:25:00+01:00",
+      "createdAtIso": "2026-12-19T16:25:00+01:00",
+      "createdAtFormatted": "19.12.2026, 16:25 Uhr (MEZ)",
+      "summary": "Goal erreicht (4 von 4 Aufgaben, 12 von 12 Abnahme-Punkten) nach Referenzbild FitnessKind_Referenz_App-Updater_Build10_Stand1345_Firestore-Fehler.jpg (Drive ID 17Rt-m5WkzSDnWD2FOH4xvdCHlXs7Uxjr): (1) Immer sichtbare Live-Status-Karte im Updater-Dialog (Installiert, Zuletzt ausgelesen + Quelle, Zuletzt geupdatet echt aus Pending-Install-Abschluss, Naechster automatischer Check ehrlich, Neuestes gefundenes Release + Veroeffentlichungszeit) inkl. Live-Banner Pruefe gerade ... & Live-StateFlow-Aktualisierung im offenen Dialog; fehlgeschlagene Pruefungen ueberschreiben letzte erfolgreiche Auslese-Zeit nicht. (2) Manuelle Pruefung (Auf Updates pruefen + Benachrichtigungen-Menue) startet immer sofort ohne Cache & ohne Cooldown; prueft immer sowohl cache-gebustete release-meta.json?_cb=<ts> als auch GitHub Releases API und waehlt hoechsten gueltigen versionCode; Firestore-Zweitquellenfehler werden auf Deutsch erklaert, getrennt als nicht-blockierender gelber Hinweis gezeigt und blockieren GitHub nie. (3) 6-Stunden-Worker + Start-/Dialog-Check bei Auslese aelter als 15 Minuten + 60-Sekunden-Drossel nur gegen automatischen Activity-Spam; kompletter 3-Stufen-Ablauf in allen 5 READMEs dokumentiert. (4) Rueckgabe-PDF agent-bericht-2026-12-19-1620.pdf (7 Seiten, 556.425 Bytes, alle 7 Seiten visuell geprueft) im FitnessKind-Stil in GitHub und beiden Drive-Ordnern (Agent-Berichte + PDF-Historie) abgelegt. Release v2.1-b12 (versionCode=12, CI #50503991663 gruen, 16-KB 8/8 PASS, feste Release-Signatur b3-b12) + Windows CI #50503995092 & #50503997670 gruen.",
+      "repos": [
+        "FitnessKindV6 (master @ d8b87c7, Release v2.1-b12)",
+        "WebToolFK (master @ 1afed80)",
+        "WebToolFKWindowsApp (main @ 25efa2c, Windows CI #50503995092)",
+        "WebAppFKWindowsApp (main @ 951b022, Windows CI #50503997670)",
+        "FitnessKindTogetherCoding (main @ this commit)"
+      ],
+      "commits": [
+        "FitnessKindV6@d8b87c7",
+        "WebToolFK@1afed80",
+        "WebToolFKWindowsApp@25efa2c",
+        "WebAppFKWindowsApp@951b022",
+        "FitnessKindTogetherCoding@main"
+      ],
+      "releaseTag": "v2.1-b12",
+      "releaseVersionCode": 12,
+      "pdfFilename": "agent-bericht-2026-12-19-1620.pdf",
+      "pdfFile": "pdfs/agent-bericht-2026-12-19-1620.pdf",
+      "pdfPath": "agent-history/pdfs/agent-bericht-2026-12-19-1620.pdf",
+      "pdfSizeBytes": 556425,
+      "pdfPages": 7,
+      "driveFolderId": "1h7w1YD4zDSbQma-yghqtHt7U7JIAHKSl",
+      "driveFolders": [
+        "1h7w1YD4zDSbQma-yghqtHt7U7JIAHKSl",
+        "1tyd4xCvr9fkLedVh9KIbMdL8qf4vDbcg"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "19.12.2026, 15:43 Uhr (MEZ)",
+          "text": "/goal App-Updater Live-Anzeige: zuletzt ausgelesen, zuletzt geupdatet, manuell sofort ohne Cooldown (Referenzbild FitnessKind_Referenz_App-Updater_Build10_Stand1345_Firestore-Fehler.jpg, Vorlage FitnessKind-Stil immer so)."
+        },
+        {
+          "role": "agent",
+          "author": "Antigravity",
+          "timestamp": "19.12.2026, 16:25 Uhr (MEZ)",
+          "text": "Goal erreicht (4 von 4 Aufgaben, 12 von 12 Abnahme-Punkten). Android Release v2.1-b12 (versionCode=12, APK 95.123.471 Bytes, SHA-256 52eb13e8...5caff9, CI #50503991663 gruen, 16-KB 8/8 PASS, feste Release-Signatur b3-b12), WebToolFK@1afed80, WebToolFKWindowsApp@25efa2c (CI #50503995092 gruen), WebAppFKWindowsApp@951b022 (CI #50503997670 gruen). Rueckgabe-PDF agent-bericht-2026-12-19-1620.pdf (7 Seiten, 556.425 Bytes, alle Seiten visuell geprueft) in GitHub FitnessKindTogetherCoding (main) sowie in beiden Google-Drive-Ordnern Agent-Berichte (1h7w1YD4zDSbQma-yghqtHt7U7JIAHKSl) und PDF-Historie (1tyd4xCvr9fkLedVh9KIbMdL8qf4vDbcg) abgelegt; Dateiname in allen 5 READMEs eingetragen."
+        }
+      ]
+    },
     {
       "id": "session-2026-12-19-1545-rueckgabe-pdf-restpunkte-homescreen",
       "title": "/goal: Restpunkte plus Homescreen – ein einziges Goal, Stand 19.12.2026, 14 Uhr (Rückgabe-PDF nach Aufgabe 9)",
