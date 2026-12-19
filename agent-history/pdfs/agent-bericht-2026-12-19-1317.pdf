@@ -1,0 +1,110 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 3785 >>
+stream
+BT
+/F1 9.5 Tf
+45 795 Td
+13.5 TL
+(FitnessKind Agent-Historie Bericht - 19.12.2026, 13:17 Uhr \(MEZ\)) Tj
+T* (================================================================) Tj
+T* (Goal: Mein Fitnessstudio eigener Reiter + Idiotensicher Brand Hub v2.0) Tj
+T* (      + Cloud-Rechtstexte ohne Hardcoding + C.Map Verbindung & Labels) Tj
+T* () Tj
+T* (1. Abgeschlossene Schwerpunkte \(Teil A & Teil B\)) Tj
+T* (----------------------------------------------------------------) Tj
+T* (- Eigener Top-Level-Reiter 'Mein Fitnessstudio' direkt UEBER) Tj
+T* (  'Anwendungen Uebersicht' in WebToolFK \(Browser\) & WebToolFKWindowsApp) Tj
+T* (  \(Studio Manager\) auf einer einzigen Quelle \(admin_config/brand_profile\).) Tj
+T* (- Brand Hub v2.0 \(Idiotensicher\): anklickbare 'Fehlt noch'-Checkliste) Tj
+T* (  mit Sprung zum Feld, Pflicht/Optional-Badges, Beispiele & 1-Satz-Hilfen,) Tj
+T* (  Inline-Validierung, Ungespeichert-Status & Verlassen-Warnung.) Tj
+T* (- primaryMediaUrl & primaryMediaType konsistent in saveBrandProfile +) Tj
+T* (  Android-Fallback auf mediaItems/primaryMediaId + sichtbare Anzeige in) Tj
+T* (  ProfileActivity \(App-Kopf\), HomeFragment \(Hero\) & C.Map Studio-Karten.) Tj
+T* (- Galerie-Button 'Ersetzen' pro Medium \(behaelt ID, Reihenfolge, Primaer-) Tj
+T* (  Status & Typ; loescht alte Storage-Datei sauber\).) Tj
+T* (- Adresse immer getrennt \(street, houseNumber, zipCode, city\) +) Tj
+T* (  abgeleitete Anzeige 'Strasse Hausnummer, PLZ Stadt', Alt-Daten-Migration,) Tj
+T* (  5-stellige DE-PLZ-Pruefung & Briefkopf-Synchronisation.) Tj
+T* (- Webseite/Impressum-Erkennung streng als Vorschlag \(Uebernehmen/) Tj
+T* (  Verwerfen, niemals Auto-Fill/Auto-Save\), Plausibilitaetspruefung,) Tj
+T* (  dauerhaftes Merken verworfener Vorschlaege & CORS-sichere manuelle) Tj
+T* (  Text-Auswertung als Fallback.) Tj
+T* (- Zentrale Cloud-Rechtstexte \(admin_config/legal_texts, 7 Dokumente:) Tj
+T* (  Datenschutz, AGB, Impressum, Widerrufsbelehrung, Hausordnung,) Tj
+T* (  Teilnahmebedingungen, Preisliste-Hinweise\) mit Offline-Cache.) Tj
+T* (- ALLE hart einprogrammierten 'FitnessKing GmbH'-/'Musterstrasse'-Texte) Tj
+T* (  und -Kontaktlinks in WebApp, Windows Member & Android \(strings.xml,) Tj
+T* (  bottom_help_menu.xml, activity_agilea_info.xml, MenuHelper, Login,) Tj
+T* (  Register, Dashboard, JoinActivity\) entfernt; ehrliche Anzeige) Tj
+T* (  '[Titel] liegt noch nicht vor - bitte an das Studio wenden'.) Tj
+T* (- C.Map Verbindung & Idiotensicher-UX: Brand primaryMediaUrl/shortName/) Tj
+T* (  Adresse als Fallback auf Studio-Markern & Karten; klare deutsche) Tj
+T* (  Beschriftungen an JEDEM C.Map-Button \(Standort, Studio, Globus, Ebenen,) Tj
+T* (  Geist, Check-in, BitMe, C.Map\) + 1-Satz-Wirkungserklaerung je Setting.) Tj
+T* (- Gehaertete firestore.rules \(admin_config/brand_profile + legal_texts\)) Tj
+T* (  mit unabhaengigem Security-Audit-Score 4/5 \(0 kritisch/major/moderat\).) Tj
+T* () Tj
+T* (2. Betroffene Repositories, Commits & Verifizierte CI-Builds) Tj
+T* (----------------------------------------------------------------) Tj
+T* (- WebToolFK \(master @ 794d7ab\): node -c & Inline-JS OK, 0 UI-Emojis) Tj
+T* (- WebToolFKWindowsApp \(main @ 091e9cc\): 1:1 Sync verifiziert, CI #50485661440 GRUEN) Tj
+T* (- WebAppFKWindowsApp \(main @ 1ec2d8c\): 1:1 Sync verifiziert, CI #50485664203 GRUEN) Tj
+T* (- FitnessKindV6 \(master @ 96e3015\): Release/Debug Compile OK, 0 GLBs,) Tj
+T* (  CI #50485667065 GRUEN \(6m 7s\) -> GitHub Release v2.1-b8 \(versionCode 8,) Tj
+T* (  16-KB ELF Alignment + zipalign + feste Release-Signatur bestaetigt\).) Tj
+T* () Tj
+T* (3. Getroffene Klarstellungen & Hinweise) Tj
+T* (----------------------------------------------------------------) Tj
+T* (- Impressum-CORS: Falls eine fremde Domain Browser-Fetch blockiert,) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 483 >>
+stream
+BT
+/F1 9.5 Tf
+45 795 Td
+13.5 TL
+(  meldet der Studio Manager den Grund auf Deutsch mit Zeitstempel und) Tj
+T* (  bietet ein 1-Klick-Einfuegefeld \('Als Vorschlaege auswerten'\).) Tj
+T* (- firestore.rules: Gehaertet und geprueft im GitHub-Repo; Live-Deploy) Tj
+T* (  bleibt bis zur FirebaseAuth-Migration der Clients ausgesetzt.) Tj
+T* (- Keine Geheimnisse, Passwoerter oder Keystores in Repo, Chat oder PDF.) Tj
+T* () Tj
+T* (Status: GOAL ERREICHT \(19.12.2026, 13:17 Uhr MEZ\)) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000004084 00000 n 
+0000004210 00000 n 
+0000004744 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4814
+%%EOF
