@@ -1,0 +1,46 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Length 2002 >> stream
+BT
+/F1 12.5 Tf
+40 790 Td
+(FitnessKind Agent-Historie - Studio hinzufuegen Fokus-Fix, Oeffnungszeiten & Live-Cloud-Sync) Tj
+/F1 8.8 Tf
+0 -18 Td
+(Zeitpunkt: 19.12.2026, 01:30 Uhr \(MEZ\)) Tj
+0 -13.5 Td () Tj
+0 -13.5 Td (1. Studio hinzufuegen: Eingabefelder/Fokus-Fix & Oeffnungszeiten-Baukasten \(Browser & Windows 1:1\)) Tj
+0 -13.5 Td (   WebToolFK \(master @ 465b770\) | WebToolFKWindowsApp \(main @ 260d65e\)) Tj
+0 -13.5 Td (   - Eingabefelder/Fokus-Fix: explizite Pointer-/Fokus-Schicht \(.studio-form-card, z-index 18\),) Tj
+0 -13.5 Td (     Click-to-Focus-Schutz fuer Windows Electron, voller Hell-/Dunkelmodus, Cache-Version ?v=20261219a) Tj
+0 -13.5 Td (     und Inline-Loeschbestaetigung statt window.confirm\(\) \(verhindert Electron-Input-Fokussperre\).) Tj
+0 -13.5 Td (   - Oeffnungszeiten-Baukasten:) Tj
+0 -13.5 Td (     * Von-Wochentag / Bis-Wochentag \(Mo bis So\) + 1-Klick-Checkbox 'Gesamte Woche \(Mo-So\)'.) Tj
+0 -13.5 Td (     * Von-/Bis-Uhrzeit + optional '+ Zeitregel hinzufuegen' fuer abweichende Wochenendzeiten.) Tj
+0 -13.5 Td (     * Direkt darunter Checkbox '24/7 Besuch moeglich \(Rund um die Uhr geoeffnet\)'.) Tj
+0 -13.5 Td (     * Live-Vorschau der gespeicherten Oeffnungszeiten; beim Bearbeiten sauber vorausgewaehlt.) Tj
+0 -13.5 Td () Tj
+0 -13.5 Td (2. Echter End-to-End Live-Cloud-Sync neuer Studios fuer alle Nutzer-Apps) Tj
+0 -13.5 Td (   WebAppFKWindowsApp \(main @ 0215dc7\) | FitnessKindV6 \(master @ 9475741\)) Tj
+0 -13.5 Td (   - Member-WebApp & Windows Member App \(webapp.html, webapp-studios-map.js\): subscribeStudios) Tj
+0 -13.5 Td (     uebernimmt nun alle neu im Studiomanager angelegten Studios live in STUDIOS_DATA & Map.) Tj
+0 -13.5 Td (   - Android \(CommunityMapActivity.kt\): direkter Live-Listener auf Firestore 'studios' speist) Tj
+0 -13.5 Td (     'Studios auswaehlen' und Map-Marker sofort mit allen Studiomanager-Studios.) Tj
+0 -13.5 Td (   - Verifiziert: Node-Check + Oeffnungszeiten-Logiktest + Android Gradle :app:compileDebugKotlin OK.) Tj
+ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+2365
+%%EOF

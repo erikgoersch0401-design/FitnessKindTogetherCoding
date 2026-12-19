@@ -1,6 +1,35 @@
 {
-  "updatedAt": "2026-12-19T01:15:19.876612+01:00",
+  "updatedAt": "2026-12-19T01:30:49.276873+01:00",
   "entries": [
+    {
+      "id": "session-2026-12-19-0130-studio-form-hours-cloud-sync",
+      "title": "Studio hinzufuegen: Fokus-Fix, Oeffnungszeiten (24/7 & Wochentage) & Live-Cloud-Studios",
+      "createdAt": "2026-12-19T01:30:49.276873+01:00",
+      "createdAtFormatted": "19.12.2026, 01:30 Uhr (MEZ)",
+      "summary": "Fokus-/Eingabefelder-Fix in 'Studio hinzufuegen' (ohne Electron-confirm-Sperre), strukturierter Oeffnungszeiten-Baukasten (Von/Bis Wochentag, Gesamte Woche, 24/7-Checkbox) sowie echte Live-Uebernahme neuer Studiomanager-Studios in WebApp, Windows Member App und Android FitnessKindV6.",
+      "repos": [
+        "FitnessKindV6 (master @ 9475741)",
+        "WebToolFK (master @ 465b770)",
+        "WebToolFKWindowsApp (main @ 260d65e)",
+        "WebAppFKWindowsApp (main @ 0215dc7)"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-19-0130.pdf",
+      "pdfPath": "agent-history/pdfs/agent-bericht-2026-12-19-0130.pdf",
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "19.12.2026, 01:30 Uhr (MEZ)",
+          "text": "In Studio hinzufuegen sind die Felder nicht antippbar. Bei Oeffnungszeiten eine Checkbox fuer 24/7 Besuch darunter + Auswahl Von-Wochentag bis Bis-Wochentag + 1-Klick fuer die gesamte Woche. Und pruefen, ob neu angelegte Studios aus dem Studiomanager direkt ueber die Cloud fuer Nutzer beim Studio-Hinzufuegen sichtbar sind."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "19.12.2026, 01:30 Uhr (MEZ)",
+          "text": "Alle 3 Punkte in allen 4 Repos umgesetzt & verifiziert: Fokus-Fix inkl. Inline-Loeschbestaetigung ohne Electron-confirm-Sperre, interaktiver Oeffnungszeiten-Baukasten (Von/Bis Tag, Gesamte Woche, Zusatzregeln, 24/7-Checkbox) und echte Live-Uebernahme neuer Firestore-'studios' in WebApp, Windows Member App und Android CommunityMapActivity."
+        }
+      ]
+    },
     {
       "id": "session-2026-12-19-0115-studios-management-cleanup",
       "title": "Studiomanager: 'Studios' & Unterkategorie 'Studio hinzufuegen' (bereinigt)",
