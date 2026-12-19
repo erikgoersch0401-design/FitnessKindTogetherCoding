@@ -1,0 +1,127 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 5501 >>
+stream
+0.80 0.09 0.09 rg 48 818 499 3 re f 0 0 0 rg
+BT /F2 16 Tf 48 790.0 Td (FitnessKind Agent-Historie | Abschlussbericht) Tj ET
+BT /F1 9 Tf 48 766.0 Td (Datum / Uhrzeit: 19.12.2026, 11:12 Uhr \(MEZ / Europe/Berlin\) | Status: Goal erreicht) Tj ET
+BT /F1 9 Tf 48 752.0 Td (Auftrag: /goal BitMe Upgrade auf hochwertiges 3D-Niveau \(Aufgaben 1-9 & Abnahme 1-11\)) Tj ET
+BT /F2 12 Tf 48 726.0 Td (1. Zusammenfassung & Architektur) Tj ET
+BT /F1 10 Tf 48 708.0 Td (Das FitnessKind BitMe-System wurde ueber alle Plattformen \(Android FitnessKindV6, WebApp &) Tj ET
+BT /F1 10 Tf 48 694.0 Td (Studio Manager WebToolFK, FitnessKind Studio Manager Windows & FitnessKind Member App) Tj ET
+BT /F1 10 Tf 48 680.0 Td (Windows\) auf v3.0.0 angehoben. Referenzvideo) Tj ET
+BT /F1 10 Tf 48 666.0 Td (\(FitnessKind_BitMe_Referenz_Snapchat_Avatar_Manager.mp4, Drive-ID 1cUpA-) Tj ET
+BT /F1 10 Tf 48 652.0 Td (MUxXMNsjAFHYGLsvz0bUCkHz__Q\) wurde vollstaendig ausgewertet. Ergebnis: 100 % eigenstaendige,) Tj ET
+BT /F1 10 Tf 48 638.0 Td (lizenzfreie 3-Punkt-Licht-Engine \(zylindrische Volumenschattierung, Key-/Rim-Light, Ambient-) Tj ET
+BT /F1 10 Tf 48 624.0 Td (Occlusion-Schatten, Subsurface-Glow, Haarglanz\) ohne Bitmoji-/Snapchat-Kopie, ohne fremde) Tj ET
+BT /F1 10 Tf 48 610.0 Td (Markenlogos, ohne SceneView/Filament, ohne Alt-GLBs und mit 0 UI-Emojis.) Tj ET
+BT /F2 12 Tf 48 584.0 Td (2. Umgesetzte Kernfunktionen \(Aufgaben 1-6 & 9\)) Tj ET
+BT /F1 9.5 Tf 52 566.0 Td (- Grosse zentrale 3D-Look-Buehne \(Android ~44 % Hoehe, Web/Windows grosse Buehne\) mit) Tj ET
+BT /F1 9.5 Tf 52 552.5 Td (  modernem Standard-Outfit \(Sand-Zip-Jacke, weisses Shirt, Indigo-Jeans, Sneaker;) Tj ET
+BT /F1 9.5 Tf 52 539.0 Td (  FitnessKind-Rot nur noch als feiner Akzent\) und 4 Zoom-Stufen \(Ganzkoerper, Oberkoerper,) Tj ET
+BT /F1 9.5 Tf 52 525.5 Td (  Gesicht, Selfie\).) Tj ET
+BT /F1 9.5 Tf 52 510.0 Td (- 3 klare Haupt-Tabs \(Fashion, Kleiderschrank, Avatar; im Studio Manager zusaetzlich) Tj ET
+BT /F1 9.5 Tf 52 496.5 Td (  Rendersystem\) mit visuell gerenderten Vorschaubild-Kacheln statt Textlisten.) Tj ET
+BT /F1 9.5 Tf 52 481.0 Td (- Kleiderschrank & Fashion: 10 kuratierte Outfits + eigene benannte Outfits, Jacken \(Zip,) Tj ET
+BT /F1 9.5 Tf 52 467.5 Td (  Bomber, Jeans, Biker, Trainingsjacke, Coach-Weste\), Oberteile, Hosen/Rock/Sport-Kleid,) Tj ET
+BT /F1 9.5 Tf 52 454.0 Td (  Schuhe, Brillen \(Gelb/Schwarz u.a. mit/ohne Toenung\), Kopfbedeckung, Uhr) Tj ET
+BT /F1 9.5 Tf 52 440.5 Td (  \(links/rechts/beide\), Rucksack \(mit/ohne\), Schmuck; Farbwahl direkt unterhalb.) Tj ET
+BT /F1 9.5 Tf 52 425.0 Td (- Avatar-Personalisierung: 12 eigene Archetypen \(m1-m6, f1-f6\), 12 Frisuren + 14) Tj ET
+BT /F1 9.5 Tf 52 411.5 Td (  Haarfarben + optionale Straehnen, 8 Hauttoene, 6 Augenformen + Augenfarben, 5 Brauen, 4) Tj ET
+BT /F1 9.5 Tf 52 398.0 Td (  Nasen, 7 Muender, 6 Baerte + Bartfarbe, optionale Sommersprossen & Falten, Koerperform &) Tj ET
+BT /F1 9.5 Tf 52 384.5 Td (  Groessenskala \(Community-Karte bleibt einheitlich 512x512\).) Tj ET
+BT /F1 9.5 Tf 52 369.0 Td (- Posen, Selfie & Szenerien: 8 Posen \(Stand, Winken, Daumen hoch, Training, Selfie, Peace,) Tj ET
+BT /F1 9.5 Tf 52 355.5 Td (  Stark, Jubel\) und 8 Szenerien \(Nordlicht, Fitness-Studio, Stadtpark, Strand, Skyline,) Tj ET
+BT /F1 9.5 Tf 52 342.0 Td (  Neutral Edel, FK Akzent, Transparent\).) Tj ET
+BT /F1 9.5 Tf 52 326.5 Td (- Speichern, Undo/Redo & Cloud-Schema: Speichert erst bei Klick auf Speichern,) Tj ET
+BT /F1 9.5 Tf 52 313.0 Td (  Rueckgaengig & Wiederholen, Zufall, Standard, Abbrechen-Warnung bei ungespeicherten) Tj ET
+BT /F1 9.5 Tf 52 299.5 Td (  Aenderungen, automatisches Nachladen des letzten Cloud-Stands beim Oeffnen, kompaktes) Tj ET
+BT /F1 9.5 Tf 52 286.0 Td (  26-Key-Cloud-Schema \(face/layer/acc, <= 35 Keys fuer firestore.rules, 100 % verlustfrei) Tj ET
+BT /F1 9.5 Tf 52 272.5 Td (  Android/Web/Windows\). Normales Profilfoto \(profilePicUrl\) wird niemals ueberschrieben.) Tj ET
+BT /F2 12 Tf 48 245.0 Td (3. Aufgabe 7 & 8: m1-m6 / f1-f6 Altbestand-Audit & Meshy.ai-Lizenz) Tj ET
+BT /F1 9.5 Tf 52 227.0 Td (- Vollstaendige Lizenz- & Quellendoku abgelegt in) Tj ET
+BT /F1 9.5 Tf 52 213.5 Td (  FitnessKindV6/docs/memory/BITME_ASSETS_LICENSE_2026-12-19.md und) Tj ET
+BT /F1 9.5 Tf 52 200.0 Td (  WebToolFK/docs/memory/BITME_ASSETS_LICENSE_2026-12-19.md.) Tj ET
+BT /F1 9.5 Tf 52 184.5 Td (- Exaktes Suchergebnis \(alle 5 Git-Repos inkl. voller Historie + Google Drive + Coding-) Tj ET
+BT /F1 9.5 Tf 52 171.0 Td (  Verlauf, Stand 19.12.2026 10:35 MEZ\): Gefunden wurden exakt 10 Meshy.ai-GLB-Vorlagen) Tj ET
+BT /F1 9.5 Tf 52 157.5 Td (  \(BitME_Standard_F1..F5.glb, BitME_Standard_M1..M5.glb = 400,30 MB\) plus) Tj ET
+BT /F1 9.5 Tf 52 144.0 Td (  Anatomic_3D_Modell_for_TP.glb \(45,75 MB\) in Git-Historie \(FitnessKindV6 @ b11d342,) Tj ET
+BT /F1 9.5 Tf 52 130.5 Td (  WebToolFK @ 9aebd03, WebToolFKWindowsApp @ cda73b1, WebAppFKWindowsApp @ f37b0b9\) sowie) Tj ET
+BT /F1 9.5 Tf 52 117.0 Td (  Google Drive \(FitnessKindV6_2026-12-17.zip ID 1w7fxRwu9QpV6PWryDUWC3V0AccFghhsu,) Tj ET
+BT /F1 9.5 Tf 52 103.5 Td (  WebToolFK_2026-12-17.zip ID 1LnETdWqlksrZpU_ygDgO_uRSyUYyL-Zw,) Tj ET
+BT /F1 9.5 Tf 52 90.0 Td (  WebToolFKWindowsApp_2026-12-17.zip ID 1mLecCoYZv655evpXTRwyJ_9Ud45FPiaz,) Tj ET
+BT /F1 9.5 Tf 52 76.5 Td (  WebAppFKWindowsApp_2026-12-17.zip ID 1GfLtHN1AcucgufACe0hcGF7e2vHX_oAy, bitme-legacy-) Tj ET
+0.45 0.48 0.55 rg BT /F1 8 Tf 48 34 Td (FitnessKind Agent-Historie | 19.12.2026 11:12 MEZ | Seite 1/2) Tj ET 0 0 0 rg
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 3245 >>
+stream
+0.80 0.09 0.09 rg 48 818 499 3 re f 0 0 0 rg
+BT /F1 9.5 Tf 52 790.0 Td (  sources-2026-12-19.tar.gz ID 1vm7Yv6gDTqJIpQwC8nEiDo0J9N0Ht-qW,) Tj ET
+BT /F1 9.5 Tf 52 776.5 Td (  BITME_LEGACY_BACKUP_2026-12-19.md ID 1luGtSLNYtiz3pl181Y3zlNCX198wse9G\).) Tj ET
+BT /F1 9.5 Tf 52 761.0 Td (- Ehrlicher Status zu m6 & f6: Weder m6 noch f6 existierten jemals in Git oder Google) Tj ET
+BT /F1 9.5 Tf 52 747.5 Td (  Drive. In BitMe v3.0.0 stehen nun 12 vollstaendige eigene Archetypen \(m1-m6 & f1-f6\)) Tj ET
+BT /F1 9.5 Tf 52 734.0 Td (  bereit.) Tj ET
+BT /F1 9.5 Tf 52 718.5 Td (- Meshy.ai-Lizenzpruefung \(Quelle: meshy.ai/terms-of-use, Stand 19.12.2026\): Paid-Plan) Tj ET
+BT /F1 9.5 Tf 52 705.0 Td (  gewaehrt private kommerzielle Nutzung ohne Namensnennung; Free-Plan unterliegt CC BY 4.0) Tj ET
+BT /F1 9.5 Tf 52 691.5 Td (  mit Namensnennungspflicht; Community ist CC0 ohne Drittrechte-Garantie. Da der) Tj ET
+BT /F1 9.5 Tf 52 678.0 Td (  historische Tarif der Alt-GLBs nicht belegt ist und GLBs das 16-KB-Limit verletzten,) Tj ET
+BT /F1 9.5 Tf 52 664.5 Td (  wurden 0 Alt-GLBs in die Apps uebernommen \(reines Archiv\).) Tj ET
+BT /F2 12 Tf 48 637.0 Td (4. Betroffene Repositories, Commits & CI-Verifikation) Tj ET
+BT /F1 9.5 Tf 52 619.0 Td (- FitnessKindV6 \(master @ adc45f9\): BitMeRenderer.kt, BitMeEditorActivity.kt,) Tj ET
+BT /F1 9.5 Tf 52 605.5 Td (  docs/memory/BITME_ASSETS_LICENSE_2026-12-19.md, README.md. Lokal) Tj ET
+BT /F1 9.5 Tf 52 592.0 Td (  :app:compileReleaseKotlin & :app:compileDebugKotlin BUILD SUCCESSFUL. GitHub Actions CI) Tj ET
+BT /F1 9.5 Tf 52 578.5 Td (  #50474092523 GRUEN \(6m 14s\) -> Release v2.1-b5 \(versionCode = 5,) Tj ET
+BT /F1 9.5 Tf 52 565.0 Td (  FitnessKindV6-release-b5.apk, 94.828.143 Bytes / 90,44 MB, APK-SHA-256) Tj ET
+BT /F1 9.5 Tf 52 551.5 Td (  e61bc3f6f0083e6ba282ba51afaa32ee04798ed2592c259960a1aea1e2de3ed2, Cert-SHA-256) Tj ET
+BT /F1 9.5 Tf 52 538.0 Td (  bb54247a7c1f68478ae632dbd46b73572156cecac016707c2aad5a0ad370b49f identisch zu) Tj ET
+BT /F1 9.5 Tf 52 524.5 Td (  v2.1-b3/b4, 16-KB ELF 8/8 PASS + zipalign -P 16 PASS\).) Tj ET
+BT /F1 9.5 Tf 52 509.0 Td (- WebToolFK \(master @ 66a0b61\): app/bitme-engine.js \(v3.0.0\), app/cloud-sync.js,) Tj ET
+BT /F1 9.5 Tf 52 495.5 Td (  app/index.html, app/webapp.html, docs/memory/BITME_ASSETS_LICENSE_2026-12-19.md,) Tj ET
+BT /F1 9.5 Tf 52 482.0 Td (  README.md. node -c & 26-Key-Cloud-Roundtrip PASS, 0 UI-Emojis.) Tj ET
+BT /F1 9.5 Tf 52 466.5 Td (- WebToolFKWindowsApp \(main @ b3d0e2c\): 1:1-Sync per diff verifiziert; CI #50474086741) Tj ET
+BT /F1 9.5 Tf 52 453.0 Td (  GRUEN \(Windows-Installer aktualisiert\).) Tj ET
+BT /F1 9.5 Tf 52 437.5 Td (- WebAppFKWindowsApp \(main @ 8122d99\): 1:1-Sync per diff verifiziert; CI #50474089444) Tj ET
+BT /F1 9.5 Tf 52 424.0 Td (  GRUEN \(Windows-Installer aktualisiert\).) Tj ET
+BT /F1 9.5 Tf 52 408.5 Td (- FitnessKindTogetherCoding \(main\): Agent-Historie PDF \(agent-) Tj ET
+BT /F1 9.5 Tf 52 395.0 Td (  bericht-2026-12-19-1112.pdf\), index.json & README.md aktualisiert + Upload in Google) Tj ET
+BT /F1 9.5 Tf 52 381.5 Td (  Drive \(Ordner 1v0GTrlDL7IlYPs70mTGbwjk35cBqLTDz\).) Tj ET
+0.45 0.48 0.55 rg BT /F1 8 Tf 48 34 Td (FitnessKind Agent-Historie | 19.12.2026 11:12 MEZ | Seite 2/2) Tj ET 0 0 0 rg
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000224 00000 n 
+0000000326 00000 n 
+0000005878 00000 n 
+0000006014 00000 n 
+0000009310 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+9446
+%%EOF
