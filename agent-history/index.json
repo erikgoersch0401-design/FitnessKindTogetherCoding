@@ -1,6 +1,44 @@
 {
-  "updatedAt": "2026-12-19T03:48:00+01:00",
+  "updatedAt": "2026-12-19T08:02:00+01:00",
   "entries": [
+    {
+      "id": "session-2026-12-19-0802-app-updater-release-apk-windows-parity",
+      "title": "App-Updater 1:1 wie Windows: Release-APK mit festem Keystore (GitHub Secret), versionCode-Vergleich, echte Commits, Energiebalken %, Groesse/SHA-256, Installations-Erlaubnis & Rueckkehr",
+      "source": "github_report",
+      "createdAt": "2026-12-19T08:02:00+01:00",
+      "createdAtIso": "2026-12-19T08:02:00+01:00",
+      "createdAtFormatted": "19.12.2026, 08:02 Uhr (MEZ)",
+      "summary": "Vollstaendige Umsetzung des App-Updaters wie Windows ueber alle 5 FitnessKind-Repositories: 4096-Bit Release-Keystore sicher in GitHub Secrets hinterlegt, GitHub-Actions-Release-Build #50457041129 gruen in 4m52s (Release v2.1-b3, FitnessKindV6-release-b3.apk, 90,36 MB / 94.746.228 Bytes, SHA-256 1dafba1a...836, release-meta.json, 16-KB 8/8 & zipalign -P 16 & apksigner Release-Signatur bestanden), strikter versionCode-Vergleich gegen Endlosschleife, echter Commit-Zaehler mit Quelle/MEZ-Zeitstempel, echter Energiebalken + Download-Prozent, Groessen- & SHA-256-Pruefung, Installations-Erlaubnis mit Knopf in Android-Einstellungen, sichtbare deutsche Fehler & Rueckkehr-Bestaetigung nach Installation.",
+      "repos": [
+        "FitnessKindV6 (master @ 5bb533f)",
+        "WebToolFK (master @ 4f0c553)",
+        "WebToolFKWindowsApp (main @ 3436bb5)",
+        "WebAppFKWindowsApp (main @ 38f21dd)"
+      ],
+      "commits": [
+        "FitnessKindV6@5bb533f",
+        "WebToolFK@4f0c553",
+        "WebToolFKWindowsApp@3436bb5",
+        "WebAppFKWindowsApp@38f21dd"
+      ],
+      "pdfFile": "pdfs/agent-bericht-2026-12-19-0802.pdf",
+      "pdfPath": "agent-history/pdfs/agent-bericht-2026-12-19-0802.pdf",
+      "pdfSizeBytes": 10418,
+      "messages": [
+        {
+          "role": "user",
+          "author": "Erik",
+          "timestamp": "19.12.2026, 07:46 Uhr (MEZ)",
+          "text": "/goal App-Updater genauso wie Windows funktionieren lassen. Release-APK mit festem Keystore aus GitHub Secret statt Debug-Signatur, versionCode steigt pro Release und Vergleich nur ueber versionCode gegen Endlosschleife, Zaehler echte Commits mit Quelle/Zeitpunkt, Energiebalken und Download-Prozent echt, Groesse und SHA-256-Pruefsumme pruefen, Installations-Erlaubnis pruefen mit Knopf in Android-Einstellung, Fehler sichtbar auf Deutsch, Rueckkehr nach Installation, Abnahme-Checkliste, READMEs Goal erreicht mit Zeitstempel, Push FitnessKindV6 master, WebToolFK master, Windows/Together main."
+        },
+        {
+          "role": "agent",
+          "author": "Anti-Gravity Agent",
+          "timestamp": "19.12.2026, 08:02 Uhr (MEZ)",
+          "text": "Alle Anforderungen vollstaendig umgesetzt & live verifiziert: Release-Keystore in GitHub Secrets, Release v2.1-b3 (FitnessKindV6-release-b3.apk, 90,36 MB, SHA-256 1dafba1a...836, release-meta.json, CI #50457041129 gruen), strikter versionCode-Vergleich, echte Commits + Quelle/MEZ, echter Energiebalken + Download-Prozent, Groesse & SHA-256-Pruefung, Installations-Erlaubnis-Knopf in Android-Einstellungen, deutsche Fehlerbox, Rueckkehr-Erkennung in FitnessKindApp.kt, Windows/WebTool/TogetherCoding synchronisiert, alle 5 Repos gepusht & PDF in GitHub + Google Drive archiviert."
+        }
+      ]
+    },
     {
       "id": "session-2026-12-19-0348-bitme-neu-rendersystem-16kb-fix",
       "title": "BitMe Neu (manueller Editor & Prompt-Rendersystem PNG/GIF89a), 16-KB-Fehler behoben & APK-Release ohne USB-Debugging",

@@ -28,10 +28,10 @@
       summary: "Native Android-Mitglieder-App mit Home Studios Map, Community & Experience/Moments inkl. Kommentar-Übersicht (Text, Emoji, Sticker/GIF, Bild, Audio, Antworten, Reaktionen, Melden), Chat, QR-Check-in & Backup-Chip, Unified Support-Bot und Bezahlungs-Warnungen.",
       keyPaths: [
         "app/src/main/java/.../UnifiedSupportBotManager.kt (einheitlicher 9-Punkte-Bot)",
-        "app/build/outputs/apk/debug/app-debug.apk (Debug-APK zum Teilen nach Gradle-Build)",
+        "app/build/outputs/apk/release/app-release.apk (signierte Release-APK mit festem Keystore & release-meta.json)",
         "firestore.rules & storage.rules (synchron über alle Repos)"
       ],
-      tips: "Nach Git-Update in Android Studio Gradle synchronisieren (Sync Project with Gradle Files) und über Build -> Build Bundle(s) / APK(s) -> Build APK(s) die neue app-debug.apk erzeugen."
+      tips: "Signierte Release-APKs werden automatisch per GitHub Actions mit dem festen Release-Keystore aus GitHub Secrets gebaut, 16-KB- & SHA-256-geprüft und direkt über den Android App-Updater (versionCode-Vergleich) ausgeliefert."
     },
     WebToolFK: {
       repo: "WebToolFK",
@@ -179,9 +179,9 @@
       text: "Nutzt dieselbe Karten-Engine wie die Community-Map mit vertikalem Eincheck-Button, unterer Taskleiste und horizontalem Studio-Lister (Tippen zentriert Marker, Marker-Klick scrollt zum Item) in allen 4 Apps."
     },
     {
-      keys: ["apk", "android studio", "gradle", "debug apk", "teilen"],
-      title: "Android APK bauen & finden (FitnessKindV6)",
-      text: "Die teilbare Debug-APK liegt nach dem Build in <code>FitnessKindV6\\app\\build\\outputs\\apk\\debug\\app-debug.apk</code>. In Android Studio: <strong>Build -> Build Bundle(s) / APK(s) -> Build APK(s)</strong> (oder im Terminal <code>.\\gradlew.bat assembleDebug</code>)."
+      keys: ["apk", "android studio", "gradle", "debug apk", "release apk", "teilen"],
+      title: "Android Release-APK & App-Updater (FitnessKindV6)",
+      text: "Signierte Release-APKs mit festem Keystore werden automatisch per GitHub Actions (<code>.github/workflows/build-android-apk.yml</code>) gebaut, 16-KB- & SHA-256-geprüft und als GitHub Release bereitgestellt — direkt im Android App-Updater ohne USB-Debugging installierbar. Lokal liegt ein Build unter <code>FitnessKindV6\\app\\build\\outputs\\apk\\release\\app-release.apk</code>."
     },
     {
       keys: ["mail-dienst", "mail service", "mailserver", "backup-dienst"],

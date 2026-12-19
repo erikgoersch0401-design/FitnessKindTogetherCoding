@@ -1,0 +1,210 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 6 0 R 8 0 R ] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 5887 >>
+stream
+0.11 0.14 0.20 rg
+0 746 595 96 re f
+0.86 0.19 0.22 rg
+0 742 595 4 re f
+1 1 1 rg BT /F2 15.5 Tf
+1 0 0 1 46 798 Tm (FitnessKind Abschlussbericht: Release-APK App-Updater \(1:1 wie Windows\)) Tj ET
+0.85 0.88 0.93 rg BT /F1 9.5 Tf
+1 0 0 1 46 776 Tm (Erstellt am 19.12.2026 um 08:01 Uhr \(MEZ\) | Release v2.1-b3 | Fester Keystore | SHA-256 & 16-KB PASS) Tj ET
+0.94 0.95 0.97 rg
+46 704 503 20 re f
+0.86 0.19 0.22 rg
+46 704 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 710 Tm (1. Ziel & Gesamtstatus \(Goal erreicht - 19.12.2026, 08:01 Uhr MEZ\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 692 Tm (- Vollstaendige Umsetzung von '/goal App-Updater genauso wie Windows funktionieren lassen') Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 679 Tm (  ueber alle 5 FitnessKind-Repositories.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 663 Tm (- Android baut und verteilt ab sofort signierte Release-APKs mit festem Release-Keystore aus) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 650 Tm (  GitHub Secrets \(kein Debug-Build\), monoton steigendem versionCode, echtem Commit-Zaehler) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 637 Tm (  + Quelle/Zeitstempel, echtem Energiebalken + Download-Prozent, Dateigroessen- &) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 624 Tm (  SHA-256-Pruefung, Installations-Erlaubnis-Knopf in Android-Einstellungen, sichtbaren) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 611 Tm (  deutschen Fehlermeldungen und automatischer Rueckkehr-Bestaetigung nach Installation.) Tj ET
+0.94 0.95 0.97 rg
+46 571 503 20 re f
+0.86 0.19 0.22 rg
+46 571 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 577 Tm (2. Fester Release-Keystore aus GitHub Secrets & Release-APK CI) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 559 Tm (- 4096-Bit RSA PKCS12 Release-Keystore \(CN=FitnessKind Release, gueltig bis 13.12.2051,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 546 Tm (  Cert-SHA-256: BB:54:24:7A:7C:1F:68:47:8A:E6:32:DB:D4:6B:73:57:21:56:CE:CA:C0:16:70:7C:2A) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 533 Tm (  :AD:5A:0A:D3:70:B4:9F\) erzeugt und direkt in GitHub Secrets auf FitnessKindV6) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 520 Tm (  gespeichert \(ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 507 Tm (  ANDROID_KEY_PASSWORD\) - null Geheimnisse im Repo.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 491 Tm (- app/build.gradle.kts: release signingConfig aus Env/Gradle-Properties, dynamischer) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 478 Tm (  versionCode/versionName, BuildConfig-Felder APP_GIT_COMMIT, APP_BUILT_AT_BERLIN und) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 465 Tm (  APP_RELEASE_SIGNED.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 449 Tm (- .github/workflows/build-android-apk.yml: baut :app:assembleRelease, erhoeht versionCode) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 436 Tm (  automatisch pro Release \(3, 4, 5, ...\), prueft 16-KB ELF \(readelf -lW\), zipalign -c -P) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 423 Tm (  16 und apksigner \(bricht ab, falls CN=Android Debug erkannt wird\) und veroeffentlicht) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 410 Tm (  Release-APK + release-meta.json.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 394 Tm (- Live-Verifizierung: CI #50457041129 gruen in 4m52s \(16-KB 8/8 PASS, zipalign -P 16 PASS,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 381 Tm (  apksigner Release-Cert PASS\) | Tag: v2.1-b3 | Datei: FitnessKindV6-release-b3.apk |) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 368 Tm (  Groesse: 90,36 MB \(94.746.228 Bytes\) | SHA-256:) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 355 Tm (  1dafba1a1519d5faa48e64009812a7ff030057444fd9f8484b7123ac728bc836) Tj ET
+0.94 0.95 0.97 rg
+46 315 503 20 re f
+0.86 0.19 0.22 rg
+46 315 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 321 Tm (3. Android App-Updater \(1:1 wie Windows, Anti-Endlosschleife & Sicherheit\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 303 Tm (- Strikter versionCode-Vergleich \(AppUpdateHelper.kt\): hasUpdate = remoteVersionCode >) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 290 Tm (  currentVersionCode \(kein versionName-Stringvergleich mehr -> Endlosschleife technisch) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 277 Tm (  ausgeschlossen\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 261 Tm (- Echter Commit-Zaehler mit Quelle & Zeitpunkt \(Europe/Berlin\): liest GitHub Compare API) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 248 Tm (  zwischen BuildConfig.APP_GIT_COMMIT und Release-Commit \(Fallback: release-meta.json) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 235 Tm (  commitCount\) und zeigt Quelle + MEZ/MESZ-Zeitstempel sichtbar im Updater.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 219 Tm (- Echter Energiebalken + Download-Prozent \(dialog_app_updater.xml + EnergyWaveProgressBar\):) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 206 Tm (  32-KB-Streaming mit echtem 0 %-100 % & MB-Zaehler \(geladen / gesamt\), Abbrechen-Knopf) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 193 Tm (  und Phasenanzeige.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 177 Tm (- Dateigroesse & SHA-256-Pruefsumme: On-the-fly SHA-256-Hashing beim Download + strikte) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 164 Tm (  Byte-Groessenpruefung vor Start des Installers; bei Abweichung wird die Datei sofort) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 151 Tm (  geloescht und ein klarer deutscher Fehler angezeigt.) Tj ET
+0.82 0.84 0.88 RG 0.5 w
+46 38 m 549 38 l S
+0.42 0.46 0.52 rg BT /F1 8 Tf
+1 0 0 1 46 25 Tm (FitnessKind Agent-Historie | Quelle: GitHub Actions + Gradle Build | 19.12.2026 \(Europe/Berlin\)) Tj ET
+1 0 0 1 489 25 Tm (Seite 1 von 2) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 3584 >>
+stream
+0.11 0.14 0.20 rg
+0 806 595 36 re f
+1 1 1 rg BT /F2 9.5 Tf
+1 0 0 1 46 819 Tm (FitnessKind Abschlussbericht: Release-APK App-Updater \(1:1 wie Windows\)) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 784 Tm (- Installations-Erlaubnis & Rueckkehr nach Installation: Prueft) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 771 Tm (  PackageManager.canRequestPackageInstalls\(\) mit direktem Knopf 'Android-Einstellung) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 758 Tm (  oeffnen' \(ACTION_MANAGE_UNKNOWN_APP_SOURCES\); FitnessKindApp.kt erkennt per) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 745 Tm (  ActivityLifecycleCallbacks die Rueckkehr aus Einstellungen \(startet gepruefte APK) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 732 Tm (  automatisch\) sowie nach Installation \(zeigt gruene Bestaetigung bei Build-Erhoehung bzw.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 719 Tm (  klaren deutschen Hinweis bei Abbruch/Signaturkonflikt\).) Tj ET
+0.94 0.95 0.97 rg
+46 679 503 20 re f
+0.86 0.19 0.22 rg
+46 679 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 685 Tm (4. WebToolFK, Windows-Apps & Together Coding Angleichung) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 667 Tm (- WebToolFK \(master @ 4f0c553\): Studio Manager \(app/index.html, app/script.js\) und Member) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 654 Tm (  WebApp \(app/webapp.html\) zeigen jetzt echte Prozentzahl + Phase ueber dem EnergyWave-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 641 Tm (  Balken sowie Commit-Quelle & MEZ-Zeitstempel \(0 UI-Emojis\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 625 Tm (- WebToolFKWindowsApp \(main @ 3436bb5\) & WebAppFKWindowsApp \(main @ 38f21dd\): 1:1) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 612 Tm (  synchronisiert + main.js liefert explizit source & checkedAtBerlin in Europe/Berlin.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 596 Tm (- FitnessKindTogetherCoding \(main\): main.js erkennt signierte app-release.apk neben app-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 583 Tm (  debug.apk, renderer/agent.js kennt Release-APK-Workflow & festen Keystore, README &) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 570 Tm (  Agent-Historie PDF aktualisiert.) Tj ET
+0.94 0.95 0.97 rg
+46 530 503 20 re f
+0.86 0.19 0.22 rg
+46 530 3.5 20 re f
+0.10 0.13 0.18 rg BT /F2 11 Tf
+1 0 0 1 56 536 Tm (5. Betroffene Repositories, Commits & Downloads) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 518 Tm (- FitnessKindV6 \(master @ 5bb533f\): Release-APK-Signing, AppUpdateHelper,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 505 Tm (  dialog_app_updater.xml, FitnessKindApp, CloudContentSyncManager, build-android-apk.yml,) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 492 Tm (  README.md.) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 476 Tm (- WebToolFK \(master @ 4f0c553\) | WebToolFKWindowsApp \(main @ 3436bb5\) | WebAppFKWindowsApp) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 463 Tm (  \(main @ 38f21dd\) | FitnessKindTogetherCoding \(main\).) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 447 Tm (- Direkter Release-APK-Download \(ohne USB-Debugging\): https://github.com/erikgoersch0401-) Tj ET
+0.16 0.19 0.24 rg BT /F1 9.5 Tf
+1 0 0 1 52 434 Tm (  design/FitnessKindV6/releases/download/v2.1-b3/FitnessKindV6-release-b3.apk) Tj ET
+0.82 0.84 0.88 RG 0.5 w
+46 38 m 549 38 l S
+0.42 0.46 0.52 rg BT /F1 8 Tf
+1 0 0 1 46 25 Tm (FitnessKind Agent-Historie | Quelle: GitHub Actions + Gradle Build | 19.12.2026 \(Europe/Berlin\)) Tj ET
+1 0 0 1 489 25 Tm (Seite 2 von 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000129 00000 n 
+0000000226 00000 n 
+0000000328 00000 n 
+0000006266 00000 n 
+0000006402 00000 n 
+0000010037 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+10173
+%%EOF

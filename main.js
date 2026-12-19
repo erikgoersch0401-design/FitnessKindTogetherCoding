@@ -1433,15 +1433,18 @@ function detectToolPlatformFromCode(targetDir, tool) {
     const hasAndroidGradle = fs.existsSync(path.join(targetDir, "app", "build.gradle.kts"))
       || fs.existsSync(path.join(targetDir, "app", "build.gradle"));
     if (hasAndroidManifest || hasAndroidGradle) {
+      const releaseApk = path.join(targetDir, "app", "build", "outputs", "apk", "release", "app-release.apk");
       const debugApk = path.join(targetDir, "app", "build", "outputs", "apk", "debug", "app-debug.apk");
       return {
         platformKey: "android_mobile",
         runnableOnWindows: false,
         isMobileOnly: true,
-        platformLabel: "Handy-App (Android — nur Smartphone / Android Studio)",
+        platformLabel: "Handy-App (Android — Release-APK via GitHub / Android Studio)",
         platformBadge: "Nur Handy (Android)",
         platformSource: "Code-Analyse (AndroidManifest / Gradle)",
         openLabelHint: "In Android Studio öffnen",
+        hasReleaseApk: fs.existsSync(releaseApk),
+        releaseApkPath: fs.existsSync(releaseApk) ? releaseApk : "",
         hasDebugApk: fs.existsSync(debugApk),
         debugApkPath: fs.existsSync(debugApk) ? debugApk : ""
       };
