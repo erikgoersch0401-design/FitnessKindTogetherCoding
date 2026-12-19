@@ -1,6 +1,6 @@
 # FitnessKind Together Coding (`FitnessKindTogetherCoding`)
 
-> **Letzter GitHub-Upload:** Zuletzt am **19. Dezember 2026 um 02:15 Uhr (MEZ)** auf GitHub (`origin/main`) hochgeladen – **Goal erreicht: Agent-Historie PDF-Bericht (`agent-bericht-2026-12-19-0215.pdf`) fuer vollstaendige Entfernung aller hart einprogrammierten Alt-Studios & Fallbacks in Member WebApp, Windows Apps & Android App (100 % Live-Firestore `studios`) erzeugt, verzeichnet und in Google Drive hochgeladen.**
+> **Letzter GitHub-Upload:** Zuletzt am **19. Dezember 2026 um 02:24 Uhr (MEZ)** auf GitHub (`origin/main`) hochgeladen – **Goal erreicht: Agent-Historie PDF-Bericht (`agent-bericht-2026-12-19-0224.pdf`) fuer „Studio hinzufuegen“ Google-Maps-Link-Feld & Direkt-Oeffnen-Icon (Quadrat mit Pfeil rechts oben) in WebTool, Windows-Apps & Android erzeugt, gepusht und in Google Drive hochgeladen.**
 
 > **Automatisierter Monitoring- & WhatsApp-Reminder (10-Minuten-Intervall):**
 > Dieses README sowie die READMEs von [`FitnessKindV6`](https://github.com/erikgoersch0401-design/FitnessKindV6), [`WebToolFK`](https://github.com/erikgoersch0401-design/WebToolFK), [`WebToolFKWindowsApp`](https://github.com/erikgoersch0401-design/WebToolFKWindowsApp) und [`WebAppFKWindowsApp`](https://github.com/erikgoersch0401-design/WebAppFKWindowsApp) werden alle **10 Minuten** ueber GitHub ausgelesen.

@@ -1,0 +1,53 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj
+5 0 obj << /Length 2274 >> stream
+BT
+/F1 13 Tf
+42 790 Td
+(FitnessKind Agent-Historie - Studio hinzufuegen: Google-Maps-Icon & Link-Feld) Tj
+/F1 9 Tf
+0 -14 Td (Zeitpunkt: 19.12.2026, 02:24 Uhr \(MEZ\)) Tj
+0 -14 Td () Tj
+0 -14 Td (1. Umsetzung im Studio Manager \(WebToolFK & WebToolFKWindowsApp 1:1\)) Tj
+0 -14 Td (   WebToolFK \(master @ 5b932f7\) | WebToolFKWindowsApp \(main @ 2892789\)) Tj
+0 -14 Td (   - Neues Quadrat-mit-Pfeil-Icon \(sauberes Inline-SVG, 0 UI-Emojis\) rechts neben) Tj
+0 -14 Td (     dem optionalen Feld 'Google Maps Link' sowie im Adressbereich \('Google Maps oeffnen'\).) Tj
+0 -14 Td (   - 1-Klick-Funktion openStudioGoogleMapsHelper\(\): oeffnet den eingetragenen Link,) Tj
+0 -14 Td (     sonst direkt die Google-Maps-Suche zur eingegebenen Adresse/Name, sonst) Tj
+0 -14 Td (     https://www.google.com/maps zum freien Suchen & Link kopieren.) Tj
+0 -14 Td (   - Enter im Google-Maps-Link-Feld extrahiert/prueft den Map-Pin sofort ohne) Tj
+0 -14 Td (     vorzeitiges Absenden des Formulars.) Tj
+0 -14 Td () Tj
+0 -14 Td (2. Member WebApp & Member Windows App \(1:1 Synchron\)) Tj
+0 -14 Td (   WebToolFK \(master @ 5b932f7\) | WebAppFKWindowsApp \(main @ 987224c\)) Tj
+0 -14 Td (   - webapp-studios-map.js: googleMapsUrl wird im Studio-Objekt mitgefuehrt und) Tj
+0 -14 Td (     im Routenplaner direkt als Ziel-Link genutzt, falls keine Koordinaten gesetzt sind.) Tj
+0 -14 Td () Tj
+0 -14 Td (3. Android App \(FitnessKindV6, master @ 4bfa1f0\)) Tj
+0 -14 Td (   - Neues Vektor-Icon res/drawable/ic_open_in_new.xml \(Quadrat mit Pfeil rechts oben\).) Tj
+0 -14 Td (   - dialog_edit_studio.xml & AdminStudioActivity.kt: Optionales Feld) Tj
+0 -14 Td (     'Google Maps Link \(optional\)' inkl. Direkt-Oeffnen-Icon \(Intent ACTION_VIEW\).) Tj
+0 -14 Td (   - Automatische Koordinaten-Extraktion \(!3d/!4d, @lat,lng, q=/ll=\) aus dem Link) Tj
+0 -14 Td (     sowie Sync von googleMapsUrl, latitude & longitude nach Room & Firestore \('studios'\).) Tj
+0 -14 Td () Tj
+0 -14 Td (4. Tests & Verifizierung) Tj
+0 -14 Td (   - JS-Syntax \(script.js, webapp-studios-map.js\) & 1:1-Sync-Diff: OK.) Tj
+0 -14 Td (   - Android Gradle: sh gradlew :app:compileDebugKotlin --no-daemon -> BUILD SUCCESSFUL.) Tj
+0 -14 Td (   - Alle READMEs aktualisiert, auf GitHub gepusht und PDF in Google Drive abgelegt.) Tj
+ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000338 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+2663
+%%EOF
